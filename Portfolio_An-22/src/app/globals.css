@@ -1,0 +1,31 @@
+@import "tailwindcss";
+
+@theme {
+  --color-fuselage: #e9edf1;
+  --color-cobalt: #1f3f8f;
+  --color-sky: #8fb4d9;
+  --color-night: #0b111c;
+  --color-steel: #55606e;
+  --color-prop: #f5c518;
+}
+
+@theme inline {
+  --font-display: var(--font-saira), sans-serif;
+  --font-sans: var(--font-be-vietnam), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4rem; /* sticky navbar height */
+  }
+
+  body {
+    @apply bg-fuselage font-sans text-[17px] leading-[1.7] text-night;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}

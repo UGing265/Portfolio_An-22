@@ -1,0 +1,49 @@
+import type { Metadata } from "next";
+import { Be_Vietnam_Pro, JetBrains_Mono, Saira_Extra_Condensed } from "next/font/google";
+import { SiteFooter } from "@/components/ui/site-footer";
+import { SiteNavbar } from "@/components/ui/site-navbar";
+import { site } from "@/content/site";
+import "./globals.css";
+
+const saira = Saira_Extra_Condensed({
+  subsets: ["vietnamese", "latin"],
+  weight: "700",
+  variable: "--font-saira",
+});
+
+const beVietnam = Be_Vietnam_Pro({
+  subsets: ["vietnamese", "latin"],
+  weight: ["400", "600"],
+  variable: "--font-be-vietnam",
+});
+
+const jetBrains = JetBrains_Mono({
+  subsets: ["vietnamese", "latin"],
+  weight: "400",
+  variable: "--font-jetbrains",
+});
+
+export const metadata: Metadata = {
+  title: site.title,
+  description: site.description,
+};
+
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="vi" className={`${saira.variable} ${beVietnam.variable} ${jetBrains.variable}`}>
+      <body>
+        <a
+          href="#noi-dung"
+          className="sr-only rounded bg-night px-4 py-2 text-fuselage focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-20"
+        >
+          {site.skipLink}
+        </a>
+        <SiteNavbar />
+        <main id="noi-dung" tabIndex={-1}>
+          {children}
+        </main>
+        <SiteFooter />
+      </body>
+    </html>
+  );
+}
