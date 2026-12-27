@@ -73,6 +73,22 @@
   background: radial-gradient(100% 100% at 50% 50%, transparent 45%, rgb(0 0 0 / 0.35) 85%);
 }
 
+/* Dark behind the text only, so that it keeps 4.5:1 over pale cloud. Text is at the bottom of a narrow
+   screen and on the left of a wide one. */
+.scrim {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-night) 25%, color-mix(in srgb, var(--color-night) 70%, transparent) 45%, transparent 70%);
+}
+
+@media (orientation: landscape) and (width >= 35rem) {
+  .scrim {
+    background: linear-gradient(to right, var(--color-night) 28%, color-mix(in srgb, var(--color-night) 75%, transparent) 43%, transparent 70%);
+  }
+}
+
 /* Over the live scene the bar is dark, and clear only at the very top. */
 body:has(main [data-live]) > header {
   background-color: var(--color-night);

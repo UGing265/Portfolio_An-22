@@ -11,7 +11,12 @@ import { GROUND_Y } from "./scene-constants";
  */
 export function FlightRig({ advance, look }: { advance: (delta: number) => Shot; look: Look }) {
   const [wideScreen] = useState(() => window.matchMedia(WIDE_QUERY));
-  const colors = useMemo(() => ({ fog: new Color(look.fog.color), horizon: new Color(look.sky.horizon) }), [look]);
+  const colors = useMemo(() => {
+    const sky = { top: new Color(look.sky.top), horizon: new Color(look.sky.horizon) };
+    const cruise = { top: sky.top.clone().multiplyScalar(FLIGHT_SKY.dim), horizon: sky.horizon.clone().multiplyScalar(FLIGHT_SKY.dim) };
+    const above = look.above ? { top: new Color(look.above.top), horizon: new Color(look.above.horizon) } : cruise;
+    return { fog: new Color(look.fog.color), ...sky, cruise, above };
+  }, [look]);
 
   useFrame(({ camera, scene, size }, delta) => {
     const shot = advance(delta);
@@ -58,9 +63,9 @@ export function FlightRig({ advance, look }: { advance: (delta: number) => Shot;
     const sky = scene.getObjectByName("sky") as Mesh<Mesh["geometry"], ShaderMaterial> | undefined;
     if (sky) {
       const { uniforms } = sky.material;
-      const dim = 1 - (1 - FLIGHT_SKY.dim) * shot.high;
-      uniforms.top.value.set(look.sky.top).multiplyScalar(dim);
-      uniforms.horizon.value.set(look.sky.horizon).multiplyScalar(dim);
+      // A look's own sky above the cloud starts there, not on the way up.
+      uniforms.top.value.lerpColors(colors.top, colors.cruise.top, shot.high).lerp(colors.above.top, shot.above);
+      uniforms.horizon.value.lerpColors(colors.horizon, colors.cruise.horizon, shot.high).lerp(colors.above.horizon, shot.above);
       uniforms.glowFall.value = FLIGHT_SKY.glowFall[0] + (FLIGHT_SKY.glowFall[1] - FLIGHT_SKY.glowFall[0]) * shot.high;
       uniforms.below.value = Math.min(1, shot.altitude / 40);
       uniforms.cloud.value = shot.cloud;

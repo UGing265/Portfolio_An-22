@@ -2,6 +2,7 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect } from "react";
 import type { RefObject } from "react";
 import { An22Model } from "./an-22-model";
+import { Clouds } from "./clouds";
 import type { Flight } from "./framing";
 import type { Look } from "./looks";
 import { Runway } from "./runway";
@@ -42,6 +43,7 @@ export function FlightScene({ look, landing, still, flight, step, onReady }: Fli
           <Scenery look={look} landing={landing} />
           <Runway look={look} dimTextSide={landing} flight={flight} />
         </group>
+        {flight && <Clouds look={look} flight={flight} />}
       </group>
       <fog attach="fog" args={[look.fog.color, look.fog.near, look.fog.far]} />
       <Suspense fallback={null}>

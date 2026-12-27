@@ -21,6 +21,12 @@ const night = {
   warm: { color: "#ffb067", intensity: 500 },
   environment: 0.7,
   halo: { strength: 0.65, size: 0.45 },
+  /** Cloud as the screen shows it: the lit top and the shadowed hollows of the floor, and the puffs. */
+  cloud: { lit: "#2b3b60", shade: "#0b1224", puff: "#34456a" },
+  /** How dark it gets behind the text in and above the cloud. */
+  scrim: 0.5,
+  /** Sky above the cloud. Without it, the ground sky dimmed by FLIGHT_SKY.dim. */
+  above: undefined as { top: string; horizon: string } | undefined,
 };
 
 export type Look = typeof night;
@@ -51,6 +57,8 @@ const rimDawn: Look = {
   key: { ...night.key, intensity: 1.4 },
   rim: { color: "#ffb067", intensity: 3 },
   edge: { color: "#ffa254", strength: 1.5 },
+  cloud: { lit: "#6e4a55", shade: "#121a30", puff: "#4a4766" },
+  scrim: 0.6,
 };
 
 const mist: Look = {
@@ -68,6 +76,8 @@ const mist: Look = {
   edge: { color: "#e8d2c4", strength: 0.6 },
   warm: { color: "#ffb067", intensity: 800 },
   halo: { strength: 1, size: 0.8 },
+  cloud: { lit: "#8a8598", shade: "#343a50", puff: "#8b90a3" },
+  scrim: 0.68,
 };
 
 const day: Look = {
@@ -89,6 +99,9 @@ const day: Look = {
   warm: { color: "#000000", intensity: 0 },
   environment: 0.7,
   halo: { strength: 0, size: 0 },
+  cloud: { lit: "#f2f6fb", shade: "#a8c2de", puff: "#e3ecf6" },
+  scrim: 0.72,
+  above: { top: "#1c63bd", horizon: "#8cc0ee" },
 };
 
 export const LOOKS: Record<LookName, Look> = { a: night, b: rimDawn, c: mist, d: day };

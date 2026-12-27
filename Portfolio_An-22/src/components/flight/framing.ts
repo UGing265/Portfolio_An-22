@@ -17,8 +17,8 @@ export const VIEWS = {
 
 // One row per chapter, in page order. Progress 1 is the second chapter at rest.
 const CAMERAS = [CAMERA_POSITION, [-45, 4, 150], [-85, 12, 85], [-100, 30, 125], [-100, 30, 125]];
-const ZOOMS = [1, 1.3, 1.15, 1.6, 1.6];
-const WIDE_ANCHORS = [VIEWS.wide.anchor, [0.73, 0.5], [0.75, 0.52], [0.76, 0.44], [0.62, 0.5]];
+const ZOOMS = [1, 1.3, 1.25, 1.6, 1.6];
+const WIDE_ANCHORS = [VIEWS.wide.anchor, [0.73, 0.5], [0.69, 0.52], [0.76, 0.44], [0.62, 0.5]];
 const PORTRAIT_ANCHORS = [VIEWS.portrait.anchor, [0.5, 0.3], [0.5, 0.3], [0.55, 0.28], [0.5, 0.3]];
 export const LAST_CHAPTER = CAMERAS.length - 1;
 
@@ -52,6 +52,8 @@ export function shotAt(progress: number): Shot {
     /** Propeller speed, radians per second. */
     spin: 1.6 + 16 * smooth(0.05, 0.5, p),
     cloud: smooth(1.3, 1.95, p) - smooth(2.25, 2.95, p),
+    /** Out on top: the cloud floor, the trail. */
+    above: smooth(2.25, 2.95, p),
     /** 0 on the ground, 1 at cruise height. */
     high: smooth(0.6, 3, p),
     /** Turning away and receding in the last chapter. */
@@ -71,6 +73,7 @@ export type Shot = {
   gearUp: number;
   spin: number;
   cloud: number;
+  above: number;
   high: number;
   away: number;
 };

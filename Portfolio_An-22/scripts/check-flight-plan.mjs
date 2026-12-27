@@ -7,7 +7,7 @@ const parked = shotAt(0);
 assert.deepEqual(parked.camera, CAMERA_POSITION);
 assert.deepEqual(parked.wideAnchor, VIEWS.wide.anchor);
 assert.deepEqual(parked.portraitAnchor, VIEWS.portrait.anchor);
-for (const key of ["travel", "pitch", "altitude", "gearUp", "cloud", "high", "away"]) assert.equal(parked[key], 0, key);
+for (const key of ["travel", "pitch", "altitude", "gearUp", "cloud", "above", "high", "away"]) assert.equal(parked[key], 0, key);
 assert.equal(parked.drag, 1);
 
 for (let p = 0; p <= LAST_CHAPTER; p += 0.01) {

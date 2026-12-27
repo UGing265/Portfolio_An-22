@@ -108,7 +108,7 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
   });
 
   return (
-    <group ref={group}>
+    <group ref={group} name="aircraft">
       <primitive object={scene} dispose={null} />
     </group>
   );

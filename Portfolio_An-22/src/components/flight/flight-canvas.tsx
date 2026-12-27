@@ -48,6 +48,8 @@ export default function FlightCanvas({ step, onReady, onFail }: FlightCanvasProp
         <FlightRig advance={advance} look={look} />
         <FlightScene look={look} landing flight={flight} step={step} onReady={onReady} />
       </Canvas>
+      {/* Darkens behind the text in and above the cloud; clouds.tsx sets how much. */}
+      <div className="scrim" data-scrim />
       <div className="vignette" />
     </div>
   );
