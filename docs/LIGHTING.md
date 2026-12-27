@@ -39,9 +39,9 @@ Chuyển cảnh bằng cách trộn dần các giá trị theo vị trí cuộn,
 | Hiệu ứng | Dùng để | Mức | Điện thoại |
 |---|---|---|---|
 | Tone mapping | Giữ chi tiết vùng rất sáng | Luôn bật | Có |
-| Bloom | Quầng quanh đèn | Chỉ vật phát sáng, không ăn vào thân máy bay | Nhẹ hoặc tắt |
-| Film grain | Chất phim, giấu dải màu trên trời tối | Rất nhẹ | Tắt |
-| Vignette | Kéo mắt vào giữa | Nhẹ | Tắt |
+| Quầng đèn | Ánh loang quanh bóng đèn | Mỗi đèn một đốm sáng nhỏ, không dùng bloom cả màn hình vì quá nặng | Có |
+| Film grain | Không dùng, tốn card hình | | |
+| Vignette | Kéo mắt vào giữa | Nhẹ, làm bằng CSS | Có |
 | Lệch màu viền | Không dùng | | |
 
 ## Luật
@@ -56,8 +56,19 @@ Chuyển cảnh bằng cách trộn dần các giá trị theo vị trí cuộn,
 
 1. Tắt hết đèn. Bật từng đèn một, chụp lại, xem nó đóng góp gì.
 2. Chụp cùng một góc, cùng cỡ màn hình.
-3. So ba kiểu cho cảnh 1:
-   - **A. Xanh đêm:** gần như chỉ có trời lạnh và đèn đường băng. Kín, bí ẩn.
-   - **B. Viền cam:** trời lạnh phía trước, bình minh sau lưng. Tương phản nóng lạnh. **Đề xuất.**
-   - **C. Sương sáng:** đèn loang trong sương, dịu, ít tương phản.
-4. Chủ trang chọn một kiểu. Xóa hai kiểu còn lại khỏi code.
+3. Chỉnh từng kiểu cho tới khi máy bay tách rõ khỏi nền và chữ dễ đọc.
+
+## Theo giờ trong ngày
+
+Chốt ngày 28/12/2026: giữ cả ba kiểu, thêm một kiểu ban ngày. Trang chọn kiểu theo **giờ trên máy người xem** lúc mở trang.
+
+| Giờ | Kiểu | Cảm giác |
+|---|---|---|
+| 05:00 đến 06:59 | C. Sương sáng (`c`) | Sáng sớm, dịu |
+| 07:00 đến 16:59 | D. Ban ngày (`d`) | Trời xanh, nắng rõ, đèn đường băng tắt |
+| 17:00 đến 18:59 | B. Viền cam (`b`) | Trời cam, tương phản nóng lạnh |
+| 19:00 đến 04:59 | A. Xanh đêm (`a`) | Kín, đèn nổi bật |
+
+- Thêm `?look=a|b|c|d` vào địa chỉ để xem một kiểu bất kỳ.
+- Kiểu không đổi giữa lúc đang xem trang.
+- Bảng "Sáng theo từng cảnh" ở trên cần viết lại ở bước 4: khi cuộn, trời đổi theo độ cao và mây, bắt đầu từ kiểu của giờ đó, không cố định từ đêm ra sáng.

@@ -35,14 +35,14 @@ Dòng chữ trong bài dài tối đa khoảng 68 ký tự. Tiêu đề tiếng 
 
 | Cảnh | Trời | Máy bay | Chữ |
 |---|---|---|---|
-| 1. Đường băng | Rạng sáng, sương thấp | Đứng yên, kéo chuột để xoay | "Từ số 0" và lời giới thiệu |
+| 1. Đường băng | Theo giờ của người xem ([LIGHTING.md](./LIGHTING.md)) | Đứng yên giữa sân bay, cảnh phủ kín màn hình, kéo chuột để xoay | "Từ số 0" và lời giới thiệu |
 | 2. Cất cánh | Sáng dần | Rời đất, camera bám sườn | Các mốc FPTU, SE |
 | 3. Xuyên mây | Mây xám, tối | Mờ hiện trong mây | Lúc khó, chuyện buồn |
 | 4. Bay bằng | Trời xanh mở rộng | Nhỏ lại, bay xa | Project, bài viết, liên hệ |
 
 ```
 ┌──────────────────────────────────────┐
-│ SHIRORU          Hành trình  Bài viết│
+│ SHIRORU          Hành trình  Dự án   │
 │                                      │
 │  TỪ SỐ 0                  ___        │
 │  Lời giới thiệu     ═════(An-22)══   │

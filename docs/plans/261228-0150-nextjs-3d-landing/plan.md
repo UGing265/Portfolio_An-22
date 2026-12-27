@@ -35,3 +35,9 @@
 ## Rủi ro
 - Cánh quạt dính thân: tách bằng Blender, hoặc dùng đĩa quay mờ.
 - Nhánh sống lâu: commit nhỏ, có thể deploy preview trên Vercel sau bước 6 để xem sớm.
+
+## Chia việc (chốt 28/12/2026, áp dụng sau khi xong bước 3)
+- **Sonnet:** cảnh 3D, mọi giao diện (kể cả trang `/projects`), database, đăng nhập, editor, bảo mật.
+- **DeepSeek Flash:** việc vặt, không quyết định giao diện: thu gom thông tin dự án vào `src/content/`, nén và đổi tên ảnh, soát chính tả, cập nhật docs, script kiểm tra nhỏ.
+- Thử nghiệm: Flash làm trang `/projects` trước. Không đạt thì Sonnet làm lại.
+- Tối đa 2 thợ. Không sửa chung file. Không chạy việc khác khi đang đo tốc độ.
