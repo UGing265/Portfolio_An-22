@@ -4,7 +4,7 @@ Trạng thái: **bản thử**. Số trong tài liệu là điểm bắt đầu,
 
 ## Ý tưởng
 
-Từ tối ra sáng. "Từ số 0" bắt đầu lúc đêm sắp sáng, càng bay trời càng rõ. Cảnh 1 trong tài liệu này thay cho "rạng sáng" ở DESIGN.md.
+Trời theo giờ của người xem: đêm, bình minh, sương sáng hoặc ban ngày. Chuyến bay giữ kiểu đó từ đầu đến cuối, qua mây rồi lên trên mây.
 
 ## Ba đèn cơ bản
 
@@ -18,14 +18,17 @@ Cộng thêm **ánh sáng môi trường** (environment map): thứ mà thân ki
 
 ## Sáng theo từng cảnh
 
-| Cảnh | Đèn chính | Đèn viền | Trời | Cảm giác |
-|---|---|---|---|---|
-| 1. Đường băng, đêm sắp sáng | Xanh lạnh `#7C9CCB`, yếu | Cam ấm `#FFB067`, mạnh | Đen xanh, chân trời hé cam | Tĩnh, chờ đợi |
-| 2. Cất cánh, bình minh | Vàng ấm `#FFD9A0`, mạnh dần | Cam nhạt dần | Cam sang xanh | Hy vọng |
-| 3. Xuyên mây | Xám `#AEB8C4`, đều, gần như không bóng | Gần tắt | Xám đục | Mất phương hướng |
-| 4. Bay bằng, ban ngày | Trắng `#FFF6E8`, mạnh, từ trên cao | Trắng nhẹ | Xanh `sky` | Thoáng, rõ |
+Trang chọn một kiểu (`a`, `b`, `c`, `d`, xem "Theo giờ trong ngày") lúc mở. Đèn chiếu lên máy bay giữ nguyên theo kiểu đó suốt chuyến bay. Khi cuộn, chỉ trời, sương, sao và mây thay đổi theo độ cao.
 
-Chuyển cảnh bằng cách trộn dần các giá trị theo vị trí cuộn, không nhảy đột ngột.
+| Cảnh | Trời | Mây và hiệu ứng | Chữ |
+|---|---|---|---|
+| 1. Đường băng | Trời của kiểu, có ánh chân trời | Chưa có mây. Đèn đường băng và nhà ga theo kiểu | Nền sẵn của cảnh |
+| 2. Cất cánh | Đất lùi xuống, trời chuyển dần sang màu trên cao | Cuối đoạn mây bắt đầu khép lại | Nền sẵn của cảnh |
+| 3. Trong mây | Mù, sương khép sát quanh máy bay | Mây che khoảng nửa thân sau, trôi chậm. Vệt sáng bay ngang | Tối thêm phía sau chữ |
+| 4. Trên mây | `a`, `b`, `c`: trời của kiểu, tối đi còn 55%. `d`: xanh ban ngày rõ | Sàn mây bên dưới, sáng theo kiểu. Vệt mờ sau hai động cơ ngoài | Tối thêm phía sau chữ |
+| 5. Bay xa | Như cảnh 4 | Như cảnh 4, máy bay quay đi và nhỏ lại | Tối thêm phía sau chữ |
+
+Sao chỉ có ở kiểu tối, ẩn khi ở trong mây. Chuyển cảnh bằng cách trộn dần theo vị trí cuộn, không nhảy đột ngột. Phần tối sau chữ nằm bên trái trên màn hình ngang và nằm dưới trên màn hình dọc.
 
 ## Đèn đường băng
 
@@ -71,4 +74,3 @@ Chốt ngày 28/12/2026: giữ cả ba kiểu, thêm một kiểu ban ngày. Tra
 
 - Thêm `?look=a|b|c|d` vào địa chỉ để xem một kiểu bất kỳ.
 - Kiểu không đổi giữa lúc đang xem trang.
-- Bảng "Sáng theo từng cảnh" ở trên cần viết lại ở bước 4: khi cuộn, trời đổi theo độ cao và mây, bắt đầu từ kiểu của giờ đó, không cố định từ đêm ra sáng.

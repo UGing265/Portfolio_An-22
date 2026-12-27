@@ -38,6 +38,15 @@ One full-screen scene stays behind all five chapters (sticky or fixed), and the 
 - Light streaks passing by in chapter 3, a thin trail behind the wings in chapters 4 and 5.
 - Clouds cover many pixels, which is what made step 3 slow. Few, large, cheap, and lower the count before lowering the resolution.
 
+Approved by the owner after part A, together with its pace, aircraft size and the higher climb. Also from that review:
+
+- Chapter 3 at rest: the aircraft is only slightly paler today. Cloud passes in front of it and hides about half, changing slowly; the nose or tail still shows, so it reads as an aircraft. On a wide screen its tail is cut by the right edge: bring it fully into frame.
+- Chapters 4 and 5: the lower half of the screen is one empty dark colour. The cloud floor fills it, lit by the look of the hour.
+- Look `d` above the cloud reads as night. Make it a clear daytime blue, with a light cloud floor. Keep the text at 4.5:1 by darkening behind the text, not the whole sky.
+- Clouds move with scroll and drift slowly on their own. No visible square edges, no popping, no hard line where a cloud meets the aircraft.
+- `docs/LIGHTING.md`, table "Sáng theo từng cảnh": rewrite it to match what the code does now, in plain Vietnamese.
+- Checking stays small: one contrast run and one speed run, both on the final code. Each script finishes in about a minute. Report anything small you find outside this list instead of chasing it.
+
 ## Speed
 
 Intel Iris Xe, production build, 1440x900, pixel ratio 1 and 2, measured while scrolling from top to bottom in about 10 seconds and while dragging: at least 50 fps, p95 under 25 ms. Under 100 draw calls. Stop drawing when the tab is hidden.
