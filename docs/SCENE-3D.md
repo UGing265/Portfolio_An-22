@@ -12,7 +12,7 @@ Danh sách vật thể 3D của landing. Câu chuyện và màu xem [DESIGN.md](
 
 | Vật | Nguồn | Ghi chú |
 |---|---|---|
-| An-22 | helijah, Sketchfab, CC Attribution | GLB 4.2 MB, có bánh đáp, không animation |
+| An-22 | helijah, Sketchfab, CC Attribution | GLB 4.2 MB, bánh đáp đang thu trong thân, bước 3b hạ xuống, không animation |
 
 ## Tự dựng
 
