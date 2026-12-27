@@ -1,0 +1,46 @@
+import { useThree } from "@react-three/fiber";
+import { Suspense, useLayoutEffect } from "react";
+import { An22Model } from "./an-22-model";
+import type { Look } from "./looks";
+import { Runway } from "./runway";
+import { Scenery } from "./scenery";
+import { SkyEnvironment } from "./sky-environment";
+
+/** More pixels than this cost an ordinary laptop its frame rate. */
+export const MAX_DPR = 1.5;
+/** A device measured below the first number drops to pixel ratio 1, once. */
+export const FRAME_RATES = () => [45, 60] as [number, number];
+
+type FlightSceneProps = {
+  look: Look;
+  /** The landing shot: lamps turned down where the text stands, buildings as dark silhouettes. */
+  landing?: boolean;
+  /** Keeps the propellers from turning. */
+  still?: boolean;
+  step: (delta: number) => number;
+  onReady: () => void;
+};
+
+/** Everything inside a canvas. The landing and /xem-canh share it; only their cameras differ. */
+export function FlightScene({ look, landing, still, step, onReady }: FlightSceneProps) {
+  const get = useThree((state) => state.get);
+
+  useLayoutEffect(() => {
+    get().gl.toneMappingExposure = look.exposure;
+  }, [get, look]);
+
+  return (
+    <>
+      {/* Remounted on a look change: shader uniforms and the environment map are built once. */}
+      <group key={look.name}>
+        <SkyEnvironment look={look} />
+        <Scenery look={look} landing={landing} />
+        <Runway look={look} dimTextSide={landing} />
+      </group>
+      <fog attach="fog" args={[look.fog.color, look.fog.near, look.fog.far]} />
+      <Suspense fallback={null}>
+        <An22Model look={look} still={still} step={step} onReady={onReady} />
+      </Suspense>
+    </>
+  );
+}

@@ -1,11 +1,7 @@
 @import "tailwindcss";
 
-/* Text beside the aircraft: desktop, and phones held sideways. */
-@custom-variant wide {
-  @media (width >= 64rem), (orientation: landscape) and (width >= 35rem) and (height <= 31rem) {
-    @slot;
-  }
-}
+/* Text beside the aircraft: every landscape screen. Same query as flight/framing.ts. */
+@custom-variant wide (@media (orientation: landscape) and (width >= 35rem));
 
 /* Phones held sideways: tighter type so the first section fits one screen. */
 @custom-variant short (@media (orientation: landscape) and (width >= 35rem) and (height <= 31rem));
@@ -40,30 +36,39 @@
   }
 }
 
-@layer components {
-  /* First section: the dawn colours of the 3D scene (flight/scene-constants.ts). */
-  .bg-dawn {
-    background: linear-gradient(#8fb4d9, #e8dccf 17%, #b4b9bf 30%);
-  }
+/* The still pictures of the scene. Positions match the anchors in flight/framing.ts. */
+.static-flight {
+  --portrait: url("/images/an-22-b-runway-portrait.webp");
+  --wide: url("/images/an-22-b-runway.webp");
+  background: var(--portrait) 50% 30% / cover no-repeat;
+}
 
-  /* Soft edge between the aircraft frame and the section around it. */
-  .flight-fade {
-    mask-image: linear-gradient(black 85%, transparent);
-  }
+[data-look="a"] .static-flight {
+  --portrait: url("/images/an-22-a-runway-portrait.webp");
+  --wide: url("/images/an-22-a-runway.webp");
+}
 
-  @variant wide {
-    /* The camera frames by width, so the horizon follows the stage width (app/page.tsx). */
-    .bg-dawn {
-      --stage: calc(100vw - max(1.5rem, 50vw - 32rem) - 22rem);
-      background: linear-gradient(
-        #8fb4d9 calc(50% - var(--stage) * 0.47),
-        #e8dccf calc(50% - var(--stage) * 0.19),
-        #b4b9bf calc(50% - var(--stage) * 0.06)
-      );
-    }
+[data-look="c"] .static-flight {
+  --portrait: url("/images/an-22-c-runway-portrait.webp");
+  --wide: url("/images/an-22-c-runway.webp");
+}
 
-    .flight-fade {
-      mask-image: linear-gradient(to right, transparent, black 15%);
-    }
+[data-look="d"] .static-flight {
+  --portrait: url("/images/an-22-d-runway-portrait.webp");
+  --wide: url("/images/an-22-d-runway.webp");
+}
+
+@media (orientation: landscape) and (width >= 35rem) {
+  .static-flight {
+    background-image: var(--wide);
+    background-position: 69% 56%;
   }
+}
+
+/* Darkens the corners of the 3D picture. CSS costs nothing next to a shader pass. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(100% 100% at 50% 50%, transparent 45%, rgb(0 0 0 / 0.35) 85%);
 }

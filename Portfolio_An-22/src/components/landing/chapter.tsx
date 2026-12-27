@@ -1,7 +1,6 @@
 import type { Chapter as ChapterContent } from "@/content/chapters";
 
 const tones: Record<ChapterContent["tone"], string> = {
-  dawn: "bg-dawn text-night",
   blue: "bg-sky text-night",
   light: "bg-fuselage text-night",
   dark: "bg-night text-fuselage",
@@ -10,7 +9,7 @@ const tones: Record<ChapterContent["tone"], string> = {
 type ChapterProps = {
   chapter: ChapterContent;
   isFirst: boolean;
-  /** Picture beside the text on desktop, above it on mobile. */
+  /** Full-screen scene behind the text. */
   media?: React.ReactNode;
   children?: React.ReactNode;
 };
@@ -24,13 +23,16 @@ export function Chapter({ chapter, isFirst, media, children }: ChapterProps) {
     <section
       id={id}
       aria-labelledby={headingId}
-      className={`flex min-h-[calc(100svh-4rem)] px-6 ${
-        media ? "relative flex-col pb-12 wide:flex-row wide:items-center wide:py-16 short:py-3" : "items-center py-16"
+      className={`flex px-6 ${
+        media
+          ? "relative min-h-svh flex-col justify-end pt-16 pb-10 wide:justify-center short:pb-3"
+          : "min-h-[calc(100svh-4rem)] items-center py-16"
       } ${tones[tone]}`}
     >
       {media}
-      <div className="mx-auto w-full max-w-5xl">
-        <div className={media ? "wide:w-[22rem]" : ""}>
+      {/* Lets drags through to the scene; only the text column takes the pointer. */}
+      <div className={`mx-auto w-full max-w-5xl ${media ? "pointer-events-none relative" : ""}`}>
+        <div className={media ? "pointer-events-auto wide:w-[min(22rem,40vw)]" : ""}>
           {date && <p className="font-mono text-sm text-steel">{date}</p>}
           <Heading
             id={headingId}

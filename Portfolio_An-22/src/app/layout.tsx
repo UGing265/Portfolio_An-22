@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono, Saira_Extra_Condensed } from "next/font/google";
+import { lookForHour } from "@/components/flight/look-hours";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteNavbar } from "@/components/ui/site-navbar";
 import { site } from "@/content/site";
@@ -28,9 +29,16 @@ export const metadata: Metadata = {
   description: site.description,
 };
 
+// Runs before first paint: the page is prerendered, so only the browser knows the visitor's hour.
+const byHour = JSON.stringify(Array.from({ length: 24 }, (_, hour) => lookForHour(hour)));
+const setLook = `var l=new URLSearchParams(location.search).get("look");document.documentElement.dataset.look=/^[a-d]$/.test(l)?l:${byHour}[new Date().getHours()]`;
+
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="vi" className={`${saira.variable} ${beVietnam.variable} ${jetBrains.variable}`}>
+    <html lang="vi" className={`${saira.variable} ${beVietnam.variable} ${jetBrains.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: setLook }} />
+      </head>
       <body>
         <a
           href="#noi-dung"

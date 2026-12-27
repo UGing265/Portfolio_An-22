@@ -1,17 +1,12 @@
-import { ContactShadows } from "@react-three/drei";
+import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { PerspectiveCamera } from "three";
-import { An22Model } from "./an-22-model";
-import { Runway } from "./runway";
-import { GROUND_Y } from "./scene-constants";
-import { SkyEnvironment } from "./sky-environment";
+import { FlightScene, FRAME_RATES, MAX_DPR } from "./flight-scene";
+import { CAMERA_POSITION, VIEWS, WIDE_QUERY } from "./framing";
+import { lookFromPage } from "./looks";
 
-// Front three-quarter view: the nose points to -X.
-const CAMERA_POSITION: [number, number, number] = [-108, 13, 110];
-const HALF_WIDTH_TAN = 0.19; // horizontal field of view, the same at every size
-
-/** Keeps the horizontal framing fixed, so the static image (object-fit: cover) lines up. */
+/** Crops the current view to the canvas like object-fit: cover (framing.ts). */
 function Framing() {
   const get = useThree((state) => state.get);
   const { width, height } = useThree((state) => state.size);
@@ -19,9 +14,12 @@ function Framing() {
   useLayoutEffect(() => {
     const { camera } = get();
     if (!(camera instanceof PerspectiveCamera) || !height) return;
-    camera.fov = (Math.atan((HALF_WIDTH_TAN * height) / width) * 360) / Math.PI;
+    const { anchor, aspect, halfWidthTan } = window.matchMedia(WIDE_QUERY).matches ? VIEWS.wide : VIEWS.portrait;
+    const halfWidth = halfWidthTan * Math.min(1, width / height / aspect);
+    camera.fov = (Math.atan((halfWidth * height) / width) * 360) / Math.PI;
     camera.lookAt(0, 0, 0);
-    camera.updateProjectionMatrix();
+    // Shifts the projection so the aircraft sits at the anchor instead of the centre.
+    camera.setViewOffset(width, height, (0.5 - anchor[0]) * width, (0.5 - anchor[1]) * height, width, height);
   }, [get, width, height]);
 
   return null;
@@ -54,13 +52,14 @@ type FlightCanvasProps = { step: (delta: number) => number; onReady: () => void;
 export default function FlightCanvas({ step, onReady, onFail }: FlightCanvasProps) {
   const container = useRef<HTMLDivElement>(null);
   const onScreen = useOnScreen(container);
-  const [maxDpr] = useState(() => (window.matchMedia("(max-width: 1023px), (pointer: coarse)").matches ? 1.5 : 2));
+  const [look] = useState(lookFromPage);
+  const [slow, setSlow] = useState(false);
 
   return (
     <div ref={container} className="absolute inset-0">
       <Canvas
-        flat
-        dpr={[1, maxDpr]}
+        shadows="percentage"
+        dpr={slow ? 1 : [1, MAX_DPR]}
         frameloop={onScreen ? "always" : "never"}
         camera={{ position: CAMERA_POSITION, near: 5, far: 2000 }}
         // R3F sets touch-action none on its wrapper; vertical swipes must scroll the page.
@@ -72,14 +71,11 @@ export default function FlightCanvas({ step, onReady, onFail }: FlightCanvasProp
           })
         }
       >
+        <PerformanceMonitor bounds={FRAME_RATES} onDecline={() => setSlow(true)} />
         <Framing />
-        <SkyEnvironment />
-        <Runway />
-        <Suspense fallback={null}>
-          <An22Model step={step} onReady={onReady} />
-          <ContactShadows position={[0, GROUND_Y, 0]} scale={80} far={14} blur={2.2} opacity={0.6} resolution={512} />
-        </Suspense>
+        <FlightScene look={look} landing step={step} onReady={onReady} />
       </Canvas>
+      <div className="vignette" />
     </div>
   );
 }

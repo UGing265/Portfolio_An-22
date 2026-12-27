@@ -2,7 +2,7 @@ export type Chapter = {
   id: string;
   title: string;
   text: string;
-  tone: "dawn" | "blue" | "light" | "dark";
+  tone: "blue" | "light" | "dark";
   date?: string;
   action?: { href: string; label: string };
 };
@@ -12,7 +12,7 @@ export const chapters: Chapter[] = [
     id: "tu-so-0",
     title: "Từ số 0",
     text: "Mình là Shiroru, kỹ sư phần mềm ở Việt Nam. Mình thích máy bay, du lịch, chụp ảnh và làm video.",
-    tone: "dawn",
+    tone: "dark",
     action: { href: "#nhung-buoc-dau", label: "Bắt đầu bay" },
   },
   {
