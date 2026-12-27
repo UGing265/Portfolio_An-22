@@ -1,0 +1,101 @@
+# DESIGN: SHIRORU
+
+Luật giao diện. Trạng thái: **đã duyệt 28/12/2026**. Cách xây xem [SDS.md](./SDS.md).
+
+## Ý tưởng
+
+Hành trình từ số 0 là một chuyến bay của An-22. Máy bay là nhân vật chính, mọi thứ khác nhường chỗ.
+
+## Màu
+
+Lấy từ chính chiếc An-22.
+
+| Tên | Mã | Dùng cho |
+|---|---|---|
+| `fuselage` | `#E9EDF1` | Nền sáng, chữ trên nền tối |
+| `cobalt` | `#1F3F8F` | Sọc thân máy bay: link, viền nhấn |
+| `sky` | `#8FB4D9` | Bầu trời ban ngày |
+| `night` | `#0B111C` | Nền tối, chữ trên nền sáng |
+| `steel` | `#55606E` | Chữ phụ trên nền sáng |
+| `prop` | `#F5C518` | Đầu cánh quạt: nút chính, điểm đang chọn |
+
+`prop` là màu hiếm: mỗi màn hình tối đa một chỗ nổi bật. Chữ trên nền vàng luôn là `night`.
+
+## Font
+
+| Vai trò | Font | Cỡ |
+|---|---|---|
+| Tiêu đề | Saira Extra Condensed 700 | 40 đến 128px, theo màn hình |
+| Nội dung | Be Vietnam Pro 400, 600 | 17px, dòng cao 1.7 |
+| Ngày tháng, số liệu | JetBrains Mono 400 | 14px |
+
+Dòng chữ trong bài dài tối đa khoảng 68 ký tự. Tiêu đề tiếng Việt cần dòng cao từ 1.05 để dấu không chạm nhau.
+
+## Bốn cảnh trên landing
+
+| Cảnh | Trời | Máy bay | Chữ |
+|---|---|---|---|
+| 1. Đường băng | Rạng sáng, sương thấp | Đứng yên, kéo chuột để xoay | "Từ số 0" và lời giới thiệu |
+| 2. Cất cánh | Sáng dần | Rời đất, camera bám sườn | Các mốc FPTU, SE |
+| 3. Xuyên mây | Mây xám, tối | Mờ hiện trong mây | Lúc khó, chuyện buồn |
+| 4. Bay bằng | Trời xanh mở rộng | Nhỏ lại, bay xa | Project, bài viết, liên hệ |
+
+```
+┌──────────────────────────────────────┐
+│ SHIRORU          Hành trình  Bài viết│
+│                                      │
+│  TỪ SỐ 0                  ___        │
+│  Lời giới thiệu     ═════(An-22)══   │
+│  [Bắt đầu bay]            ‾‾‾        │
+│ ──────────── đường băng ──────────── │
+└──────────────────────────────────────┘
+```
+
+Chữ và máy bay không đè lên nhau. Trên điện thoại: máy bay nằm trên, chữ nằm dưới.
+
+## Khoe dự án (cảnh 4)
+
+Mỗi project chiếm gần trọn màn hình, cuộn qua từng cái. Ảnh project là khung lớn trôi giữa trời, nghiêng nhẹ theo chuột.
+
+```
+┌──────────────────────────────────────┐
+│  TÊN PROJECT            ┌──────────┐ │
+│  Một câu: làm ra để gì  │ ảnh hoặc │ │
+│  Vai trò, công nghệ     │ video    │ │
+│  [Xem web]  GitHub      └──────────┘ │
+└──────────────────────────────────────┘
+```
+
+- Bốn project trên landing, theo thứ tự: RecipeHub, MA6_Debt, VChibi, QueenFlight. Còn lại ở `/projects`.
+- QueenFlight đứng cuối, nhãn "Đang làm dở", nối thẳng vào đoạn kết "Chuyến bay chưa hạ cánh".
+- Dự án nhóm hoặc công ty: ghi rõ phần việc của chủ trang, không đưa source hay dữ liệu nội bộ.
+- Bấm vào: ảnh phóng to thành trang chi tiết (vấn đề, cách làm, kết quả, bài học).
+- Thiếu link web hoặc GitHub thì ẩn nút đó. Điện thoại: ảnh trên, chữ dưới, không nghiêng.
+
+## Hình ảnh
+
+- Máy bay, trời, mây, đường băng: 3D render trực tiếp, không dùng ảnh.
+- Ảnh và video đời thật: chỉ dùng của chủ trang.
+- Ảnh project: chụp màn hình sản phẩm thật.
+- Không dùng ảnh hoặc video chưa rõ nguồn.
+
+## Chuyển động
+
+- Cuộn điều khiển chuyến bay. Không chiếm quyền cuộn: khách cuộn nhanh, chậm hay ngược đều được.
+- Nút và menu phản hồi trong 150 đến 250ms.
+- Bật giảm chuyển động: thay 3D bằng ảnh tĩnh từng cảnh, vẫn đủ nội dung.
+- Không tự phát âm thanh.
+
+## Trang đọc và editor
+
+Không có 3D. Nền `fuselage`, chữ `night`, một cột, đọc là chính. Bài private có nhãn "Riêng tư" rõ ràng khi chủ trang xem.
+
+## Tránh
+
+- Gradient tím, thẻ kính mờ khắp nơi, số liệu bịa.
+- Chữ đặt trên vùng 3D sáng tối lẫn lộn mà không có nền đỡ.
+- Hiệu ứng không gắn với chuyến bay.
+
+## Ghi công
+
+Model: Antonov AN 22 "Antei" của helijah, Sketchfab, CC Attribution. Hiện tên và link ở footer.
