@@ -3,8 +3,8 @@ import { site } from "@/content/site";
 
 export function SiteNavbar() {
   return (
-    <header className="sticky top-0 z-10 h-16 border-b border-night/15 bg-fuselage">
-      <nav aria-label={site.navLabel} className="mx-auto flex h-full max-w-5xl items-center justify-between px-6">
+    <header className="sticky top-0 z-10 h-16 border-b border-night/15 bg-fuselage px-6">
+      <nav aria-label={site.navLabel} className="mx-auto flex h-full max-w-5xl items-center justify-between">
         <Link href="/" className="font-display text-2xl font-bold tracking-wider">
           {site.name}
         </Link>

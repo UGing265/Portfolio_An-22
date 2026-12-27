@@ -6,7 +6,7 @@ export function ProjectList() {
       {projects.map(({ slug, title, summary, stack, badge }) => (
         <li key={slug} className="py-5">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-            <h3 className="font-display text-[2.5rem] font-bold leading-[1.1]">{title}</h3>
+            <h3 className="text-balance font-display text-[2.5rem] font-bold leading-[1.1]">{title}</h3>
             {badge && <span className="rounded border border-night px-2 font-mono text-sm">{badge}</span>}
           </div>
           <p>{summary}</p>
