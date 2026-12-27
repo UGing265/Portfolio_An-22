@@ -4,10 +4,9 @@ export const site = {
   description: "Hành trình từ số 0 của Shiroru, kỹ sư phần mềm ở Việt Nam.",
   skipLink: "Bỏ qua đến nội dung",
   navLabel: "Chính",
-  // Each href must match a chapter id on the landing page.
   nav: [
     { href: "/#tu-so-0", label: "Hành trình" },
-    { href: "/#du-an", label: "Dự án" },
+    { href: "/projects", label: "Dự án" },
   ],
   credit: {
     intro: "Mô hình máy bay:",
