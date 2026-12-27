@@ -1,5 +1,15 @@
 @import "tailwindcss";
 
+/* Text beside the aircraft: desktop, and phones held sideways. */
+@custom-variant wide {
+  @media (width >= 64rem), (orientation: landscape) and (width >= 35rem) and (height <= 31rem) {
+    @slot;
+  }
+}
+
+/* Phones held sideways: tighter type so the first section fits one screen. */
+@custom-variant short (@media (orientation: landscape) and (width >= 35rem) and (height <= 31rem));
+
 @theme {
   --color-fuselage: #e9edf1;
   --color-cobalt: #1f3f8f;
@@ -27,5 +37,33 @@
   :focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 3px;
+  }
+}
+
+@layer components {
+  /* First section: the dawn colours of the 3D scene (flight/scene-constants.ts). */
+  .bg-dawn {
+    background: linear-gradient(#8fb4d9, #e8dccf 17%, #b4b9bf 30%);
+  }
+
+  /* Soft edge between the aircraft frame and the section around it. */
+  .flight-fade {
+    mask-image: linear-gradient(black 85%, transparent);
+  }
+
+  @variant wide {
+    /* The camera frames by width, so the horizon follows the stage width (app/page.tsx). */
+    .bg-dawn {
+      --stage: calc(100vw - max(1.5rem, 50vw - 32rem) - 22rem);
+      background: linear-gradient(
+        #8fb4d9 calc(50% - var(--stage) * 0.47),
+        #e8dccf calc(50% - var(--stage) * 0.19),
+        #b4b9bf calc(50% - var(--stage) * 0.06)
+      );
+    }
+
+    .flight-fade {
+      mask-image: linear-gradient(to right, transparent, black 15%);
+    }
   }
 }
