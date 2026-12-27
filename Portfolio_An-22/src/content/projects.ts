@@ -124,9 +124,9 @@ export const projects: Project[] = [
     github: "https://github.com/UGing265/MA6_Debt",
     role: "Mình tự làm.",
     context:
-      "MA6 là viết tắt của \"Malaysia, 6 đứa\". Chuyến đó một đứa đứng ra trả trước, rồi cả nhóm phải ghi lại ai nợ gì, ai trả gì rồi. Về nhà, mình vẫn quản lý tiền theo kiểu đó: mọi thứ nằm trong app ghi chú.",
+      "Nhóm mình có 6 người, đi du lịch Malaysia cùng nhau. Một người trả tiền trước cho cả nhóm, những người còn lại phải ghi ra mình nợ khoản nào và đã trả chưa. Về nhà, mình vẫn ghi mọi chuyện tiền bạc trong app ghi chú như vậy. App này ra đời để thay cái ghi chú đó, và tên MA6 lấy từ chuyến đi: MA là Malaysia, 6 là sáu người.",
     problems: [
-      "Nợ của từng đứa ghi lẫn trong ghi chú, tháng nào cũng phải lấy máy tính ra cộng lại.",
+      "Nợ của từng người ghi lẫn trong ghi chú, tháng nào cũng phải lấy máy tính ra cộng lại.",
       "Trả hộ hóa đơn 500k cho hai người thì ví giảm 500k, nhưng mình chỉ tiêu 250k. Ghi chú không tách được hai con số này.",
       "Mình đặt mức sinh hoạt mỗi ngày là 100k, nhưng tiền điện và các gói thuê bao trả một lần đã vượt xa số đó. Gộp chung thì không biết mình có tiêu lố thật hay không.",
     ],
