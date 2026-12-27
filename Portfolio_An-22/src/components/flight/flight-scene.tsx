@@ -1,6 +1,8 @@
 import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect } from "react";
+import type { RefObject } from "react";
 import { An22Model } from "./an-22-model";
+import type { Flight } from "./framing";
 import type { Look } from "./looks";
 import { Runway } from "./runway";
 import { Scenery } from "./scenery";
@@ -17,12 +19,14 @@ type FlightSceneProps = {
   landing?: boolean;
   /** Keeps the propellers from turning. */
   still?: boolean;
+  /** Where the scroll has the flight. Without it the aircraft stays parked. */
+  flight?: RefObject<Flight>;
   step: (delta: number) => number;
   onReady: () => void;
 };
 
 /** Everything inside a canvas. The landing and /xem-canh share it; only their cameras differ. */
-export function FlightScene({ look, landing, still, step, onReady }: FlightSceneProps) {
+export function FlightScene({ look, landing, still, flight, step, onReady }: FlightSceneProps) {
   const get = useThree((state) => state.get);
 
   useLayoutEffect(() => {
@@ -34,12 +38,14 @@ export function FlightScene({ look, landing, still, step, onReady }: FlightScene
       {/* Remounted on a look change: shader uniforms and the environment map are built once. */}
       <group key={look.name}>
         <SkyEnvironment look={look} />
-        <Scenery look={look} landing={landing} />
-        <Runway look={look} dimTextSide={landing} />
+        <group name="world">
+          <Scenery look={look} landing={landing} />
+          <Runway look={look} dimTextSide={landing} flight={flight} />
+        </group>
       </group>
       <fog attach="fog" args={[look.fog.color, look.fog.near, look.fog.far]} />
       <Suspense fallback={null}>
-        <An22Model look={look} still={still} step={step} onReady={onReady} />
+        <An22Model look={look} still={still} flight={flight} step={step} onReady={onReady} />
       </Suspense>
     </>
   );

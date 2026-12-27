@@ -72,3 +72,80 @@
   pointer-events: none;
   background: radial-gradient(100% 100% at 50% 50%, transparent 45%, rgb(0 0 0 / 0.35) 85%);
 }
+
+/* Over the live scene the bar is dark, and clear only at the very top. */
+body:has(main [data-live]) > header {
+  background-color: var(--color-night);
+  border-color: transparent;
+  color: var(--color-fuselage);
+
+  & a {
+    color: inherit;
+  }
+
+  &[data-top] {
+    background-color: transparent;
+  }
+}
+
+/* The flight is live: it shows behind every chapter, so the text turns light. */
+main:has([data-live]) > section {
+  background-color: transparent;
+  color: var(--color-fuselage);
+
+  & [data-date] {
+    color: var(--color-fuselage);
+  }
+
+  /* The long project list gets a plain background of its own. */
+  & [data-column="solid"] {
+    background: var(--color-night);
+
+    & :is(ul, li, span) {
+      border-color: rgb(233 237 241 / 0.35);
+    }
+  }
+
+  /* On a narrow screen the text scrolls up towards the aircraft and fades out first (flight/fade-text.ts). */
+  @media (orientation: portrait), (width < 35rem) {
+    & [data-column=""] {
+      opacity: var(--fade, 1);
+    }
+  }
+}
+
+/* The text keeps to its side of the flight. Set before the scene is live too: a page that changes height
+   when it goes live loses the position that "back" restores. */
+@media (prefers-reduced-motion: no-preference) {
+  main > section {
+    & [data-column="solid"] {
+      padding: 1.5rem;
+    }
+
+    /* The long list fills a narrow screen: it starts below the aircraft. */
+    @media (orientation: portrait), (width < 35rem) {
+      & [data-column="solid"] {
+        margin-inline: -1rem;
+        margin-top: 36svh;
+        padding: 1rem;
+      }
+    }
+
+    &:not([data-first]) {
+      @media (orientation: portrait), (width < 35rem) {
+        align-items: flex-end;
+        padding-bottom: 2.5rem;
+      }
+
+      & [data-column] {
+        @media (orientation: landscape) and (width >= 35rem) {
+          width: min(24rem, 42vw);
+        }
+      }
+
+      & h2 {
+        font-size: clamp(2.5rem, 6vw, 4.5rem);
+      }
+    }
+  }
+}

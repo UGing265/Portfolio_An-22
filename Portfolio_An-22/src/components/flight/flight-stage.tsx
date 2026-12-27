@@ -57,7 +57,8 @@ export function FlightStage({ className }: { className: string }) {
       <StaticFlight hidden={live} />
       {running && (
         <FailureBoundary onFail={onFail}>
-          <div className={`absolute inset-0 ${ready ? "" : "opacity-0"}`}>
+          {/* Fixed behind every chapter. globals.css clears their backgrounds while data-live is set. */}
+          <div className={`fixed inset-0 -z-10 ${ready ? "" : "opacity-0"}`} data-live={ready || undefined}>
             <FlightCanvas step={step} onReady={onReady} onFail={onFail} />
           </div>
         </FailureBoundary>

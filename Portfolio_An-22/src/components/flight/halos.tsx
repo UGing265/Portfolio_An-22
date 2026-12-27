@@ -1,6 +1,6 @@
 import { useThree } from "@react-three/fiber";
-import { useMemo } from "react";
-import { AdditiveBlending, Color } from "three";
+import { useMemo, type Ref } from "react";
+import { AdditiveBlending, Color, type Points } from "three";
 
 const vertexShader = `
   attribute float diameter;
@@ -29,10 +29,12 @@ type HalosProps = {
   diameters: Float32Array;
   color: string;
   strength: number;
+  /** For a caller that moves the lamps: it updates the two buffers itself. */
+  ref?: Ref<Points>;
 };
 
 /** The soft light around lamps: one sprite each, far cheaper than a bloom pass over the whole screen. */
-export function Halos({ positions, diameters, color, strength }: HalosProps) {
+export function Halos({ positions, diameters, color, strength, ref }: HalosProps) {
   const pixelsPerUnit = useThree((state) => (state.size.height * state.viewport.dpr) / 2);
   const uniforms = useMemo(
     () => ({ color: { value: new Color(color).multiplyScalar(strength) }, pixelsPerUnit: { value: 0 } }),
@@ -41,7 +43,7 @@ export function Halos({ positions, diameters, color, strength }: HalosProps) {
 
   return (
     // The buffers are rebuilt whole when the lamp count changes (rotating a phone).
-    <points key={positions.length} frustumCulled={false}>
+    <points ref={ref} key={positions.length} frustumCulled={false}>
       <bufferGeometry>
         <bufferAttribute attach="attributes-position" args={[positions, 3]} />
         <bufferAttribute attach="attributes-diameter" args={[diameters, 1]} />

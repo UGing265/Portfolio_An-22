@@ -113,9 +113,13 @@ function Buildings({ look, landing }: { look: Look; landing?: boolean }) {
 export function Scenery({ look, landing }: { look: Look; landing?: boolean }) {
   return (
     <>
-      <Hills radius={860} height={46} seed={1} color={look.scenery.hillFar} />
-      <Hills radius={700} height={24} seed={4} color={look.scenery.hillNear} />
-      <Buildings look={look} landing={landing} />
+      <group name="hills">
+        <Hills radius={860} height={46} seed={1} color={look.scenery.hillFar} />
+        <Hills radius={700} height={24} seed={4} color={look.scenery.hillNear} />
+      </group>
+      <group name="buildings">
+        <Buildings look={look} landing={landing} />
+      </group>
     </>
   );
 }

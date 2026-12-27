@@ -21,6 +21,7 @@ export function Chapter({ chapter, isFirst, media, children }: ChapterProps) {
 
   return (
     <section
+      data-first={media ? "" : undefined}
       id={id}
       aria-labelledby={headingId}
       className={`flex px-6 ${
@@ -32,8 +33,8 @@ export function Chapter({ chapter, isFirst, media, children }: ChapterProps) {
       {media}
       {/* Lets drags through to the scene; only the text column takes the pointer. */}
       <div className={`mx-auto w-full max-w-5xl ${media ? "pointer-events-none relative" : ""}`}>
-        <div className={media ? "pointer-events-auto wide:w-[min(22rem,40vw)]" : ""}>
-          {date && <p className="font-mono text-sm text-steel">{date}</p>}
+        <div data-column={id === "du-an" ? "solid" : ""} className={media ? "pointer-events-auto wide:w-[min(22rem,40vw)]" : ""}>
+          {date && <p data-date className="font-mono text-sm text-steel">{date}</p>}
           <Heading
             id={headingId}
             className="text-balance font-display text-[clamp(2.5rem,11vw,8rem)] font-bold uppercase leading-[1.1] short:text-6xl"

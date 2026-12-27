@@ -25,6 +25,21 @@ const night = {
 
 export type Look = typeof night;
 
+/** Star brightness. Stars pass behind text, so they stay faint enough for 4.5:1 contrast. */
+export const STAR_OPACITY = 0.45;
+
+/** What changes as the aircraft climbs, on top of the hour's look. */
+export const FLIGHT_SKY = {
+  /** Sky brightness at cruise height, against the ground. */
+  dim: 0.55,
+  /** How fast the horizon glow dies with elevation: ground, cruise (higher is thinner). */
+  glowFall: [26, 60],
+  /** Where the glow sits, radians right of where the camera looks: ground, cruise. */
+  glowSide: [0.283, 0.14],
+  /** Fog at the thickest part of the cloud, in distance from the camera. */
+  cloud: { near: 40, far: 190 },
+};
+
 const rimDawn: Look = {
   ...night,
   name: "b",
