@@ -1,5 +1,7 @@
 // Runs the built reading pages against a stand-in database. Run `npm run build` first.
 import assert from "node:assert/strict";
+import { pointAt, stopShares } from "../src/components/routes/route-geometry.ts";
+import { projects } from "../src/content/projects.ts";
 import { nextServer } from "./next-server.mjs";
 import { sample, standIn } from "./reading-stand-in.mjs";
 
@@ -46,7 +48,7 @@ try {
     const page = await get("/blog");
     assert.equal(page.status, 200);
     assert.deepEqual(slugs(page.main), ["bai-day-du", "nhat-ky-mau", "bai-rong", "bai-hong"]);
-    has(page.main, "Tóm tắt giả của bai-day-du.", "Kỹ thuật phần mềm", "Bài viết", "Nhật ký", "20 tháng 1, 2026");
+    has(page.main, "Tóm tắt giả của bai-day-du.", "Kỹ thuật phần mềm", "Kiến thức", "Nhật ký", "20 tháng 1, 2026");
     const asked = database.state.requests.filter(({ url }) => url.pathname === "/rest/v1/posts");
     assert.ok(asked.length, "the stand-in was not asked");
     for (const { url, key } of asked) {
@@ -207,18 +209,12 @@ try {
     lacks((await get("/blog/bai-day-du")).main, "Mục lục");
   });
 
-  await check("video post: its first video on top, once, and still only after a click", async () => {
-    const node = (n) => ({ type: "youtube", attrs: { mediaId: database.state.data.media[n].id } });
-    database.state.data.media.push({ ...database.state.data.media[1], id: "v2", post_id: database.state.data.posts[0].id, youtube_id: "lmnopqrstuv", caption: "MẪU video thứ hai" });
-    database.state.data.media.push(cover(91, 11, "mau/bia.svg"));
-    Object.assign(database.state.data.posts[0], { kind: "video", content: { type: "doc", content: [{ type: "paragraph", content: [{ type: "text", text: "MẪU lời dẫn" }] }, node(3), node(1)] } });
-    const { main } = await get("/blog/bai-day-du");
-    assert.ok(main.indexOf("MẪU video thứ hai") < main.indexOf("<h1"), "the first video of the body is on top");
-    assert.equal(main.match(/Phát video: <\/span>MẪU video thứ hai/g).length, 1);
-    assert.ok(main.indexOf("MẪU chú thích video") > main.indexOf("MẪU lời dẫn"));
-    lacks(main, "<iframe", "bia.svg", "ytimg");
+  await check("kinds: knowledge and diary are the only filters", async () => {
+    const { main } = await get("/blog?kind=article");
+    has(main, "Tất cả", "Kiến thức", "Nhật ký");
+    lacks(main, "kind=video");
+    assert.equal((await get("/blog?kind=video")).status, 404);
   });
-
   await check("related: same topic or a shared tag, newest first, three at most", async () => {
     const [full, diary] = database.state.data.posts;
     diary.tags = ["du lich"];
@@ -226,6 +222,34 @@ try {
     const { main } = await get("/blog/bai-day-du");
     assert.deepEqual(slugs(main.slice(main.indexOf("Đọc tiếp"))), ["nhat-ky-mau", "bai-rong", "bai-hong"]);
     lacks((await get("/blog/nhat-ky-mau")).main.split("Đọc tiếp")[1], "bai-rong");
+  });
+
+  await check("routes: all three listed, a chosen one has its stations in the page, unknown is 404", async () => {
+    const all = await get("/tuyen-bay");
+    assert.equal(all.status, 200);
+    for (const slug of ["se", "cs", "en"]) has(all.main, `href="/tuyen-bay?tuyen=${slug}"`);
+    const se = await get("/tuyen-bay?tuyen=se");
+    for (const { slug, title, summary } of projects) has(se.main, title, summary.replaceAll("&", "&amp;"), `href="/projects/${slug}"`);
+    assert.equal(se.main.match(/data-station/g).length, projects.length);
+    lacks(se.main, "Chưa có trạm nào.");
+    for (const slug of ["cs", "en"]) {
+      const empty = await get(`/tuyen-bay?tuyen=${slug}`);
+      has(empty.main, "Chưa có trạm nào.");
+      lacks(empty.main, "data-station");
+    }
+    for (const query of ["khong-co", "se&tuyen=cs"]) assert.equal((await get(`/tuyen-bay?tuyen=${query}`)).status, 404, query);
+  });
+
+  await check("route map: 0, 1, 5 and 10 stops stay on the line, in order, inside the map", async () => {
+    for (const count of [0, 1, 5, 10]) {
+      const shares = stopShares(count);
+      assert.equal(shares.length, count);
+      assert.ok(shares.every((share, index) => share > 0 && share <= 1 && share > (shares[index - 1] ?? 0)), `${count}: ${shares}`);
+      for (const slug of ["se", "cs", "en"]) {
+        for (const { x, y } of shares.map((share) => pointAt(slug, share))) assert.ok(x >= 0 && x <= 700 && y >= 0 && y <= 720, `${slug} ${x} ${y}`);
+      }
+    }
+    assert.deepEqual([pointAt("se", 0).x, pointAt("se", 0).y, pointAt("se", 1).x, pointAt("se", 1).y].map(Math.round), [70, 650, 470, 60]);
   });
 
   const PAGES = ["/blog", "/blog/bai-day-du", "/blog?topic=se", "/blog?q=a", "/gallery"];

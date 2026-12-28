@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { clearCovers, hideUnused, postMedia, setCover, show, withdraw } from "@/lib/admin/media-sync";
 import {
-  CHANGED_ELSEWHERE, COVER_FAILED, COVER_KEPT, FAILED, FOREIGN_COVER, FOREIGN_MEDIA, GONE, MOVE_FAILED, NO_RIGHTS, NO_SESSION, NO_VIDEO, OLD_LINK, PUBLISH_FAILED,
+  CHANGED_ELSEWHERE, COVER_FAILED, COVER_KEPT, FAILED, FOREIGN_COVER, FOREIGN_MEDIA, GONE, MOVE_FAILED, NO_RIGHTS, NO_SESSION, OLD_LINK, PUBLISH_FAILED,
   refused, SLUG_TAKEN, STILL_SHOWN,
 } from "@/lib/admin/messages";
 import { cleanTags, columnsOf, MAX, SLUG, stateOf, type PostState } from "@/lib/admin/post-state";
@@ -18,7 +18,7 @@ export type PostInput = {
   slug: string;
   excerpt: string;
   topicId: string;
-  kind: "article" | "diary" | "video";
+  kind: "article" | "diary";
   state: PostState;
   tags: string[];
   /** The media row shown as the cover, and its description. */
@@ -47,7 +47,7 @@ function check(input: PostInput) {
   if (!cleanTags(input.tags)) return `Nhiều nhất ${MAX.tags} thẻ, mỗi thẻ không quá ${MAX.tag} ký tự.`;
   if (input.coverId !== null && !(typeof input.coverId === "string" && UUID.test(input.coverId))) return FOREIGN_COVER;
   if (input.coverAlt.length > MAX.alt) return `Mô tả ảnh bìa dài không quá ${MAX.alt} ký tự.`;
-  if (!["article", "diary", "video"].includes(input.kind) || !["draft", "private", "public"].includes(input.state)) return "Dữ liệu gửi lên không đúng.";
+  if (!["article", "diary"].includes(input.kind) || !["draft", "private", "public"].includes(input.state)) return "Dữ liệu gửi lên không đúng.";
   return null;
 }
 
@@ -63,7 +63,6 @@ async function write(db: Owner, input: PostInput): Promise<SaveResult> {
   const rows = input.id ? await postMedia(db, input.id) : [];
   if ([...body.mediaIds].some((id) => !rows.some((row) => row.id === id))) return fail(FOREIGN_MEDIA);
   if (input.coverId && !rows.some((row) => row.id === input.coverId && row.kind === "image")) return fail(FOREIGN_COVER);
-  if (input.kind === "video" && input.state === "public" && !rows.some((row) => row.kind === "youtube" && body.videoIds.has(row.id))) return fail(NO_VIDEO);
   // Asked before any picture moves: a save refused for its address must leave the live post as it was.
   const { data: holders } = await db.from("posts").select("id").eq("slug", input.slug).throwOnError();
   if (holders!.some((holder) => holder.id !== input.id)) return fail(SLUG_TAKEN);

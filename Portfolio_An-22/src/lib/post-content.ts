@@ -55,9 +55,8 @@ const CHILDREN: Record<string, string[]> = {
 type Loose = { type?: unknown; text?: unknown; marks?: unknown; attrs?: Record<string, unknown>; content?: unknown };
 
 /** The body as it may be stored: only the nodes, marks and attributes above. Null if it holds anything else. */
-export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string>; videoIds: Set<string> } | null {
+export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } | null {
   const mediaIds = new Set<string>();
-  const videoIds = new Set<string>();
 
   function mark(value: Loose): Mark {
     const type = value.type as Mark["type"];
@@ -83,7 +82,6 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string>; v
       const mediaId = value.attrs?.mediaId;
       if (typeof mediaId !== "string" || !/^[0-9a-f-]{36}$/.test(mediaId)) throw new Error("media");
       mediaIds.add(mediaId);
-      if (type === "youtube") videoIds.add(mediaId);
       return { type, attrs: { mediaId } };
     }
     const content = ((value.content as Loose[] | undefined) ?? []).map((child) => node(child, CHILDREN[type], depth + 1));
@@ -108,10 +106,10 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string>; v
     const value = JSON.parse(json) as Loose;
     if (value.type !== "doc") return null;
     const content = ((value.content as Loose[] | undefined) ?? []).map((child) => node(child, BLOCKS, 1));
-    return { doc: { type: "doc", content }, mediaIds, videoIds };
+    return { doc: { type: "doc", content }, mediaIds };
   } catch {
     return null;
   }
 }
 
-export const kindLabel = { article: "Bài viết", diary: "Nhật ký", video: "Video" };
+export const kindLabel = { article: "Kiến thức", diary: "Nhật ký" };

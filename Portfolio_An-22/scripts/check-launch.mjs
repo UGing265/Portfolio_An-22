@@ -7,7 +7,7 @@ import { sample, standIn } from "./reading-stand-in.mjs";
 
 const SITE = "https://me.shiroru.studio";
 const HOSTILE = 'MẪU </script><script>alert("x")</script> <!--';
-const PAGES = ["/", "/projects", "/projects/recipehub", "/projects/queenflight", "/blog", "/blog/bai-day-du", "/gallery", "/credits"];
+const PAGES = ["/", "/tuyen-bay", "/projects", "/projects/recipehub", "/projects/queenflight", "/blog", "/blog/bai-day-du", "/gallery", "/credits"];
 
 const data = sample();
 Object.assign(data.posts[0], { title: HOSTILE, updated_at: "2026-02-01T03:00:00+00:00" });
@@ -115,7 +115,7 @@ try {
 
   await check("sitemap: public pages, projects and readable posts; nothing private", async () => {
     const found = await locations();
-    for (const path of ["", "/projects", "/projects/queenflight", "/blog", "/blog/bai-day-du", "/blog/nhat-ky-mau", "/gallery", "/credits"]) {
+    for (const path of ["", "/tuyen-bay", "/projects", "/projects/queenflight", "/blog", "/blog/bai-day-du", "/blog/nhat-ky-mau", "/gallery", "/credits"]) {
       assert.ok(found.includes(path), `missing ${path || "/"}`);
     }
     assert.ok(!found.some((path) => /^\/(login|admin|xem-canh)/.test(path)));

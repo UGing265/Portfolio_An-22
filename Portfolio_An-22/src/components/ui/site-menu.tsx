@@ -8,6 +8,7 @@ import { site } from "@/content/site";
 /** One 24x24 outline drawing per entry of `site.nav`, in its order. */
 const icons = [
   "M3 17c4 0 5-10 10-10h6M15 3l4 4-4 4M3 21h18",
+  "M4 20C4 11 10 5 20 4M4 20c4-6 9-8 16-8M4 20c6-2 11 1 16-1",
   "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9",
   "M6 3h9l4 4v14H6zM9 9h4M9 13h7M9 17h7",
   "M3 5h18v14H3zM3 16l5-5 4 4 3-3 6 6M15.5 9h.01",

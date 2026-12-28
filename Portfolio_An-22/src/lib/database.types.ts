@@ -18,7 +18,8 @@ type Post = {
   title: string;
   excerpt: string | null;
   content: { [key: string]: unknown };
-  kind: "article" | "diary" | "video";
+  /** The database would also take "video", which the site no longer uses. */
+          kind: "article" | "diary";
   tags: string[];
   status: "draft" | "published";
   visibility: Visibility;

@@ -1,7 +1,7 @@
 "use client";
 
 import "./editor.css";
-import { EditorContent, useEditor, useEditorState, type Content } from "@tiptap/react";
+import { EditorContent, useEditor, type Content } from "@tiptap/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -21,7 +21,6 @@ import { Toolbar } from "./toolbar";
 import { ToolbarPanel, type PanelKind } from "./toolbar-panel";
 import { useEditorMedia } from "./use-editor-media";
 import { usePost, type Fields, type SavedPost } from "./use-post";
-import { VideoField } from "./video-field";
 
 type Props = { post: SavedPost | null; topics: { id: string; name: string }[]; previews: Previews; usedTags: string[] };
 const imagesIn = (list: FileList | undefined) => [...(list ?? [])].filter((file) => file.type.startsWith("image/"));
@@ -74,7 +73,6 @@ export function PostEditor({ post, topics, previews: initial, usedTags }: Props)
     },
   });
   const { addImages, addCover, addVideo } = useEditorMedia(editor, state, previews);
-  const hasVideo = useEditorState({ editor, selector: ({ editor: e }) => !!e?.getJSON().content?.some((node) => node.type === "youtube") });
 
   function save() {
     void run("Đang lưu", async () => {
@@ -130,12 +128,11 @@ export function PostEditor({ post, topics, previews: initial, usedTags }: Props)
                 {Object.entries(kindLabel).map(([value, label]) => (
                   <label key={value} className="press cursor-pointer rounded border border-night/25 bg-white px-4 py-2 has-checked:border-night has-checked:bg-night has-checked:text-fuselage has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt">
                     <input type="radio" name="kind" value={value} checked={fields.kind === value} onChange={() => change({ kind: value as Fields["kind"] })} className="sr-only" />
-                    {value === "video" ? "Video YouTube" : label}
+                    {label}
                   </label>
                 ))}
               </div>
             </fieldset>
-            {fields.kind === "video" && <VideoField present={!!hasVideo} disabled={!!busy || !editor} add={(address) => addVideo(address, "top")} />}
             <label className="block">
               Tiêu đề
               <input name="title" value={fields.title} maxLength={MAX.title} onChange={(e) => change({ title: e.target.value })} className={`${fieldClass} text-xl font-semibold`} />
@@ -144,7 +141,7 @@ export function PostEditor({ post, topics, previews: initial, usedTags }: Props)
               {editor && (
                 <div className="sticky top-16 z-10 rounded-t border-b border-night/20 bg-white">
                   <Toolbar editor={editor} disabled={!!busy} onLink={() => setPanel("link")} onImage={() => file.current!.click()} onYoutube={() => setPanel("youtube")} />
-                  {panel && <ToolbarPanel key={panel} kind={panel} editor={editor} addVideo={(address) => addVideo(address, "cursor")} close={() => setPanel(null)} />}
+                  {panel && <ToolbarPanel key={panel} kind={panel} editor={editor} addVideo={addVideo} close={() => setPanel(null)} />}
                 </div>
               )}
               <EditorContent editor={editor} />

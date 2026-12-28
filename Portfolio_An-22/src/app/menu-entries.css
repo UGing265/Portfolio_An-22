@@ -115,20 +115,24 @@
     }
   }
 
-  /* One small move each, in the order of site.nav: the path runs, the crate lifts, the page turns, the frame shifts. */
+  /* One small move each, in the order of site.nav: the path runs, the routes climb, the crate lifts, the page turns, the frame shifts. */
   .menu-entry:nth-child(1) .menu-link:hover svg {
     translate: 0.25rem 0;
   }
 
   .menu-entry:nth-child(2) .menu-link:hover svg {
-    translate: 0 -0.25rem;
+    translate: 0.2rem -0.2rem;
   }
 
   .menu-entry:nth-child(3) .menu-link:hover svg {
-    rotate: 7deg;
+    translate: 0 -0.25rem;
   }
 
   .menu-entry:nth-child(4) .menu-link:hover svg {
+    rotate: 7deg;
+  }
+
+  .menu-entry:nth-child(5) .menu-link:hover svg {
     translate: 0.2rem 0;
     rotate: -7deg;
   }

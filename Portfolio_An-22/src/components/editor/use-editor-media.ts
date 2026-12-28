@@ -83,8 +83,8 @@ export function useEditorMedia(editor: Editor | null, post: ReturnType<typeof us
     });
   }
 
-  /** At the top of the body it opens a video post. Returns what went wrong, or null. */
-  async function addVideo(address: string, at: "top" | "cursor") {
+  /** Returns what went wrong, or null. */
+  async function addVideo(address: string) {
     // Before anything is saved for it.
     if (!youtubeId(address)) return "Đây không phải địa chỉ một video YouTube.";
     if (!saved.id && !fields.title.trim()) return NEED_TITLE;
@@ -96,7 +96,7 @@ export function useEditorMedia(editor: Editor | null, post: ReturnType<typeof us
       if (!result.ok) return void (problem = result.error);
       previews[result.id] = { youtubeId: result.youtubeId };
       const node = { type: "youtube", attrs: { mediaId: result.id } };
-      editor!.chain().focus().insertContentAt(at === "top" ? 0 : editor!.state.selection.to, node).run();
+      editor!.chain().focus().insertContentAt(editor!.state.selection.to, node).run();
       setMessage(ADDED);
       problem = null;
     });

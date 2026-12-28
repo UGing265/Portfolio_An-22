@@ -10,15 +10,13 @@ const textOf = (node: Loose, depth: number): string =>
 
 export type Heading = { id: string; text: string; level: 2 | 3 };
 
-/** The headings, keyed by their node, with unique ids from their words; and the first video of the body. */
+/** The headings, keyed by their node, with unique ids from their words. */
 export function postOutline(content: unknown) {
   const headings = new Map<object, Heading>();
   const used = new Set<string>();
-  let firstVideo: string | undefined;
 
   function walk(node: Loose, depth: number) {
     if (depth > MAX_DEPTH) return;
-    if (node.type === "youtube" && typeof node.attrs?.mediaId === "string") firstVideo ??= node.attrs.mediaId;
     // The contents list keeps to levels 2 and 3.
     if (node.type === "heading" && node.attrs?.level !== 4) {
       const text = textOf(node, depth).trim();
@@ -35,5 +33,5 @@ export function postOutline(content: unknown) {
   }
 
   if (content && typeof content === "object") walk(content as Loose, 0);
-  return { headings, firstVideo };
+  return headings;
 }

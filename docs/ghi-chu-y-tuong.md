@@ -45,7 +45,8 @@ Nằm ở PR #3, nhánh `feat/redesign-blog-projects`. Bạn thử xong rồi t�
 
 - **Thêm nhiều dự án nữa.** Gợi ý: khoang hàng chỉ giữ các dự án nổi bật, còn lại nằm ở trang Dự án. Như vậy thêm bao nhiêu cũng không làm chuyến bay dài ra.
 - **Học ở đâu, làm ở đâu.** Chưa tính chỗ đặt.
-- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Gợi ý: hai trang "Video" và "Thành tích" nằm cạnh "Blog". Bài loại Video đã đăng được trong Blog.
+- **Ba tuyến bay, xong phần khung (29/12/2026).** Trang `/tuyen-bay` kể ba hành trình riêng: SE, CS (an ninh mạng), EN. Mỗi tuyến gồm nhiều trạm: mốc, dự án, chuyện vấp, thành tích. SE đang có 5 dự án. CS và EN chờ bạn đưa chuyện thật. Thêm trạm trong file `src/content/routes.ts`.
+- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Gợi ý: hai trang "Video" và "Thành tích" nằm cạnh "Blog". Blog chỉ còn hai loại bài là Kiến thức và Nhật ký; video YouTube chèn vào trong bài.
 - **Logo.** Chưa ưng mẫu nào, tạm gác.
 
 ## Cần bạn đưa, không gấp

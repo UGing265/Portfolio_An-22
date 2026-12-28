@@ -49,6 +49,16 @@
     box-shadow: 0 0 0 2px var(--button, var(--color-fuselage));
   }
 
+  /* The topics of the blog drop out from under their word. */
+  .topic-panel {
+    transform-origin: top;
+    animation: topic-panel var(--time-hover) var(--ease-out);
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
   /* The editor toolbar is used all the time. */
   .press-fast {
     --time-hover: 100ms;
@@ -193,5 +203,12 @@
       transition-behavior: normal, allow-discrete, allow-discrete;
       transition-duration: 80ms;
     }
+  }
+}
+
+@keyframes topic-panel {
+  from {
+    opacity: 0;
+    transform: translateY(-0.5rem) scaleY(0.94);
   }
 }

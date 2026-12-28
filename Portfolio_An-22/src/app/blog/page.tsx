@@ -13,7 +13,7 @@ import { UNAVAILABLE } from "@/lib/read";
 
 export const dynamic = "force-dynamic";
 
-const intro = "Bài viết, nhật ký và video, mới nhất ở trên.";
+const intro = "Kiến thức và nhật ký, mới nhất ở trên.";
 
 // A filtered list is part of the whole list, so all of them name /blog.
 export const metadata: Metadata = pageMetadata({ title: "Blog", description: intro, path: "/blog" });

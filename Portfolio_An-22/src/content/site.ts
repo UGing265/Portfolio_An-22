@@ -18,6 +18,7 @@ export const site = {
   menu: { label: "Menu", open: "Mở menu", close: "Đóng menu" },
   nav: [
     { href: "/#tu-so-0", label: "Hành trình" },
+    { href: "/tuyen-bay", label: "Ba tuyến bay" },
     { href: "/projects", label: "Dự án" },
     ...reading,
   ],

@@ -6,7 +6,6 @@ import { PostContents } from "./post-contents";
 import { PostMeta } from "./post-meta";
 import { PostStage } from "./post-stage";
 import { PostTags } from "./post-tags";
-import { YoutubeVideo } from "./youtube-video";
 
 export type ViewPost = {
   slug: string;
@@ -23,10 +22,7 @@ type Props = { post: ViewPost; media: MediaItem[]; back: React.ReactNode; share?
 
 /** A post as readers see it. The public page and the editor's preview both draw it. */
 export function PostView({ post, media, back, share }: Props) {
-  const { headings, firstVideo } = postOutline(post.content);
-  // A video post opens with its first video instead of its cover, and the body does not show it a second time.
-  const videos = post.kind === "video" ? media.filter((item) => item.kind === "youtube") : [];
-  const video = videos.find((item) => item.id === firstVideo) ?? videos[0];
+  const headings = postOutline(post.content);
   const cover = media.find((item) => item.isCover && item.kind === "image");
   const contents = headings.size >= 3 ? [...headings.values()] : null;
 
@@ -34,7 +30,6 @@ export function PostView({ post, media, back, share }: Props) {
     <>
       <PostStage
         slug={post.slug}
-        video={video?.kind === "youtube" ? <YoutubeVideo youtubeId={video.youtubeId} caption={video.caption} /> : undefined}
         cover={cover?.kind === "image" ? { url: cover.url, alt: cover.caption ?? "" } : undefined}
       />
       <div className="mx-auto max-w-[67rem] px-6 pt-6">
@@ -53,7 +48,7 @@ export function PostView({ post, media, back, share }: Props) {
             </aside>
           )}
           <div className="min-w-0 max-w-[40rem] grow border-t border-fuselage/25 pt-8">
-            <PostBody content={post.content} media={video ? media.filter((item) => item.id !== video.id) : media} anchors={headings} />
+            <PostBody content={post.content} media={media} anchors={headings} />
           </div>
         </div>
       </div>

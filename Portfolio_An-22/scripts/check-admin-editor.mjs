@@ -1,4 +1,4 @@
-// Tags, the new marks, the cover, video posts and the list's filters. Run by check-admin.mjs.
+// Tags, the new marks, the cover, the kinds and the list's filters. Run by check-admin.mjs.
 import assert from "node:assert/strict";
 import { TOPIC } from "./admin-stand-in.mjs";
 import { call, check, database, doc, get, input, media, paragraph, posts, upload, WEBP } from "./admin-client.mjs";
@@ -124,13 +124,10 @@ export async function editing({ owner, other }) {
     assert.equal(JSON.stringify([posts(), media()]), before);
   });
 
-  await check("a video post without a video in its text is saved hidden but not made public", async () => {
+  await check("a post is knowledge or diary; a video goes in the text of either", async () => {
+    assert.equal((await save({ id, slug: "soan", kind: "video" })).ok, false);
     const video = media().find((item) => item.kind === "youtube").id;
-    for (const state of ["draft", "private"]) assert.equal((await save({ id, slug: "soan", kind: "video", state })).ok, true, state);
-    assert.match((await save({ id, slug: "soan", kind: "video", state: "public" })).error ?? "", /chưa có video/);
-    assert.equal(post(id).visibility, "private");
-    const content = doc({ type: "youtube", attrs: { mediaId: video } });
-    assert.equal((await save({ id, slug: "soan", kind: "video", state: "public", content })).ok, true);
+    assert.equal((await save({ id, slug: "soan", state: "public", content: doc({ type: "youtube", attrs: { mediaId: video } }) })).ok, true);
   });
 
   await check("list: search without marks, filters, order and counts, all from the address", async () => {
@@ -141,7 +138,7 @@ export async function editing({ owner, other }) {
     };
     assert.deepEqual(await titles(""), ["Ảnh đầu tiên", "MẪU bài", "MẪU khác"]);
     assert.deepEqual(await titles("?q=anh+dau"), ["Ảnh đầu tiên"]);
-    assert.deepEqual(await titles("?kind=video"), ["MẪU bài"]);
+    assert.deepEqual(await titles("?kind=article"), ["MẪU bài", "MẪU khác"]);
     assert.deepEqual(await titles("?state=public"), ["MẪU bài"]);
     assert.deepEqual(await titles("?state=draft&kind=diary"), ["Ảnh đầu tiên"]);
     assert.deepEqual(await titles(`?topic=${TOPIC}&sort=title`), ["Ảnh đầu tiên", "MẪU bài", "MẪU khác"]);

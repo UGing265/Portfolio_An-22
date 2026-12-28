@@ -50,15 +50,19 @@ Dòng chữ trong bài dài tối đa khoảng 68 ký tự. Tiêu đề tiếng 
 └──────────────────────────────────────┘
 ```
 
-Không có thanh menu: chỉ có chữ SHIRORU bên trái và một nút icon bên phải. Nút mở menu phủ màn hình nền `night`, chữ lớn kèm icon: Hành trình, Dự án, Blog, Ảnh và video; dưới cùng là Email và GitHub. Trang chủ: chữ và nút nằm trên miếng nền `night` nhỏ, nổi trên cảnh. Trang khác: nằm trên dải cùng màu trang.
+Không có thanh menu: chỉ có chữ SHIRORU bên trái và một nút icon bên phải. Nút mở menu phủ màn hình nền `night`, chữ lớn kèm icon: Hành trình, Ba tuyến bay, Dự án, Blog, Ảnh và video; dưới cùng là Email và GitHub. Trang chủ: chữ và nút nằm trên miếng nền `night` nhỏ, nổi trên cảnh. Trang khác: nằm trên dải cùng màu trang.
 
 Chữ và máy bay không đè lên nhau. Trên điện thoại: máy bay nằm trên, chữ nằm dưới.
 
 ## Blog và trang đọc
 
-Nền tối cho `/blog`, trang bài, `/gallery` và `/credits`; đăng nhập và quản lý giữ nền sáng. Bài mới nhất to, sau đó bài viết và video có ảnh bìa đi từng đôi, nhật ký là ghi chú chữ. Ảnh bìa lấp đầy khung 16:10, ảnh khác tỉ lệ bị cắt mép; bài không chọn bìa thì lấy ảnh đầu tiên trong bài, bài không có ảnh nào thì thành thẻ chữ, không có khung giả ảnh. Tìm (không cần dấu) và lọc đều nằm trên địa chỉ.
+Nền tối cho `/blog`, trang bài, `/gallery` và `/credits`; đăng nhập và quản lý giữ nền sáng. Bài mới nhất to, sau đó bài kiến thức có ảnh bìa đi từng đôi, nhật ký là ghi chú chữ. Chỉ có hai loại bài: Kiến thức và Nhật ký; video chèn trong bài. Lọc là một hàng chữ, chủ đề gom vào một nút xổ xuống. Ảnh bìa lấp đầy khung 16:10, ảnh khác tỉ lệ bị cắt mép; bài không chọn bìa thì lấy ảnh đầu tiên trong bài, bài không có ảnh nào thì thành thẻ chữ, không có khung giả ảnh. Tìm (không cần dấu) và lọc đều nằm trên địa chỉ.
 
 Ảnh bìa tỉ lệ 16:10, nên tải lên cỡ 1600×1000. Ảnh khác tỉ lệ vẫn hiện nguyên, không cắt. Bài không có bìa dùng đường đồng mức.
+
+## Ba tuyến bay
+
+`/tuyen-bay` kể ba hành trình riêng từ số 0: SE, CS, EN; nền tối. Bản đồ ba đường dính bên trái, cột phải là danh sách tuyến hoặc các trạm của tuyến đã chọn (nằm trên địa chỉ, `?tuyen=se`). Cuộn tới trạm nào thì máy bay bay tới đó, bật giảm chuyển động thì đứng luôn tại chỗ. Trạm thành tích đứng trên nền `fuselage`. Đường EN dùng `#5F86E0` vì `cobalt` chìm trên nền đêm. Nội dung ở `src/content/routes.ts`, không bịa: tuyến chưa có gì thì ghi "Chưa có trạm nào."
 
 ## Khoe dự án (cảnh 4)
 
