@@ -18,14 +18,14 @@ export type CardPost = {
 
 /**
  * `lead`: the newest, large. `piece`: an article or video with its cover. `wide`: a piece that has a row to itself.
- * `note`: words only. The whole card opens the post.
+ * `note`: words only, `tall` in larger letters. Without a cover there is no frame. The whole card opens the post.
  */
-export function PostCard({ post, cover, variant, flip, heading: Title = "h2" }: { post: CardPost; cover?: Cover; variant: "lead" | "piece" | "wide" | "note"; flip?: boolean; heading?: "h2" | "h3" }) {
+export function PostCard({ post, cover, variant, flip, heading: Title = "h2" }: { post: CardPost; cover?: Cover; variant: "lead" | "piece" | "wide" | "note" | "tall"; flip?: boolean; heading?: "h2" | "h3" }) {
   const lead = variant === "lead";
-  const beside = lead || variant === "wide";
-  const size = lead ? "text-[clamp(2.5rem,4vw,3.5rem)]" : variant === "note" ? "text-3xl" : "text-4xl";
+  const beside = cover && (lead || variant === "wide");
+  const size = lead ? (cover ? "text-[clamp(2.5rem,4vw,3.5rem)]" : "max-w-4xl text-[clamp(3rem,7vw,6rem)]") : variant === "note" ? "text-3xl" : variant === "tall" ? "text-[clamp(2.25rem,3.5vw,3rem)]" : "text-4xl";
   // The newest post's cover starts at the window's edge on a wide screen (cqw: the dark page, without its scrollbar).
-  const layout = lead
+  const layout = lead && cover
     ? "grid gap-5 lg:ml-[calc(50%-50cqw)] lg:grid-cols-[55cqw_minmax(0,1fr)] lg:items-center lg:gap-8"
     : beside
       ? "grid gap-5 md:grid-cols-12 md:items-center md:gap-8"
@@ -33,9 +33,9 @@ export function PostCard({ post, cover, variant, flip, heading: Title = "h2" }: 
 
   return (
     <article className={`group relative ${layout}`}>
-      {variant !== "note" && (
+      {cover && (
         <div className={variant === "wide" ? `md:col-span-7 ${flip ? "md:order-2" : ""}` : ""}>
-          <PostCover slug={post.slug} cover={cover} eager={lead} />
+          <PostCover cover={cover} eager={lead} />
         </div>
       )}
       <div className={variant === "wide" ? "md:col-span-5" : ""}>

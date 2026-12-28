@@ -53,12 +53,14 @@ export const getGallery = cache(() =>
 
 export type Cover = { url: string; alt: string };
 
-/** The cover pictures of these posts, signed in one request. A post without one, or a failure, has no entry. */
+/** The cover of each post, else its first picture, signed in one request. A post without any, or a failure, has no entry. */
 export async function getCovers(postIds: string[]): Promise<Map<string, Cover>> {
   if (!postIds.length) return new Map();
   const items = await read(async (db) => {
-    const { data } = await db.from("media").select(COLUMNS).eq("is_cover", true).in("post_id", postIds).throwOnError();
-    return (await withLinks(db, data)).items;
+    const { data } = await db.from("media").select(COLUMNS).eq("kind", "image").in("post_id", postIds).order("created_at").throwOnError();
+    const chosen = new Map<string | null, Row>();
+    for (const row of data) if (row.is_cover || !chosen.has(row.post_id)) chosen.set(row.post_id, row);
+    return (await withLinks(db, [...chosen.values()])).items;
   });
   if (items === UNAVAILABLE) return new Map();
   return new Map(items.flatMap((item) => (item.kind === "image" && item.postId ? [[item.postId, { url: item.url, alt: item.caption ?? "" }]] : [])));

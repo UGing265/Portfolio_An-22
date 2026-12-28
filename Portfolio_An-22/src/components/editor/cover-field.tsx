@@ -13,7 +13,7 @@ type Props = {
   onAlt: (alt: string) => void;
 };
 
-/** The whole picture in the blog's 16:10 frame, never cropped. */
+/** The picture as the blog's 16:10 frame shows it. */
 export function CoverField({ url, alt, disabled, onPick, onRemove, onAlt }: Props) {
   const file = useRef<HTMLInputElement>(null);
   return (
@@ -21,7 +21,7 @@ export function CoverField({ url, alt, disabled, onPick, onRemove, onAlt }: Prop
       <legend>Ảnh bìa</legend>
       <div className="mt-1 grid aspect-[16/10] place-items-center overflow-hidden rounded border border-night/25 bg-night text-sm text-fuselage">
         {url === null ? (
-          <p>Chưa có ảnh bìa</p>
+          <p className="px-4 text-center">Chưa có ảnh bìa. Blog sẽ dùng ảnh đầu tiên trong bài, nếu có.</p>
         ) : url ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={alt || "Ảnh bìa"} className="size-full object-cover" />

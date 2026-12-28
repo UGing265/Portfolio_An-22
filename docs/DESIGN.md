@@ -56,7 +56,7 @@ Chữ và máy bay không đè lên nhau. Trên điện thoại: máy bay nằm 
 
 ## Blog và trang đọc
 
-Nền tối cho `/blog`, trang bài, `/gallery` và `/credits`; đăng nhập và quản lý giữ nền sáng. Bài mới nhất to, sau đó bài viết và video có ảnh bìa đi từng đôi, nhật ký là ghi chú chữ. Ảnh bìa lấp đầy khung 16:10, ảnh khác tỉ lệ bị cắt mép. Tìm (không cần dấu) và lọc đều nằm trên địa chỉ.
+Nền tối cho `/blog`, trang bài, `/gallery` và `/credits`; đăng nhập và quản lý giữ nền sáng. Bài mới nhất to, sau đó bài viết và video có ảnh bìa đi từng đôi, nhật ký là ghi chú chữ. Ảnh bìa lấp đầy khung 16:10, ảnh khác tỉ lệ bị cắt mép; bài không chọn bìa thì lấy ảnh đầu tiên trong bài, bài không có ảnh nào thì thành thẻ chữ, không có khung giả ảnh. Tìm (không cần dấu) và lọc đều nằm trên địa chỉ.
 
 Ảnh bìa tỉ lệ 16:10, nên tải lên cỡ 1600×1000. Ảnh khác tỉ lệ vẫn hiện nguyên, không cắt. Bài không có bìa dùng đường đồng mức.
 

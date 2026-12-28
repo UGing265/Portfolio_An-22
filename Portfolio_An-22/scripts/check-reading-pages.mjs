@@ -184,6 +184,12 @@ try {
     database.state.signed = [];
     page = await get("/blog?q=bai-rong");
     assert.deepEqual(database.state.signed, ["mau/bia-13.svg"]);
+    // No cover chosen: the first picture in the post stands in.
+    database.state.signed = [];
+    data.media = data.media.filter((item) => item.id !== "c91");
+    await get("/blog?q=bai-day-du");
+    assert.deepEqual(database.state.signed, ["mau/anh.svg"]);
+    data.media = [cover(91, 11, "mau/bia-11.svg"), ...data.media];
     database.state.signed = [];
     await get("/blog?kind=diary");
     assert.deepEqual(database.state.signed, ["mau/bia-12.svg"]);

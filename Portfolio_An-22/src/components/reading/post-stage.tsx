@@ -3,13 +3,14 @@ import type { Cover } from "@/lib/media";
 
 /**
  * The top of a post, sibling of the project pages: the whole cover (or the first video) standing on the post's
- * contour lines. Without either, a band of the lines alone.
+ * contour lines. Without either the lines are faint and lie behind the title,
+ * so the parent has to be an isolated layer.
  */
 export function PostStage({ slug, cover, video }: { slug: string; cover?: Cover; video?: React.ReactNode }) {
   const framed = video || cover;
   return (
-    <div className={`relative ${framed ? "pt-6 sm:pt-10" : "h-[clamp(8rem,30svh,18rem)]"}`}>
-      <div aria-hidden className={`absolute inset-x-0 top-0 ${framed ? "bottom-16" : "bottom-0"}`}>
+    <div className={`relative ${framed ? "pt-6 sm:pt-10" : "h-10 sm:h-20"}`}>
+      <div aria-hidden className={`absolute inset-x-0 top-0 ${framed ? "bottom-16" : "-z-10 h-[28rem] opacity-50 [mask-image:linear-gradient(to_bottom_left,black,transparent_65%)]"}`}>
         <ContourCover seed={slug} />
       </div>
       {framed && (

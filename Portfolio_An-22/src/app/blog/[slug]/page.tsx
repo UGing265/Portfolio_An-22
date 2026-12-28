@@ -56,7 +56,7 @@ export default async function PostPage({ params }: PostPageProps) {
   const related = list && list !== UNAVAILABLE ? relatedPosts(post, list.posts) : [];
 
   return (
-    <div className="bg-night pt-16 pb-16 text-fuselage">
+    <div className="isolate bg-night pt-16 pb-16 text-fuselage">
       <article>
         <JsonLd
           data={{
