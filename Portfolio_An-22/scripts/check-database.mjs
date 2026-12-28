@@ -138,6 +138,11 @@ async function constraints(db) {
     post("slug, visibility", "'article', 'v', 'friends'"),
     post("slug, status", "'article', 'p', 'published'"),
     post("slug, content", "'article', 'c', '[1]'"),
+    post("slug, tags", "'article', 't1', array['']"),
+    post("slug, tags", "'article', 't2', array[null]::text[]"),
+    post("slug, tags", "'article', 't3', array['1','2','3','4','5','6','7','8','9','10','11']"),
+    media("kind, storage_path, is_cover", "'image', 'c.webp', true"),
+    `insert into public.media (post_id, kind, youtube_id, is_cover) select id, 'youtube', 'abcdefghijk', true from public.posts where slug = 'open'`,
     media("kind", "'audio'"),
     media("kind, youtube_id, visibility", "'youtube', 'abcdefghijk', 'friends'"),
     media("kind", "'image'"),
@@ -149,6 +154,12 @@ async function constraints(db) {
   ];
   for (const sql of checks) await refused(db, sql, "23514");
   await refused(db, media("kind, storage_path", "'image', 'open/public.webp'"), "23505");
+  // One cover a post, and a video post with tags.
+  const cover = (path) => `update public.media set is_cover = true where storage_path = '${path}'`;
+  assert.equal((await db.query(cover("open/public.webp"))).affectedRows, 1);
+  await refused(db, cover("open/private.webp"), "23505");
+  assert.equal((await db.query(cover("draft-private/private.webp"))).affectedRows, 1);
+  assert.deepEqual((await db.query(`${post("slug, tags", "'video', 'phim', array['du lịch', 'An-22']")} returning kind, tags`)).rows, [{ kind: "video", tags: ["du lịch", "An-22"] }]);
   await refused(db, "delete from public.topics where slug = 'se'", "23503");
   await refused(db, "insert into public.posts (slug, title, kind) values ('n', 't', 'article')", "23502");
   const [stored] = (await db.query("insert into public.posts (topic_id, slug, title, kind, updated_at) select id, 'd', 't', 'article', '2000-01-01' from public.topics limit 1 returning status, visibility")).rows;
