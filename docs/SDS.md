@@ -184,7 +184,14 @@ Chuyển sang public phải bấm xác nhận. Chuyển từ public về private
 
 ### 5.4 Backup
 
-GitHub Actions chạy hằng tuần: xuất database và ảnh, mã hóa, gửi tới kho riêng tư, giữ 8 bản gần nhất. Chỉ tính là xong khi đã khôi phục thử thành công. Kho lưu: **chưa chọn**.
+Kho GitHub của web là công khai, nên backup nằm trong một **kho GitHub riêng tư** khác, chứa script, workflow và dữ liệu. Nguồn của script và workflow là `backup/` ở gốc kho web, chép tay sang kho riêng tư.
+
+- GitHub Actions chạy hằng tuần và chạy tay được. Script đăng nhập bằng tài khoản chủ trang với khóa publishable, nên RLS vẫn áp dụng và không cần khóa secret hay mật khẩu database.
+- Lưu chủ đề, bài, dòng media (JSON, thứ tự ổn định) và các file ảnh được trỏ tới vào `data/`. `data/` chỉ giữ hiện trạng, bản cũ nằm trong lịch sử git. Chỉ commit khi có thay đổi.
+- Lỗi (đăng nhập, không phải chủ trang, thiếu ảnh, mất kết nối) thì dừng và giữ nguyên bản tốt gần nhất. Lần trước có bài mà nay không còn bài nào thì phải cho phép rõ ràng.
+- Khôi phục: `restore.mjs` đưa vào dự án trống đã chạy migration, giữ id, ngày, trạng thái, đường dẫn ảnh. Chạy lại được nếu dừng giữa chừng. Tài khoản đăng nhập và bảng `admins` không nằm trong backup, phải tạo lại tay.
+- **Không mã hóa:** kho đã riêng tư, còn mất khóa thì backup thành vô dụng. Đổi lại, ai vào được kho backup là đọc được cả bài private.
+- Kiểm tra: `npm run check:backup` sao lưu rồi khôi phục trên máy với dữ liệu giả. Chưa thử khôi phục vào dự án Supabase thật.
 
 ## 6. Yêu cầu chất lượng
 
@@ -196,4 +203,4 @@ GitHub Actions chạy hằng tuần: xuất database và ảnh, mã hóa, gửi 
 ## 7. Còn mở
 
 - Model đã mở: GLB 4.2 MB, 32 mesh, có bánh đáp, không animation. Cánh quạt không phải node riêng, phải tách theo vị trí hình học ở bước 3. Không tách được thì dùng đĩa quay mờ.
-- Nơi lưu backup: chọn trước bước 10.
+- Backup (5.4): chép `backup/` sang kho riêng tư, đặt bốn secret, chạy thử một lần, rồi khôi phục thử vào một dự án Supabase thật.
