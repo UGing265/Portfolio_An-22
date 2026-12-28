@@ -180,7 +180,7 @@ sequenceDiagram
   N-->>E: Đã lưu, hoặc báo lỗi và giữ nguyên chữ đang viết
 ```
 
-Chuyển sang public phải bấm xác nhận.
+Chuyển sang public phải bấm xác nhận. Chuyển từ public về private thì đổi đường dẫn file ảnh, vì link có hạn đã cấp trước đó vẫn mở được cho tới khi hết hạn.
 
 ### 5.4 Backup
 
