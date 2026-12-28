@@ -29,7 +29,7 @@ Cả trang có 12 bước.
 - **Bước 9:** đăng nhập và trình soạn bài, mỗi bài chọn công khai hoặc riêng tư.
 - **Bước 10:** tự động sao lưu.
 - **Bước 11:** ảnh xem trước khi chia sẻ link, ghi công tác giả model, kiểm tra bảo mật.
-- **Bước 12:** đưa lên Vercel.
+- **Bước 12, đã lên mạng:** https://me.shiroru.studio, chạy trên Vercel.
 
 ## Để sau
 
