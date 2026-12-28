@@ -21,7 +21,7 @@ Chữ đổi chỗ theo cảnh. Trên điện thoại chữ vẫn nằm dưới,
 - Thêm ánh sáng hắt từ dưới để mặt dưới cánh tách khỏi trời, kiểm tra ở cả 4 kiểu trời.
 
 ## Phần C: Làm lại trang dự án
-- **`/projects`:** mỗi dự án chiếm gần một màn hình với màu riêng (RecipeHub hồng, MA6_Debt vàng, VChibi tím, QueenFlight xanh trời), ảnh lớn, bố cục mỗi cái một kiểu. Bấm vào thì ảnh phóng lớn thành đầu trang chi tiết.
+- **`/projects`:** mỗi dự án chiếm gần một màn hình trên nền trắng, đen hoặc xanh (theo DESIGN.md, ảnh sản phẩm mang màu riêng), ảnh lớn, bố cục mỗi cái một kiểu. Bấm vào thì ảnh phóng lớn thành đầu trang chi tiết.
 - **Trang chi tiết:** kể như câu chuyện: bối cảnh, vấn đề, rồi từng tính năng chính đi kèm ảnh của nó, thay cho lưới ảnh dồn một chỗ. Nội dung chữ đã viết giữ nguyên.
 - Không thêm 3D ở đây, để trang nhẹ và ảnh là nhân vật chính.
 

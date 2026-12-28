@@ -8,18 +8,17 @@ Hành trình từ số 0 là một chuyến bay của An-22. Máy bay là nhân 
 
 ## Màu
 
-Lấy từ chính chiếc An-22.
+Trắng, đen và xanh. Màu khác chỉ đến từ bầu trời, máy bay và ảnh dự án.
 
 | Tên | Mã | Dùng cho |
 |---|---|---|
-| `fuselage` | `#E9EDF1` | Nền sáng, chữ trên nền tối |
-| `cobalt` | `#1F3F8F` | Sọc thân máy bay: link, viền nhấn |
-| `sky` | `#8FB4D9` | Bầu trời ban ngày |
-| `night` | `#0B111C` | Nền tối, chữ trên nền sáng |
+| `fuselage` | `#E9EDF1` | Trắng: nền sáng, chữ và nút chính trên nền tối |
+| `cobalt` | `#1F3F8F` | Xanh nhấn trên nền sáng: link, viền, mục đang chọn |
+| `sky` | `#8FB4D9` | Xanh nhấn trên nền tối: link, viền, mục đang chọn |
+| `night` | `#0B111C` | Đen: nền tối, chữ và nút chính trên nền sáng |
 | `steel` | `#55606E` | Chữ phụ trên nền sáng |
-| `prop` | `#F5C518` | Đầu cánh quạt: nút chính, điểm đang chọn |
 
-`prop` là màu hiếm: mỗi màn hình tối đa một chỗ nổi bật. Chữ trên nền vàng luôn là `night`.
+Nút chính luôn ngược màu với nền: nền tối thì nút trắng chữ đen, nền sáng thì nút đen chữ trắng. Rê chuột vào thì chuyển xanh. Không dùng vàng cho giao diện; vàng chỉ còn ở đầu cánh quạt của máy bay. Trang dự án cũng theo ba màu này, ảnh chụp sản phẩm mang màu riêng của từng dự án.
 
 ## Font
 
