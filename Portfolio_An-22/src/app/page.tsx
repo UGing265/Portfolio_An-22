@@ -1,6 +1,6 @@
 import { FlightStage } from "@/components/flight/flight-stage";
 import { Chapter } from "@/components/landing/chapter";
-import { ProjectList } from "@/components/landing/project-list";
+import { ProjectSlides } from "@/components/landing/project-slides";
 import { chapters } from "@/content/chapters";
 
 export default function HomePage() {
@@ -10,8 +10,7 @@ export default function HomePage() {
       chapter={chapter}
       isFirst={index === 0}
       media={index === 0 && <FlightStage className="absolute inset-0" />}
-    >
-      {chapter.id === "du-an" && <ProjectList />}
-    </Chapter>
+      slides={chapter.id === "du-an" && <ProjectSlides />}
+    />
   ));
 }

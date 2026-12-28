@@ -113,20 +113,48 @@ main:has([data-live]) > section {
     color: var(--color-fuselage);
   }
 
-  /* The long project list gets a plain background of its own. */
-  & [data-column="solid"] {
-    background: var(--color-night);
-
-    & :is(ul, li, span) {
-      border-color: rgb(233 237 241 / 0.35);
-    }
-  }
-
   /* On a narrow screen the text scrolls up towards the aircraft and fades out first (flight/fade-text.ts). */
   @media (orientation: portrait), (width < 35rem) {
     & [data-column=""] {
       opacity: var(--fade, 1);
     }
+
+    /* Tab brings a link in low, where its column is still whole, not to the middle where it would fade. */
+    & [data-column=""] a {
+      scroll-margin-top: 80svh;
+    }
+
+    /* Project text starts above the reach of the darkening. */
+    & [data-card] {
+      margin-inline: -0.5rem;
+      padding: 0.75rem 0.5rem;
+      background: var(--color-night);
+    }
+
+    /* Room for the aircraft above the intro and the project without a picture. Heights stay the same. */
+    & [data-slide="low"] {
+      align-items: flex-end;
+    }
+  }
+}
+
+/* A chapter's own screens: the project intro and each project. */
+[data-slide] {
+  display: flex;
+  align-items: center;
+  padding-block: 2.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slide] {
+    min-height: calc(100svh - 4rem);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .tilt {
+    transform: perspective(60rem) rotateY(calc(var(--tilt-x, 0) * 8deg)) rotateX(calc(var(--tilt-y, 0) * -8deg));
+    transition: transform 200ms ease-out;
   }
 }
 
@@ -134,25 +162,14 @@ main:has([data-live]) > section {
    when it goes live loses the position that "back" restores. */
 @media (prefers-reduced-motion: no-preference) {
   main > section {
-    & [data-column="solid"] {
-      padding: 1.5rem;
-    }
-
-    /* The long list fills a narrow screen: it starts below the aircraft. */
-    @media (orientation: portrait), (width < 35rem) {
-      & [data-column="solid"] {
-        margin-inline: -1rem;
-        margin-top: 36svh;
-        padding: 1rem;
-      }
-    }
-
-    &:not([data-first]) {
+    &:not([data-first], [data-slides]) {
       @media (orientation: portrait), (width < 35rem) {
         align-items: flex-end;
         padding-bottom: 2.5rem;
       }
+    }
 
+    &:not([data-first]) {
       & [data-column] {
         @media (orientation: landscape) and (width >= 35rem) {
           width: min(24rem, 42vw);

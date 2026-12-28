@@ -19,6 +19,10 @@ for (let p = 0; p <= LAST_CHAPTER; p += 0.01) {
 assert.equal(shotAt(1).gearUp, 1);
 assert.ok(shotAt(2).cloud > 0.99 && shotAt(3).cloud < 0.01);
 
+// Out of sight beside the pictures, back and not yet leaving at the project without one.
+assert.deepEqual([3, 3.25, 3.5, 4].map((p) => shotAt(p).lift), [0, 150, 0, 0]);
+assert.equal(shotAt(3.5).away, 0);
+
 // A tall chapter (2) holds its shot; scroll past either end clamps.
 const points = [{ scroll: 0, progress: 0 }, { scroll: 800, progress: 1 }, { scroll: 2000, progress: 1 }, { scroll: 2800, progress: 2 }];
 assert.deepEqual([-5, 0, 400, 800, 1500, 2400, 9000].map((y) => progressAt(y, points)), [0, 0, 0.5, 1, 1, 1.5, 2]);

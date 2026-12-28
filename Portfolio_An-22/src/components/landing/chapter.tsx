@@ -11,29 +11,19 @@ type ChapterProps = {
   isFirst: boolean;
   /** Full-screen scene behind the text. */
   media?: React.ReactNode;
-  children?: React.ReactNode;
+  /** Screens of their own under the text, which then takes a first screen. */
+  slides?: React.ReactNode;
 };
 
-export function Chapter({ chapter, isFirst, media, children }: ChapterProps) {
+export function Chapter({ chapter, isFirst, media, slides }: ChapterProps) {
   const { id, title, text, tone, date, action } = chapter;
   const Heading = isFirst ? "h1" : "h2";
   const headingId = `${id}-title`;
 
-  return (
-    <section
-      data-first={media ? "" : undefined}
-      id={id}
-      aria-labelledby={headingId}
-      className={`flex px-6 ${
-        media
-          ? "relative min-h-svh flex-col justify-end pt-16 pb-10 wide:justify-center short:pb-3"
-          : "min-h-[calc(100svh-4rem)] items-center py-16"
-      } ${tones[tone]}`}
-    >
-      {media}
-      {/* Lets drags through to the scene; only the text column takes the pointer. */}
+  const column = (
+      /* Lets drags through to the scene; only the text column takes the pointer. */
       <div className={`mx-auto w-full max-w-5xl ${media ? "pointer-events-none relative" : ""}`}>
-        <div data-column={id === "du-an" ? "solid" : ""} className={media ? "pointer-events-auto wide:w-[min(22rem,40vw)]" : ""}>
+        <div data-column="" className={media ? "pointer-events-auto wide:w-[min(22rem,40vw)]" : ""}>
           {date && <p data-date className="font-mono text-sm text-steel">{date}</p>}
           <Heading
             id={headingId}
@@ -50,9 +40,33 @@ export function Chapter({ chapter, isFirst, media, children }: ChapterProps) {
               {action.label}
             </a>
           )}
-          {children}
         </div>
       </div>
+  );
+
+  return (
+    <section
+      data-first={media ? "" : undefined}
+      id={id}
+      aria-labelledby={headingId}
+      data-slides={slides ? "" : undefined}
+      className={`px-6 ${
+        media
+          ? "relative flex min-h-svh flex-col justify-end pt-16 pb-10 wide:justify-center short:pb-3"
+          : slides
+            ? ""
+            : "flex min-h-[calc(100svh-4rem)] items-center py-16"
+      } ${tones[tone]}`}
+    >
+      {media}
+      {slides ? (
+        <>
+          <div data-slide="low">{column}</div>
+          {slides}
+        </>
+      ) : (
+        column
+      )}
     </section>
   );
 }

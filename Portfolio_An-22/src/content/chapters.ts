@@ -38,6 +38,7 @@ export const chapters: Chapter[] = [
     id: "chua-ha-canh",
     title: "Chuyến bay chưa hạ cánh",
     text: "Mình vẫn đang bay. Hẹn gặp bạn ở chặng sau.",
+    action: { href: "https://github.com/UGing265", label: "GitHub của mình" },
     tone: "dark",
   },
 ];

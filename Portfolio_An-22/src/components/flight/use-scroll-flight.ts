@@ -10,13 +10,17 @@ const EASE = 7; // how quickly the scene catches up with the scroll, per second
 function chapterPoints(navbar: number) {
   const end = document.documentElement.scrollHeight - window.innerHeight;
   const points: Point[] = [];
+  const restOf = (element: Element) =>
+    Math.min(end, element.getBoundingClientRect().top + window.scrollY - navbar);
   document.querySelectorAll("main > section").forEach((section, i) => {
-    const { top, height } = section.getBoundingClientRect();
-    const rest = i === 0 ? 0 : Math.min(end, top + window.scrollY - navbar);
+    const rest = i === 0 ? 0 : restOf(section);
     points.push({ scroll: rest, progress: Math.min(i, LAST_CHAPTER) });
-    // A chapter taller than the screen (projects) holds its shot until its end comes into view.
-    const leaving = Math.min(end, rest + height - (window.innerHeight - navbar));
-    if (i > 0 && leaving > rest + 1) points.push({ scroll: leaving, progress: Math.min(i, LAST_CHAPTER) });
+    // Screens inside a chapter (the projects) say where the flight is when they rest.
+    const screens = section.querySelectorAll<HTMLElement>("[data-progress]");
+    screens.forEach((screen) => points.push({ scroll: restOf(screen), progress: Number(screen.dataset.progress) }));
+    // Any other chapter taller than the screen holds its shot until its end comes into view.
+    const leaving = Math.min(end, rest + section.getBoundingClientRect().height - (window.innerHeight - navbar));
+    if (i > 0 && !screens.length && leaving > rest + 1) points.push({ scroll: leaving, progress: Math.min(i, LAST_CHAPTER) });
   });
   return points;
 }
@@ -29,10 +33,10 @@ export function useScrollFlight() {
     gsap.registerPlugin(ScrollTrigger);
     const navbar = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     let points = chapterPoints(navbar);
-    let columns = textColumns(navbar);
+    let columns = textColumns();
     const write = () => {
       flight.current.target = progressAt(window.scrollY, points);
-      fadeText(columns);
+      fadeText(columns, navbar);
     };
     const trigger = ScrollTrigger.create({
       start: 0,
@@ -40,7 +44,7 @@ export function useScrollFlight() {
       onUpdate: write,
       onRefresh: () => {
         points = chapterPoints(navbar);
-        columns = textColumns(navbar);
+        columns = textColumns();
         write();
       },
     });

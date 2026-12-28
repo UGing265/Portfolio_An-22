@@ -21,6 +21,8 @@ const ZOOMS = [1, 1.3, 1.25, 1.6, 1.6];
 const WIDE_ANCHORS = [VIEWS.wide.anchor, [0.73, 0.5], [0.69, 0.52], [0.76, 0.44], [0.62, 0.5]];
 const PORTRAIT_ANCHORS = [VIEWS.portrait.anchor, [0.5, 0.3], [0.5, 0.3], [0.55, 0.28], [0.5, 0.3]];
 export const LAST_CHAPTER = CAMERAS.length - 1;
+/** Progress at each project's screen: the aircraft is out of sight beside a picture, back where there is none. */
+export const PROJECT_PROGRESS = { pictured: 3.25, empty: 3.5 };
 
 const clamp = (value: number) => Math.min(1, Math.max(0, value));
 /** 0 before `from`, 1 after `to`, straight in between. */
@@ -33,7 +35,8 @@ const smooth = (from: number, to: number, value: number) => {
 export function shotAt(progress: number): Shot {
   const p = Math.min(LAST_CHAPTER, Math.max(0, progress));
   const i = Math.min(LAST_CHAPTER - 1, Math.floor(p));
-  const t = smooth(i, i + 1, p);
+  // The last move waits until the projects are over.
+  const t = smooth(i === 3 ? PROJECT_PROGRESS.empty : i, i + 1, p);
   const mix = (rows: number[][]) => rows[i].map((value, axis) => value + (rows[i + 1][axis] - value) * t);
   return {
     camera: mix(CAMERAS),
@@ -57,7 +60,9 @@ export function shotAt(progress: number): Shot {
     /** 0 on the ground, 1 at cruise height. */
     high: smooth(0.6, 3, p),
     /** Turning away and receding in the last chapter. */
-    away: smooth(3, 4, p),
+    away: smooth(PROJECT_PROGRESS.empty, 4, p),
+    /** Height above its place, while the pictures pass. */
+    lift: 150 * (smooth(3, 3.2, p) - smooth(3.35, PROJECT_PROGRESS.empty, p)),
   };
 }
 
@@ -76,6 +81,7 @@ export type Shot = {
   above: number;
   high: number;
   away: number;
+  lift: number;
 };
 
 /**

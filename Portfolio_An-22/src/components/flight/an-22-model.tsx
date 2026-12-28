@@ -75,7 +75,7 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
       yaw += AWAY_YAW * shot.away;
       // Nose is -X, so a negative turn about Z lifts it.
       root.rotation.set(0, yaw, -shot.pitch, "YZX");
-      root.position.set(FORWARD[0] * AWAY_DISTANCE * shot.away, 0, FORWARD[1] * AWAY_DISTANCE * shot.away);
+      root.position.set(FORWARD[0] * AWAY_DISTANCE * shot.away, shot.lift, FORWARD[1] * AWAY_DISTANCE * shot.away);
     } else {
       root.rotation.y = yaw;
     }

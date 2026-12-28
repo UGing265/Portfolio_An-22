@@ -11,7 +11,7 @@ import type { Look } from "./looks";
  */
 const FRONT = [17, -1, 22, 36, 30, 6, 28, 26, 3, -9, 30, 30, -38, -18, 18, 40];
 const BACK = [-12, 12, -50, 80, 48, -6, -60, 95, -75, -22, -40, 70, 16, -30, -30, 90, 62, 26, -70, 75];
-const STREAKS = Array.from({ length: 16 }, (_, i) => [(i * 93) % 150, ((i * 61) % 40) - 20, 10 + ((i * 17) % 30), 5 + ((i * 7) % 8)]).flat();
+const STREAKS = Array.from({ length: 9 }, (_, i) => [(i * 93) % 150, ((i * 61) % 40) - 20, 10 + ((i * 17) % 30), 5 + ((i * 7) % 8)]).flat();
 const FLOOR_Y = -70;
 const TRAIL_LENGTH = 90;
 
@@ -87,7 +87,7 @@ export function Clouds({ look, flight }: { look: Look; flight: RefObject<Flight>
     const opacity: Record<string, number> = {
       front: 0.8 * shot.cloud,
       back: 0.65 * shot.cloud,
-      streaks: 0.45 * shot.cloud,
+      streaks: 0.28 * shot.cloud,
       floor: shot.above,
       trail: 0.55 * shot.above,
     };

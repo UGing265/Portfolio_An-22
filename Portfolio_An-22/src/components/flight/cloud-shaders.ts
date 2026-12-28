@@ -60,10 +60,12 @@ export const streakVertex = `
   attribute vec4 streak;
   uniform float time;
   varying float vFade;
+  varying float vAlong;
   void main() {
+    vAlong = position.x * 2.0;
     float x = mod(streak.x + time * (35.0 + fract(streak.z * 0.37) * 30.0), 150.0) - 75.0;
     vFade = 1.0 - abs(x) / 75.0;
-    vec3 corner = vec3(x + position.x * streak.w, streak.y + position.y * 0.16, streak.z);
+    vec3 corner = vec3(x + position.x * streak.w, streak.y + position.y * 0.09, streak.z);
     gl_Position = projectionMatrix * modelViewMatrix * vec4(corner, 1.0);
   }
 `;
@@ -72,8 +74,9 @@ export const streakFragment = `
   uniform vec3 lit;
   uniform float opacity;
   varying float vFade;
+  varying float vAlong;
   void main() {
-    gl_FragColor = vec4(lit, vFade * opacity);
+    gl_FragColor = vec4(lit, vFade * opacity * (1.0 - vAlong * vAlong));
   }
 `;
 
