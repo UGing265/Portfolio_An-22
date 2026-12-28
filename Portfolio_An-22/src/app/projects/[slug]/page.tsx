@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/projects/project-detail";
-import { projects } from "@/content/projects";
-import { site } from "@/content/site";
+import { PICTURES, projects } from "@/content/projects";
+import { pageMetadata } from "@/lib/metadata";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -18,10 +18,14 @@ export async function generateMetadata({ params }: ProjectPageProps): Promise<Me
   const { slug } = await params;
   const project = projects.find((item) => item.slug === slug);
   if (!project) return {};
-  return {
-    title: `${project.title} - ${site.name}`,
+  const screen = PICTURES[slug]?.screen;
+  const cover = project.images?.find((image) => screen && image.src.includes(screen)) ?? project.images?.[0];
+  return pageMetadata({
+    title: project.title,
     description: project.summary,
-  };
+    path: `/projects/${slug}`,
+    image: cover && { url: cover.src, width: cover.width, height: cover.height, alt: cover.alt },
+  });
 }
 
 export default async function ProjectPage({ params }: ProjectPageProps) {

@@ -1,9 +1,16 @@
+import type { Metadata } from "next";
 import { FlightStage } from "@/components/flight/flight-stage";
 import { LoadingCover } from "@/components/flight/loading-cover";
 import { LAST_PROJECT, LAST_SHOT } from "@/components/flight/framing";
 import { Chapter } from "@/components/landing/chapter";
 import { ProjectSlides } from "@/components/landing/project-slides";
+import { JsonLd } from "@/components/ui/json-ld";
 import { chapters } from "@/content/chapters";
+import { person } from "@/content/person";
+import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
+
+export const metadata: Metadata = pageMetadata({ description: site.description, path: "/" });
 
 /**
  * Chapters with scroll to spare before their text: where the flight is as the chapter arrives (`at`), and a
@@ -30,6 +37,7 @@ export default function HomePage() {
   ));
   return (
     <>
+      <JsonLd data={person} />
       <LoadingCover />
       {list}
     </>

@@ -5,7 +5,12 @@ const reading = [
 ];
 
 export const site = {
+  /** The public address, without a slash at the end. */
+  url: "https://me.shiroru.studio",
   name: "SHIRORU",
+  /** Made by scripts/capture-share.mjs. */
+  shareImage: { url: "/images/share.jpg", width: 1200, height: 630, alt: "Máy bay An-22 bên chữ SHIRORU" },
+  author: { name: "Shiroru", jobTitle: "Kỹ sư phần mềm", country: "VN", github: "https://github.com/UGing265" },
   title: "Shiroru | Từ số 0",
   description: "Hành trình từ số 0 của Shiroru, kỹ sư phần mềm ở Việt Nam.",
   skipLink: "Bỏ qua đến nội dung",

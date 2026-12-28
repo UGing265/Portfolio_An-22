@@ -2,15 +2,15 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MediaView } from "@/components/reading/media-view";
 import { Notice, PageTitle, ReadingPage, UNAVAILABLE_TEXT } from "@/components/reading/reading-page";
-import { site } from "@/content/site";
 import { getGallery } from "@/lib/media";
+import { pageMetadata } from "@/lib/metadata";
 import { UNAVAILABLE } from "@/lib/read";
 
 export const dynamic = "force-dynamic";
 
 const intro = "Ảnh và video, mới nhất ở trên.";
 
-export const metadata: Metadata = { title: `Ảnh và video - ${site.name}`, description: intro };
+export const metadata: Metadata = pageMetadata({ title: "Ảnh và video", description: intro, path: "/gallery" });
 
 export default async function GalleryPage() {
   const items = await getGallery();

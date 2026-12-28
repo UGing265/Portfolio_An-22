@@ -31,7 +31,8 @@ const jetBrains = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: site.title,
+  metadataBase: new URL(site.url),
+  title: { default: site.title, template: `%s - ${site.name}` },
   description: site.description,
 };
 

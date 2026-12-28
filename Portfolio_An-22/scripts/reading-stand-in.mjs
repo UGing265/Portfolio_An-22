@@ -59,7 +59,7 @@ const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500
  * `state.mode`: ok, error, hang, sign-fails, media-hangs or one-unsigned. `state.data` may be changed between requests.
  * `handle` may answer a request itself (see admin-stand-in.mjs) by returning true.
  */
-export async function standIn(handle) {
+export async function standIn(handle, port = 0) {
   const state = { mode: "ok", data: sample(), requests: [] };
   const server = createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
@@ -89,7 +89,7 @@ export async function standIn(handle) {
     const columns = url.searchParams.get("select").split(",");
     send(200, rows.map((row) => Object.fromEntries(columns.map((name) => [name.trim(), row[name.trim()]]))));
   });
-  await new Promise((done) => server.listen(0, "127.0.0.1", done));
+  await new Promise((done) => server.listen(port, "127.0.0.1", done));
   const url = `http://127.0.0.1:${server.address().port}`;
   return { state, url, close: () => (server.closeAllConnections(), server.close()) };
 }

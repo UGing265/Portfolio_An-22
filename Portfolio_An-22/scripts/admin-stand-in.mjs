@@ -13,7 +13,7 @@ const users = [
 const encode = (value) => Buffer.from(JSON.stringify(value)).toString("base64url");
 const DENIED = { code: "42501", message: "new row violates row-level security policy" };
 
-export async function adminStandIn() {
+export async function adminStandIn(port) {
   const tokens = new Map();
   const refreshTokens = new Map();
   /** File path to its bytes. */
@@ -128,7 +128,7 @@ export async function adminStandIn() {
     });
   }
 
-  const database = await standIn(handle);
+  const database = await standIn(handle, port);
   database.state.data = { ...database.state.data, posts: [], media: [] };
   return { ...database, files, flags, session };
 }

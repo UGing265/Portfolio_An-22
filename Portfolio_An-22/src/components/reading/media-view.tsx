@@ -8,7 +8,7 @@ export function MediaView({ item, children }: { item: MediaItem; children?: Reac
       {item.kind === "image" ? (
         // A plain img: the image optimiser would keep a public copy of a picture that may later become private.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={item.url} alt={item.caption || "Ảnh"} loading="lazy" className="w-full rounded" />
+        <img src={item.url} alt={item.caption || "Ảnh"} loading="lazy" className="aspect-[auto_4/3] w-full rounded" />
       ) : (
         <YoutubeVideo youtubeId={item.youtubeId} caption={item.caption} />
       )}

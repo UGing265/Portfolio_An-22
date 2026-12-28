@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostMeta } from "@/components/reading/post-meta";
 import { Notice, PageTitle, ReadingPage, UNAVAILABLE_TEXT } from "@/components/reading/reading-page";
-import { site } from "@/content/site";
+import { pageMetadata } from "@/lib/metadata";
 import { kindLabel } from "@/lib/post-content";
 import { getPostList } from "@/lib/posts";
 import { UNAVAILABLE } from "@/lib/read";
@@ -12,7 +12,8 @@ export const dynamic = "force-dynamic";
 
 const intro = "Bài viết và nhật ký, mới nhất ở trên.";
 
-export const metadata: Metadata = { title: `Nhật ký - ${site.name}`, description: intro };
+// A topic's list is part of the whole list, so both name /posts.
+export const metadata: Metadata = pageMetadata({ title: "Nhật ký", description: intro, path: "/posts" });
 
 export default async function PostsPage({ searchParams }: { searchParams: Promise<{ topic?: string | string[] }> }) {
   const { topic } = await searchParams;

@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import { SceneExplorer } from "@/components/explore/scene-explorer";
 import { explore } from "@/content/explore";
-import { site } from "@/content/site";
 
 export const metadata: Metadata = {
-  title: `${explore.title} - ${site.name}`,
+  title: explore.title,
   robots: { index: false },
 };
 

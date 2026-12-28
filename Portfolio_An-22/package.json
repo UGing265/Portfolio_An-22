@@ -11,6 +11,8 @@
     "check:db": "node scripts/check-database.mjs",
     "check:reading": "node scripts/check-reading-pages.mjs",
     "check:admin": "node scripts/check-admin.mjs",
+    "check:backup": "node scripts/check-backup.mjs",
+    "check:launch": "node scripts/check-launch.mjs",
     "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs"
   },
   "dependencies": {
