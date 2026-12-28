@@ -9,6 +9,9 @@ export const OLD_LINK =
   "Đã lưu. Ảnh vừa bỏ khỏi bài chưa đổi được đường dẫn nên link cũ có thể còn mở được. Muốn chặn hẳn, chuyển bài sang Riêng tư rồi công khai lại.";
 export const CHANGED_ELSEWHERE = "Bài này đã được lưu ở nơi khác sau khi bạn mở. Chữ vẫn còn đây, chưa ghi đè gì.";
 export const FOREIGN_MEDIA = "Có ảnh hoặc video thuộc bài khác. Xóa đi rồi thêm lại.";
+export const FOREIGN_COVER = "Ảnh bìa phải là ảnh của chính bài này. Tải ảnh bìa lên lại.";
+export const COVER_KEPT = "Chưa đổi được ảnh bìa nên chưa lưu. Chữ vẫn còn đây, thử lại sau một lúc.";
+export const COVER_FAILED = "Đã lưu bài, nhưng chưa đổi được ảnh bìa. Bấm Lưu để thử lại.";
 export const PUBLISH_FAILED = "Đã lưu bài, nhưng một số ảnh hoặc video chưa công khai được. Bấm Lưu để thử lại.";
 
 /** Postgres and storage both say this when row level security refuses a write. */

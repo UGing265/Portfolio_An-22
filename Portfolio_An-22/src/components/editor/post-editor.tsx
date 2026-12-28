@@ -2,160 +2,195 @@
 
 import "./editor.css";
 import { EditorContent, useEditor, type Content } from "@tiptap/react";
-import StarterKit from "@tiptap/starter-kit";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
-import { addYoutube, uploadImage } from "@/app/admin/media-actions";
+import { useEffect, useRef, useState } from "react";
 import { deletePost } from "@/app/admin/post-actions";
-import { safeHref } from "@/lib/post-content";
-import { quietButton } from "./field";
-import { mediaNodes, type Previews } from "./media-nodes";
+import { useConfirm } from "@/components/admin/confirm-dialog";
+import { MAX } from "@/lib/admin/post-state";
+import { kindLabel } from "@/lib/post-content";
+import { CoverField } from "./cover-field";
+import { EditorBar } from "./editor-bar";
+import { editorExtensions } from "./extensions";
+import { fieldClass, quietButton } from "./field";
+import type { Previews } from "./media-nodes";
 import { PostFields } from "./post-fields";
-import { shrinkImage } from "./shrink-image";
+import { PreviewDialog } from "./preview-dialog";
+import { previewOf } from "./preview-of";
 import { Toolbar } from "./toolbar";
-import { usePost, type SavedPost } from "./use-post";
+import { ToolbarPanel, type PanelKind } from "./toolbar-panel";
+import { useEditorMedia } from "./use-editor-media";
+import { usePost, type Fields, type SavedPost } from "./use-post";
 
-type Props = { post: SavedPost | null; topics: { id: string; name: string }[]; previews: Previews };
-
-export function PostEditor({ post, topics, previews: initial }: Props) {
+type Props = { post: SavedPost | null; topics: { id: string; name: string }[]; previews: Previews; usedTags: string[] };
+const imagesIn = (list: FileList | undefined) => [...(list ?? [])].filter((file) => file.type.startsWith("image/"));
+export function PostEditor({ post, topics, previews: initial, usedTags }: Props) {
   const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
   const file = useRef<HTMLInputElement>(null);
-  const { fields, saved, message, setMessage, busy, change, touch, run, store, dirty } = usePost(post, topics[0]?.id ?? "");
+  const { ask, dialog } = useConfirm();
+  const state = usePost(post, topics[0]?.id ?? "", ask);
+  const { fields, saved, message, setMessage, busy, change, touch, run, store, unsaved, mark } = state;
+  const [panel, setPanel] = useState<PanelKind | null>(null);
+  const [preview, setPreview] = useState<ReturnType<typeof previewOf> | null>(null);
   // One object for the editor's life: the media nodes read it when they appear.
   const [previews] = useState(() => ({ ...initial }));
-  const [extensions] = useState(() => [
-    // Only what lib/post-content.ts allows.
-    StarterKit.configure({
-      underline: false,
-      heading: { levels: [2, 3] },
-      link: { openOnClick: false, isAllowedUri: (url) => safeHref(url) !== null },
-    }),
-    ...mediaNodes(previews),
-  ]);
+  const [extensions] = useState(() => editorExtensions(previews));
+  // The editor keeps the first handlers it was given, so they reach the present ones through this.
+  const images = useRef<(files: File[]) => void>(null);
   const editor = useEditor({
     extensions,
     content: (post?.content ?? "") as Content,
     immediatelyRender: false,
     onUpdate: touch,
-    editorProps: { attributes: { class: "post-editor", role: "textbox", "aria-multiline": "true", "aria-label": "Nội dung bài" } },
+    // An empty first transaction, or the word count and video check read the editor as empty.
+    onCreate: ({ editor: e }) => e.view.dispatch(e.state.tr),
+    editorProps: {
+      attributes: { class: "post-editor", role: "textbox", "aria-multiline": "true", "aria-label": "Nội dung bài" },
+      handlePaste: (_view, event) => {
+        const files = imagesIn(event.clipboardData?.files);
+        // Text copied from a word processor comes with a picture of itself: keep the text.
+        if (!files.length || event.clipboardData!.getData("text/plain")) return false;
+        images.current!(files);
+        return true;
+      },
+      handleDrop: (view, event, _slice, moved) => {
+        const files = imagesIn(event.dataTransfer?.files);
+        // A picture dragged within the text also arrives as a file: that is a move, not an upload.
+        if (moved || !files.length) return false;
+        event.preventDefault();
+        const at = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        if (at) editor?.commands.setTextSelection(at.pos);
+        images.current!(files);
+        return true;
+      },
+      handleKeyDown: (_view, event) => {
+        if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k") return false;
+        event.preventDefault(); // the browser's own Ctrl+K
+        setPanel("link");
+        return true;
+      },
+    },
   });
+  const { addImages, addCover, addVideo } = useEditorMedia(editor, state, previews);
 
   function save() {
-    if (fields.state === "public" && saved.state !== "public" && !window.confirm("Đăng công khai? Ai cũng đọc được bài này.")) return;
-    void run("Đang lưu", async () => void (await store(fields.state, JSON.stringify(editor!.getJSON()))));
-  }
-
-  function link() {
-    const answer = window.prompt("Địa chỉ liên kết (để trống để bỏ liên kết)", editor!.getAttributes("link").href ?? "");
-    if (answer === null) return;
-    const chain = editor!.chain().focus().extendMarkRange("link");
-    const text = answer.trim();
-    if (!text) return void chain.unsetLink().run();
-    const href = /^([a-z][a-z0-9+.-]*:|\/)/i.test(text) ? text : `https://${text}`;
-    if (!safeHref(href)) return setMessage("Liên kết này không được phép. Dùng địa chỉ http, https, mailto hoặc đường dẫn trong trang.");
-    if (editor!.state.selection.empty && !editor!.isActive("link")) chain.insertContent({ type: "text", text, marks: [{ type: "link", attrs: { href } }] }).run();
-    else chain.setLink({ href }).run();
-  }
-
-  /** A picture or video needs a post to belong to: the first one saves a private draft. */
-  async function postId() {
-    if (saved.id) return saved.id;
-    if (!fields.title.trim()) {
-      setMessage("Đặt tiêu đề trước khi thêm ảnh hoặc video.");
-      return null;
-    }
-    // Inserting then marks the form as changed, so a state picked in the form still has to be saved.
-    return store("draft", JSON.stringify(editor!.getJSON()));
-  }
-
-  function insert(type: "image" | "youtube", mediaId: string) {
-    editor!.chain().focus().insertContentAt(editor!.state.selection.to, { type, attrs: { mediaId } }).run();
-    setMessage("Đã thêm. Bấm Lưu để giữ lại trong bài.");
-  }
-
-  function addImage(picked: File) {
-    void run("Đang tải ảnh lên", async () => {
-      const blob = await shrinkImage(picked).catch(() => null);
-      if (!blob) return setMessage("Không đọc được ảnh này.");
-      const id = await postId();
-      if (!id) return;
-      const form = new FormData();
-      form.set("postId", id);
-      form.set("file", blob, "anh");
-      const result = await uploadImage(form);
-      if (!result.ok) return setMessage(result.error);
-      previews[result.id] = { url: result.url };
-      insert("image", result.id);
+    void run("Đang lưu", async () => {
+      if (fields.state === "public" && saved.state !== "public" && !(await ask({ title: "Đăng công khai?", text: "Ai cũng đọc được bài này.", yes: "Đăng" }))) return;
+      await store(fields.state, JSON.stringify(editor!.getJSON()));
     });
   }
 
-  function addVideo() {
-    const address = window.prompt("Địa chỉ video YouTube");
-    if (!address) return;
-    void run("Đang thêm video", async () => {
-      const id = await postId();
-      if (!id) return;
-      const result = await addYoutube(id, address);
-      if (!result.ok) return setMessage(result.error);
-      previews[result.id] = { youtubeId: result.youtubeId };
-      insert("youtube", result.id);
-    });
-  }
+  useEffect(() => {
+    images.current = addImages;
+    const keys = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "s") return;
+      event.preventDefault();
+      if (!document.querySelector("dialog[open]")) form.current!.requestSubmit();
+    };
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  });
 
-  function remove() {
-    if (!window.confirm("Xóa bài này cùng ảnh của nó? Không lấy lại được.")) return;
+  async function remove() {
+    if (!(await ask({ title: "Xóa bài này?", text: `“${fields.title}” sẽ mất cùng ảnh của nó. Không lấy lại được.`, yes: "Xóa bài" }))) return;
     void run("Đang xóa", async () => {
       const result = await deletePost(saved.id!);
       if (!result.ok) return setMessage(result.error);
-      dirty.current = false;
+      mark(false);
       router.push("/admin");
     });
   }
 
+  const cover = fields.coverId ? previews[fields.coverId] : undefined;
+
   return (
-    <form
-      onSubmit={(event) => {
-        event.preventDefault();
-        save();
-      }}
-      className="space-y-5"
-    >
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h1 className="font-display text-4xl font-bold uppercase">{saved.id ? "Sửa bài" : "Bài mới"}</h1>
-        <Link href="/admin" className="text-cobalt underline underline-offset-4">
-          Về danh sách
-        </Link>
-      </div>
-      <PostFields fields={fields} change={change} topics={topics} />
-      <div className="rounded border border-night/25 bg-white">
-        {editor && <Toolbar editor={editor} disabled={!!busy} onLink={link} onImage={() => file.current!.click()} onYoutube={addVideo} />}
-        <EditorContent editor={editor} />
-      </div>
-      <input
-        ref={file}
-        type="file"
-        accept="image/*"
-        hidden
-        onChange={(event) => {
-          const picked = event.target.files?.[0];
-          event.target.value = "";
-          if (picked) addImage(picked);
+    <>
+      <form
+        ref={form}
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (editor) save();
         }}
-      />
-      <p role="status" className="empty:hidden">
-        {busy || message}
-      </p>
-      <div className="flex flex-wrap justify-between gap-3">
-        <button type="submit" disabled={!!busy || !editor} className="primary-button on-light cursor-pointer rounded px-6 py-2 font-semibold disabled:opacity-60">
-          {fields.state === "draft" ? "Lưu nháp" : fields.state === "public" && saved.state !== "public" ? "Đăng công khai" : "Lưu"}
-        </button>
-        {saved.id && (
-          <button type="button" disabled={!!busy} onClick={remove} className={quietButton}>
-            Xóa bài
-          </button>
-        )}
-      </div>
-    </form>
+        className="space-y-5"
+      >
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="font-display text-4xl font-bold uppercase leading-[1.2]">{saved.id ? "Sửa bài" : "Bài mới"}</h1>
+          <Link href="/admin" className="text-cobalt underline underline-offset-4">
+            Về danh sách
+          </Link>
+        </div>
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+          <div className="min-w-0 space-y-4">
+            <fieldset>
+              <legend className="sr-only">Loại bài</legend>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(kindLabel).map(([value, label]) => (
+                  <label key={value} className="press cursor-pointer rounded border border-night/25 bg-white px-4 py-2 has-checked:border-night has-checked:bg-night has-checked:text-fuselage has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt">
+                    <input type="radio" name="kind" value={value} checked={fields.kind === value} onChange={() => change({ kind: value as Fields["kind"] })} className="sr-only" />
+                    {label}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            <label className="block">
+              Tiêu đề
+              <input name="title" value={fields.title} maxLength={MAX.title} onChange={(e) => change({ title: e.target.value })} className={`${fieldClass} text-xl font-semibold`} />
+            </label>
+            <div className="rounded border border-night/25 bg-white">
+              {editor && (
+                <div className="sticky top-16 z-10 rounded-t border-b border-night/20 bg-white">
+                  <Toolbar editor={editor} disabled={!!busy} onLink={() => setPanel("link")} onImage={() => file.current!.click()} onYoutube={() => setPanel("youtube")} />
+                  {panel && <ToolbarPanel key={panel} kind={panel} editor={editor} addVideo={addVideo} close={() => setPanel(null)} />}
+                </div>
+              )}
+              <EditorContent editor={editor} />
+            </div>
+            <input
+              ref={file}
+              type="file"
+              accept="image/*"
+              multiple
+              hidden
+              aria-label="Tệp ảnh trong bài"
+              onChange={(event) => {
+                const picked = imagesIn(event.target.files ?? undefined);
+                event.target.value = "";
+                if (picked.length) addImages(picked);
+              }}
+            />
+          </div>
+          <div className="min-w-0 space-y-5">
+            <PostFields fields={fields} change={change} topics={topics} usedTags={usedTags} oldAddress={saved.state === "public" && fields.slug !== saved.slug ? saved.slug : null} />
+            <CoverField
+              url={fields.coverId ? (cover && "url" in cover ? cover.url : "") : null}
+              alt={fields.coverAlt}
+              disabled={!!busy || !editor}
+              onPick={addCover}
+              onRemove={() => change({ coverId: null, coverAlt: "" })}
+              onAlt={(coverAlt) => change({ coverAlt })}
+            />
+            {saved.id && (
+              <button type="button" disabled={!!busy} onClick={remove} className={quietButton}>
+                Xóa bài
+              </button>
+            )}
+          </div>
+        </div>
+        <EditorBar
+          editor={editor}
+          state={fields.state}
+          setState={(value) => change({ state: value })}
+          submit={fields.state === "draft" ? "Lưu nháp" : fields.state === "public" && saved.state !== "public" ? "Đăng công khai" : "Lưu"}
+          busy={busy}
+          message={message}
+          unsaved={unsaved}
+          savedAt={saved.updatedAt}
+          onPreview={() => setPreview(previewOf(fields, editor!.getJSON(), previews, saved.publishedAt, topics))}
+        />
+      </form>
+      {preview && <PreviewDialog {...preview} close={() => setPreview(null)} />}
+      {dialog}
+    </>
   );
 }

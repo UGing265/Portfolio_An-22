@@ -42,7 +42,7 @@ export function Chapter({ chapter, isFirst, progress, lead, media, slides }: Cha
           {action && (
             <a
               href={action.href}
-              className="mt-8 inline-block short:mt-4 primary-button rounded px-6 py-3 font-semibold transition duration-200 hover:-translate-y-0.5"
+              className="mt-8 inline-block short:mt-4 primary-button rounded px-6 py-3 font-semibold"
             >
               {action.label}
             </a>

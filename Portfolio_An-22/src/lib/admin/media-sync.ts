@@ -6,11 +6,30 @@ import type { Owner } from "./session";
 // so that links signed earlier stop working.
 
 export async function postMedia(db: Owner, postId: string) {
-  const { data } = await db.from("media").select("id, kind, storage_path, visibility").eq("post_id", postId).throwOnError();
+  const { data } = await db.from("media").select("id, kind, storage_path, visibility, is_cover, caption").eq("post_id", postId).throwOnError();
   return data;
 }
 
 type Row = Awaited<ReturnType<typeof postMedia>>[number];
+
+/** Takes the mark off every picture but `coverId`. */
+export async function clearCovers(db: Owner, rows: Row[], coverId: string | null) {
+  for (const row of rows.filter((item) => item.is_cover && item.id !== coverId)) {
+    const { data, error } = await db.from("media").update({ is_cover: false }).eq("id", row.id).select("id");
+    if (error || data.length !== 1) return false;
+    row.is_cover = false;
+  }
+  return true;
+}
+
+/** Marks the cover and stores its description. The old mark goes first: a post has at most one. */
+export async function setCover(db: Owner, rows: Row[], coverId: string | null, description: string) {
+  if (!(await clearCovers(db, rows, coverId))) return false;
+  const cover = rows.find((item) => item.id === coverId);
+  if (!cover || (cover.is_cover && cover.caption === (description || null))) return true;
+  const { data, error } = await db.from("media").update({ is_cover: true, caption: description || null }).eq("id", cover.id).select("id");
+  return !error && data.length === 1;
+}
 
 async function setVisibility(db: Owner, id: string, visibility: "private" | "public") {
   const { data, error } = await db.from("media").update({ visibility }).eq("id", id).select("id");

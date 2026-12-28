@@ -1,0 +1,13 @@
+# Brief: step 3b, blog polish
+
+The code and checks of step 3 are good. I looked at 1440x900, 1280x720 and 390x844 with five sample posts and one. Fix these; change nothing else. Work directly, no ck:cook this time.
+
+1. **The top of `/blog` is too tall.** At 1280x720 the newest post is cut off. On wide screens put the heading and intro on the left and the search field on the right of the same row, topics and kinds together in one wrapping row below, with a visible gap or a thin line between the two groups. Goal: at 1280x720 the newest post's title and most of its cover are visible. On a phone each group is one row that scrolls sideways, with the cut-off chip showing there is more.
+2. **Alignment.** Headings, lists, post text, the cover frame on wide screens, gallery and credits start on the left edge of the SHIRORU wordmark, as `/projects` does (`max-w-[67rem]`). Now they are 24px or more to the right. A post without a contents list too: do not centre its narrow column at another place, keep the left edge.
+3. **More rhythm in the list.** Every lone piece now becomes the same small row, and a lone diary entry leaves an empty third on its left. Pair a lone diary entry with the piece next to it in one row (piece about 7 columns with its cover on top, note about 5, sides alternating), order in the document still newest first. The newest post gets a cover that reaches the window's edge on wide screens, like the first strip on `/projects`. One post alone must still look finished.
+4. **Vietnamese marks collide.** In titles such as "MẪU" the marks touch the line of kind, topic and date above. Give titles room above on cards, posts and projects, wherever this happens.
+5. **Contour lines behind the heading** stop at a hard edge right and bottom. Let them reach the window's edge and fade out downwards, or remove them.
+6. **Footer.** On pages with a dark ground the footer is a white band. Make it dark there, contrast at least 4.5:1; light pages keep the light footer.
+7. The cover on a post's page at 1440x900 leaves the title half cut at the bottom of the window. Cap it lower so that a two-line title fits whole at 1440x900 and 1280x720.
+
+Same constraints as `brief-03-blog.md`. Then lint, build, `check:reading`, `check:launch`, screenshots at the three sizes with one, two, five and thirty posts, a post with and without cover, a video post, gallery and credits, and the footer on `/`, `/projects`, `/login`. Improve once more if something looks weak. Clean up. End with the status line.

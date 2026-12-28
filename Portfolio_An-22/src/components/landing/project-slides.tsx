@@ -5,7 +5,7 @@ import { FIRST_PROJECT, textSide } from "@/components/flight/framing";
 import { TiltFrame } from "./tilt-frame";
 
 const link =
-  "inline-flex min-h-11 items-center justify-center rounded border border-current px-5 py-2 font-semibold underline-offset-4 hover:underline";
+  "inline-flex min-h-11 items-center justify-center rounded border border-current px-5 py-2 font-semibold wipe";
 
 const find = (project: Project, name?: string) => project.images?.find((image) => image.src.endsWith(`/${name}.webp`));
 

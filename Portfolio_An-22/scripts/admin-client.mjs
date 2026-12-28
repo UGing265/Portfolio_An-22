@@ -65,7 +65,7 @@ export const login = (who) => {
 
 export const doc = (...content) => JSON.stringify({ type: "doc", content });
 export const paragraph = (text, marks) => ({ type: "paragraph", content: [{ type: "text", text, ...(marks && { marks }) }] });
-export const input = (patch) => ({ id: null, seenAt: posts().find((post) => post.id === patch?.id)?.updated_at ?? null, title: "MẪU bài", slug: "mau-bai", excerpt: "", topicId: TOPIC, kind: "article", state: "draft", content: doc(paragraph("chữ")), ...patch });
+export const input = (patch) => ({ id: null, seenAt: posts().find((post) => post.id === patch?.id)?.updated_at ?? null, title: "MẪU bài", slug: "mau-bai", excerpt: "", topicId: TOPIC, kind: "article", state: "draft", tags: [], coverId: null, coverAlt: "", content: doc(paragraph("chữ")), ...patch });
 
 export const upload = (postId, bytes, cookie) => {
   const form = new FormData();

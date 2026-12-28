@@ -1,0 +1,130 @@
+/* The map, the three ways in and the stations of /tuyen-bay. */
+[data-route="se"],
+[data-door="se"] {
+  --route: var(--color-sky);
+}
+
+[data-route="cs"],
+[data-door="cs"] {
+  --route: var(--color-fuselage);
+}
+
+/* Lighter than cobalt, which is too dark to see on night. */
+[data-route="en"],
+[data-door="en"] {
+  --route: #5f86e0;
+}
+
+.route-dash {
+  background: var(--route);
+}
+
+.route-map {
+  & [data-route] {
+    transition: opacity var(--time-release) var(--ease-out);
+  }
+
+  & [data-route][data-state="off"] {
+    opacity: 0.16;
+  }
+
+  & .route-line {
+    fill: none;
+    stroke: var(--route);
+    stroke-width: 3;
+  }
+
+  & [data-state="on"] .route-line {
+    stroke-width: 5;
+  }
+
+  /* A wide unseen line, so that the route is easy to click. */
+  & .route-hit {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 34;
+  }
+
+  & .route-stop {
+    fill: var(--color-night);
+    stroke: var(--route);
+    stroke-width: 3;
+    transition: fill var(--time-hover) var(--ease-out);
+  }
+
+  & .route-stop[data-passed] {
+    fill: var(--route);
+  }
+
+  /* The keyboard never comes here: the column has the same links. */
+  & a {
+    cursor: pointer;
+    outline: none;
+  }
+
+  & .route-code,
+  & .route-zero {
+    font: 700 30px var(--font-display);
+    fill: var(--route, var(--color-fuselage));
+  }
+}
+
+.route-door {
+  transition:
+    translate var(--time-hover) var(--ease-out),
+    opacity var(--time-hover) var(--ease-out);
+}
+
+/* The route pointed at or focused stays; the other two fade on the map. */
+.route-page:has([data-door="se"]:focus-visible) [data-route]:not([data-route="se"]),
+.route-page:has([data-door="cs"]:focus-visible) [data-route]:not([data-route="cs"]),
+.route-page:has([data-door="en"]:focus-visible) [data-route]:not([data-route="en"]) {
+  opacity: 0.16;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .route-door:hover {
+    translate: 0.75rem 0;
+  }
+
+  .route-page:has([data-door="se"]:hover) [data-route]:not([data-route="se"]),
+  .route-page:has([data-door="cs"]:hover) [data-route]:not([data-route="cs"]),
+  .route-page:has([data-door="en"]:hover) [data-route]:not([data-route="en"]) {
+    opacity: 0.16;
+  }
+}
+
+/* Dimmed only once a script has marked the one being read: without scripts all are plain. */
+/* Room for what stays on top: the map on a phone, the header and the switch bar on wider screens. */
+.route-station,
+.route-station a {
+  scroll-margin-top: 46svh;
+}
+
+.route-station {
+  transition: opacity var(--time-release) var(--ease-out);
+}
+
+ol:has([data-now]) .route-station:not([data-now], :focus-within) {
+  opacity: 0.35;
+}
+
+@media (min-width: 48rem) {
+  .route-station,
+  .route-station a {
+    scroll-margin-top: 8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .route-door,
+  .route-station,
+  .route-map [data-route],
+  .route-map .route-stop {
+    transition: none;
+  }
+
+  .route-door:hover {
+    translate: none;
+  }
+}

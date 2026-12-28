@@ -1,3 +1,5 @@
+import { fold } from "../post-search";
+
 // The three states the owner sees, and the two columns behind them.
 
 export type PostState = "draft" | "private" | "public";
@@ -13,7 +15,19 @@ export const columnsOf = (state: PostState) => ({
 });
 
 export const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
-export const MAX = { title: 200, slug: 80, excerpt: 500 };
+export const MAX = { title: 200, slug: 80, excerpt: 500, tags: 10, tag: 30, alt: 300 };
+
+/** Trimmed, and no two that differ only by case or marks (the first stays). Null when there are too many or one is too long. */
+export function cleanTags(list: unknown): string[] | null {
+  if (!Array.isArray(list) || !list.every((item) => typeof item === "string")) return null;
+  const found = new Map<string, string>();
+  for (const item of list as string[]) {
+    const tag = item.normalize("NFC").replace(/\s+/g, " ").trim();
+    if (tag && !found.has(fold(tag))) found.set(fold(tag), tag);
+  }
+  const tags = [...found.values()];
+  return tags.length <= MAX.tags && tags.every((tag) => tag.length <= MAX.tag) ? tags : null;
+}
 
 /** A slug from a Vietnamese title: accents dropped, đ becomes d. */
 export const slugify = (title: string) =>

@@ -4,7 +4,6 @@ import type { ProjectImage } from "@/content/projects";
 type ProjectFigureProps = {
   image: ProjectImage;
   caption?: boolean;
-  preload?: boolean;
   sizes?: string;
   className?: string;
 };
@@ -12,7 +11,6 @@ type ProjectFigureProps = {
 export function ProjectFigure({
   image,
   caption = false,
-  preload = false,
   sizes = "100vw",
   className = "",
 }: ProjectFigureProps) {
@@ -23,7 +21,6 @@ export function ProjectFigure({
         alt={image.alt}
         width={image.width}
         height={image.height}
-        preload={preload}
         sizes={sizes}
         className="block h-auto w-full"
       />

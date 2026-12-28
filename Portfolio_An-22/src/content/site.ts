@@ -1,6 +1,6 @@
-/** The reading pages, linked from the navbar and the footer. */
+/** The reading pages, linked from the menu and the footer. */
 const reading = [
-  { href: "/posts", label: "Nhật ký" },
+  { href: "/blog", label: "Blog" },
   { href: "/gallery", label: "Ảnh và video" },
 ];
 
@@ -15,8 +15,10 @@ export const site = {
   description: "Hành trình từ số 0 của Shiroru, kỹ sư phần mềm ở Việt Nam.",
   skipLink: "Bỏ qua đến nội dung",
   navLabel: "Chính",
+  menu: { label: "Menu", open: "Mở menu", close: "Đóng menu" },
   nav: [
     { href: "/#tu-so-0", label: "Hành trình" },
+    { href: "/tuyen-bay", label: "Ba tuyến bay" },
     { href: "/projects", label: "Dự án" },
     ...reading,
   ],

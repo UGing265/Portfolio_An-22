@@ -24,7 +24,7 @@ function choiceFromAddress(): LookChoice {
 }
 
 // The ring is light because the pressed button's own colour is dark, like the bar behind it.
-const button = "min-h-11 rounded px-3 text-sm focus-visible:outline-fuselage";
+const button = "press min-h-11 rounded px-3 text-sm focus-visible:outline-fuselage";
 
 type ChoiceProps<T extends string> = {
   label: string;

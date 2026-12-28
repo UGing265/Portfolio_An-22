@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ProjectDetail } from "@/components/projects/project-detail";
 import { PICTURES, projects } from "@/content/projects";
 import { pageMetadata } from "@/lib/metadata";
+import "@/components/projects/projects.css";
 
 type ProjectPageProps = {
   params: Promise<{ slug: string }>;
@@ -33,6 +34,6 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   const index = projects.findIndex((item) => item.slug === slug);
   if (index === -1) notFound();
   const project = projects[index];
-  const next = projects[(index + 1) % projects.length];
-  return <ProjectDetail project={project} next={next} />;
+  const nextIndex = (index + 1) % projects.length;
+  return <ProjectDetail project={project} index={index} next={projects[nextIndex]} nextIndex={nextIndex} />;
 }

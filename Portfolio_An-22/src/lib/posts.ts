@@ -4,7 +4,7 @@ import { read, type Guest } from "./read";
 
 // Row level security decides what a guest sees: no status or visibility filters here.
 
-const SUMMARY = "id, topic_id, slug, title, excerpt, kind, published_at, updated_at";
+const SUMMARY = "id, topic_id, slug, title, excerpt, kind, tags, published_at, updated_at";
 
 const topics = async (db: Guest) => (await db.from("topics").select("id, slug, name").order("name").throwOnError()).data;
 

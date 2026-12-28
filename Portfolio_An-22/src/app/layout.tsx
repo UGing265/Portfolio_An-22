@@ -10,6 +10,8 @@ import "./stills.css";
 import "./shots.css";
 import "./hold.css";
 import "./overview.css";
+import "./menu.css";
+import "./menu-entries.css";
 import "./loading.css";
 
 const saira = Saira_Extra_Condensed({

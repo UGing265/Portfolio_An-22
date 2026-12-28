@@ -1,4 +1,4 @@
-/* The later chapters' stills, and what the live scene and the stills share: darkening, bar, light text. */
+/* The later chapters' stills, and what the live scene and the stills share: darkening, light text. */
 
 /* The stills of the later chapters (flight/chapter-still.tsx): a screen-high picture that stays put while a
    tall chapter scrolls past. Nothing names a file until the stage says the scene is not running. */
@@ -14,8 +14,8 @@
 
   & > div {
     position: sticky;
-    top: 4rem;
-    height: calc(100svh - 4rem);
+    top: 0;
+    height: 100svh;
     max-height: 100%;
   }
 }
@@ -84,21 +84,6 @@ main:has([data-stills]) .chapter-still {
 @media (orientation: landscape) and (width >= 35rem) {
   .chapter-still > div::after {
     background: linear-gradient(to right, var(--color-night) 28%, color-mix(in srgb, var(--color-night) 75%, transparent) 43%, transparent 70%);
-  }
-}
-
-/* Over the live scene or its stills the bar is dark, and clear only at the very top. */
-body:has(main :is([data-live], [data-stills])) > header {
-  background-color: var(--color-night);
-  border-color: transparent;
-  color: var(--color-fuselage);
-
-  & a {
-    color: inherit;
-  }
-
-  &[data-top] {
-    background-color: transparent;
   }
 }
 

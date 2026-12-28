@@ -50,7 +50,7 @@ Portfolio_An-22/
     ├── app/
     │   ├── page.tsx          landing
     │   ├── projects/         danh sách và chi tiết project
-    │   ├── posts/            danh sách và trang bài
+    │   ├── blog/             danh sách (tìm, lọc) và trang bài
     │   ├── gallery/          ảnh, video
     │   ├── login/
     │   └── admin/            editor, chỉ chủ trang
@@ -83,7 +83,8 @@ erDiagram
     text title
     text excerpt
     jsonb content
-    text kind "article, diary"
+    text kind "article, diary, video"
+    text_array tags
     text status "draft, published"
     text visibility "private, public"
     timestamptz published_at
@@ -97,6 +98,7 @@ erDiagram
     text storage_path
     text youtube_id
     text caption
+    boolean is_cover "ảnh bìa của bài"
     text visibility "private, public"
     timestamptz created_at
   }
@@ -149,7 +151,7 @@ sequenceDiagram
   actor K as Khách
   participant N as Next.js
   participant D as Postgres
-  K->>N: GET /posts/ten-bai
+  K->>N: GET /blog/ten-bai
   N->>D: Tìm bài theo slug, quyền khách
   D->>D: RLS kiểm tra published và public
   alt Được phép
@@ -179,6 +181,8 @@ sequenceDiagram
   D-->>N: Kết quả
   N-->>E: Đã lưu, hoặc báo lỗi và giữ nguyên chữ đang viết
 ```
+
+Danh sách ở `/admin` tìm, lọc và sắp xếp theo địa chỉ trang. Editor có nút xem trước hiện đúng như trang đọc mà không lưu gì. Bài có thẻ, ảnh bìa (một ảnh mỗi bài) và bài loại video phải có video mới đăng công khai được.
 
 Chuyển sang public phải bấm xác nhận. Chuyển từ public về private thì đổi đường dẫn file ảnh, vì link có hạn đã cấp trước đó vẫn mở được cho tới khi hết hạn.
 

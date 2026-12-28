@@ -1,11 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { hideUnused, postMedia, show, withdraw } from "@/lib/admin/media-sync";
+import { clearCovers, hideUnused, postMedia, setCover, show, withdraw } from "@/lib/admin/media-sync";
 import {
-  CHANGED_ELSEWHERE, FAILED, FOREIGN_MEDIA, GONE, MOVE_FAILED, NO_RIGHTS, NO_SESSION, OLD_LINK, PUBLISH_FAILED, refused, SLUG_TAKEN, STILL_SHOWN,
+  CHANGED_ELSEWHERE, COVER_FAILED, COVER_KEPT, FAILED, FOREIGN_COVER, FOREIGN_MEDIA, GONE, MOVE_FAILED, NO_RIGHTS, NO_SESSION, OLD_LINK, PUBLISH_FAILED,
+  refused, SLUG_TAKEN, STILL_SHOWN,
 } from "@/lib/admin/messages";
-import { columnsOf, MAX, SLUG, stateOf, type PostState } from "@/lib/admin/post-state";
+import { cleanTags, columnsOf, MAX, SLUG, stateOf, type PostState } from "@/lib/admin/post-state";
 import { signedIn, type Owner } from "@/lib/admin/session";
 import { parseDoc } from "@/lib/post-content";
 
@@ -19,6 +20,10 @@ export type PostInput = {
   topicId: string;
   kind: "article" | "diary";
   state: PostState;
+  tags: string[];
+  /** The media row shown as the cover, and its description. */
+  coverId: string | null;
+  coverAlt: string;
   /** The body as JSON text: the editor's objects cannot be sent as they are. */
   content: string;
 };
@@ -32,13 +37,16 @@ const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/;
 const fail = (error: string) => ({ ok: false as const, error });
 
 function check(input: PostInput) {
-  const text = [input?.title, input?.slug, input?.excerpt, input?.topicId, input?.content];
+  const text = [input?.title, input?.slug, input?.excerpt, input?.topicId, input?.content, input?.coverAlt];
   if (!text.every((value) => typeof value === "string")) return "Dữ liệu gửi lên không đúng.";
   if (input.id !== null && !(typeof input.id === "string" && UUID.test(input.id))) return GONE;
   if (!input.title.trim() || input.title.length > MAX.title) return `Cần có tiêu đề, dài không quá ${MAX.title} ký tự.`;
   if (!SLUG.test(input.slug) || input.slug.length > MAX.slug) return "Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang.";
   if (input.excerpt.length > MAX.excerpt) return `Tóm tắt dài không quá ${MAX.excerpt} ký tự.`;
   if (!UUID.test(input.topicId)) return "Chọn một chủ đề.";
+  if (!cleanTags(input.tags)) return `Nhiều nhất ${MAX.tags} thẻ, mỗi thẻ không quá ${MAX.tag} ký tự.`;
+  if (input.coverId !== null && !(typeof input.coverId === "string" && UUID.test(input.coverId))) return FOREIGN_COVER;
+  if (input.coverAlt.length > MAX.alt) return `Mô tả ảnh bìa dài không quá ${MAX.alt} ký tự.`;
   if (!["article", "diary"].includes(input.kind) || !["draft", "private", "public"].includes(input.state)) return "Dữ liệu gửi lên không đúng.";
   return null;
 }
@@ -54,7 +62,15 @@ async function write(db: Owner, input: PostInput): Promise<SaveResult> {
 
   const rows = input.id ? await postMedia(db, input.id) : [];
   if ([...body.mediaIds].some((id) => !rows.some((row) => row.id === id))) return fail(FOREIGN_MEDIA);
-  const hidden = input.state === "public" ? await hideUnused(db, rows, body.mediaIds) : null;
+  if (input.coverId && !rows.some((row) => row.id === input.coverId && row.kind === "image")) return fail(FOREIGN_COVER);
+  // Asked before any picture moves: a save refused for its address must leave the live post as it was.
+  const { data: holders } = await db.from("posts").select("id").eq("slug", input.slug).throwOnError();
+  if (holders!.some((holder) => holder.id !== input.id)) return fail(SLUG_TAKEN);
+  // The cover is used by the post as much as a picture in its body.
+  const used = input.coverId ? new Set([...body.mediaIds, input.coverId]) : body.mediaIds;
+  // A public post must never show a cover the writer took off, so the old mark goes before anything is published.
+  if (input.state === "public" && !(await clearCovers(db, rows, input.coverId))) return fail(COVER_KEPT);
+  const hidden = input.state === "public" ? await hideUnused(db, rows, used) : null;
   if (hidden?.exposed && !wasPublic) return fail(STILL_SHOWN);
 
   const values = {
@@ -64,6 +80,7 @@ async function write(db: Owner, input: PostInput): Promise<SaveResult> {
     topic_id: input.topicId,
     kind: input.kind,
     content: body.doc,
+    tags: cleanTags(input.tags)!,
     ...columnsOf(input.state),
     // Set at the first publication and kept.
     published_at: before?.published_at ?? (input.state === "draft" ? null : new Date().toISOString()),
@@ -78,11 +95,14 @@ async function write(db: Owner, input: PostInput): Promise<SaveResult> {
   // The editor and the list kept by the browser are now old.
   revalidatePath("/admin", "layout");
   try {
+    // Who may see a file does not depend on the mark, so a failure here hides nothing and shows nothing.
+    const covered = await setCover(db, rows, input.coverId, input.coverAlt.trim());
+    const uncovered = covered ? undefined : COVER_FAILED;
     if (input.state === "public") {
-      const shown = await show(db, rows, body.mediaIds);
-      return { ...done, warning: hidden!.exposed ? MOVE_FAILED : hidden!.unmoved ? OLD_LINK : shown ? undefined : PUBLISH_FAILED };
+      const shown = await show(db, rows, used);
+      return { ...done, warning: hidden!.exposed ? MOVE_FAILED : hidden!.unmoved ? OLD_LINK : shown ? uncovered : PUBLISH_FAILED };
     }
-    return { ...done, warning: (await withdraw(db, rows, wasPublic)) ? undefined : MOVE_FAILED };
+    return { ...done, warning: (await withdraw(db, rows, wasPublic)) ? uncovered : MOVE_FAILED };
   } catch (thrown) {
     console.error("Updating media failed:", (thrown as Error).message);
     return { ...done, warning: input.state === "public" ? PUBLISH_FAILED : MOVE_FAILED };

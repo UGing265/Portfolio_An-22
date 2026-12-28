@@ -21,7 +21,7 @@ export async function writing({ owner, other }) {
       { content: "không phải JSON" },
       { content: doc({ type: "heading", attrs: { level: 1 } }) },
       { content: doc({ type: "html", content: [] }) },
-      { content: doc(paragraph("x", [{ type: "underline" }])) },
+      { content: doc(paragraph("x", [{ type: "textStyle" }])) },
       { content: doc({ type: "image", attrs: { src: "https://evil.example/x.png" } }) },
       { content: link("javascript:alert(1)") },
       { content: link("//evil.example") },
@@ -74,7 +74,7 @@ export async function writing({ owner, other }) {
     assert.equal(media()[2].id, unused);
     publicPath = media()[0].storage_path;
     const before = database.state.requests.length;
-    const page = await get("/posts/mau-bai", owner);
+    const page = await get("/blog/mau-bai", owner);
     assert.ok(page.html.includes("MẪU thân bài") && page.html.includes(publicPath), "the public page lacks the post");
     assert.ok(database.state.requests.slice(before).every(({ auth }) => auth === "Bearer test-key"), "a public page used the owner's session");
   });
@@ -97,7 +97,7 @@ export async function writing({ owner, other }) {
     const answer = await call("savePost", [input({ id, state: "private", content: body() })], owner);
     assert.equal(answer.result?.warning, undefined, answer.text.slice(0, 300));
     assert.equal(posts()[0].published_at, publishedAt);
-    assert.equal((await get("/posts/mau-bai")).status, 404);
+    assert.equal((await get("/blog/mau-bai")).status, 404);
     assert.ok(visibilities().every((value) => value === "private"), `${visibilities()}`);
     assert.notEqual(media()[0].storage_path, publicPath);
     assert.equal((await fetch(`${database.url}/storage/v1/object/sign/media/${publicPath}?token=t`)).status, 404);
@@ -117,7 +117,7 @@ export async function writing({ owner, other }) {
       assert.equal(media()[0].storage_path, path, "the row and the file disagree");
       assert.ok(database.files.has(path), `${fail}: the row names a missing file`);
       if (fail !== "remove") assert.equal(database.files.size, files, `${fail}: a copy was left behind`);
-      assert.equal((await get("/posts/mau-bai")).status, 404);
+      assert.equal((await get("/blog/mau-bai")).status, 404);
       const again = await call("savePost", [input({ id, state: "draft", content: body() })], owner);
       assert.equal(again.result.warning, undefined, fail);
       assert.notEqual(media()[0].storage_path, path);

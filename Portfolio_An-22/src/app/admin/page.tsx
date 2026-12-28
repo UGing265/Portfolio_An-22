@@ -1,62 +1,76 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { signOut } from "@/app/login/actions";
+import { ListFilters } from "@/components/admin/list-filters";
+import { PostTable } from "@/components/admin/post-table";
 import { quietButton } from "@/components/editor/field";
-import { Notice, PageTitle, ReadingPage, UNAVAILABLE_TEXT } from "@/components/reading/reading-page";
-import { stateLabel, stateOf } from "@/lib/admin/post-state";
-import { signedIn } from "@/lib/admin/session";
-import { kindLabel } from "@/lib/post-content";
+import { Notice, UNAVAILABLE_TEXT } from "@/components/reading/reading-page";
+import { arrange, readListParams } from "@/lib/admin/post-list";
+import { stateOf } from "@/lib/admin/post-state";
+import { signedIn, type Owner } from "@/lib/admin/session";
 
-const date = new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Ho_Chi_Minh" });
+/** The covers of the listed posts, signed in one request. Without them the list still reads. */
+async function coversOf(db: Owner, ids: string[]) {
+  if (!ids.length) return new Map<string, string>();
+  const { data } = await db.from("media").select("post_id, storage_path").eq("is_cover", true).in("post_id", ids);
+  const paths = data?.flatMap((row) => row.storage_path ?? []) ?? [];
+  const signed = paths.length ? await db.storage.from("media").createSignedUrls(paths, 3600) : null;
+  const links = new Map(signed?.data?.map(({ path, signedUrl }) => [path, signedUrl]));
+  return new Map(data?.flatMap((row) => (row.post_id && links.get(row.storage_path!) ? [[row.post_id, links.get(row.storage_path!)!] as const] : [])));
+}
 
-const badge = { draft: "border border-dashed border-steel text-steel", private: "bg-night text-fuselage", public: "bg-cobalt text-fuselage" };
-
-export default async function AdminPage() {
+export default async function AdminPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const db = await signedIn();
   if (!db) redirect("/login");
+  const params = readListParams(await searchParams);
   const [posts, topics] = await Promise.all([
-    db.from("posts").select("id, topic_id, title, kind, status, visibility, updated_at").order("updated_at", { ascending: false }),
-    db.from("topics").select("id, name"),
+    db.from("posts").select("id, topic_id, slug, title, excerpt, tags, kind, status, visibility, published_at, updated_at").order("updated_at", { ascending: false }),
+    db.from("topics").select("id, name").order("name"),
   ]);
+
+  const counts = { all: 0, public: 0, private: 0, draft: 0 };
+  posts.data?.forEach((post) => {
+    counts.all++;
+    counts[stateOf(post)]++;
+  });
+  const shown = arrange(posts.data ?? [], params);
+  const covers = await coversOf(db, shown.map((post) => post.id));
   const topicName = new Map(topics.data?.map((topic) => [topic.id, topic.name]));
 
   return (
-    <ReadingPage>
-      <PageTitle title="Bài của bạn" intro="Bài sửa gần nhất ở trên." />
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-6">
-        <Link href="/admin/posts/new" className="primary-button on-light rounded px-5 py-2 font-semibold">
-          Viết bài
-        </Link>
-        <form action={signOut}>
-          <button type="submit" className={quietButton}>
-            Đăng xuất
-          </button>
-        </form>
+    <div className="mx-auto min-h-[75svh] max-w-[67rem] px-4 pt-24 pb-16 sm:px-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5">
+        <h1 className="font-display text-5xl font-bold uppercase leading-[1.15]">Bài của bạn</h1>
+        <div className="flex gap-3">
+          <Link href="/admin/posts/new" className="primary-button on-light rounded px-5 py-2 font-semibold">
+            Viết bài
+          </Link>
+          <form action={signOut}>
+            <button type="submit" className={quietButton}>
+              Đăng xuất
+            </button>
+          </form>
+        </div>
       </div>
       {posts.error ? (
         <Notice>{UNAVAILABLE_TEXT}</Notice>
-      ) : !posts.data.length ? (
+      ) : !counts.all ? (
         <Notice>Chưa có bài nào. Bấm Viết bài để bắt đầu.</Notice>
       ) : (
-        <ul className="border-t border-night/15">
-          {posts.data.map((post) => {
-            const state = stateOf(post);
-            return (
-              <li key={post.id} className="border-b border-night/15 py-4">
-                <p className="flex flex-wrap items-center gap-x-3 font-mono text-sm text-steel">
-                  <span className={`rounded px-2 ${badge[state]}`}>{stateLabel[state]}</span>
-                  <span>{kindLabel[post.kind]}</span>
-                  <span>{topicName.get(post.topic_id)}</span>
-                  <time dateTime={post.updated_at}>{date.format(new Date(post.updated_at))}</time>
-                </p>
-                <Link href={`/admin/posts/${post.id}`} className="mt-1 inline-block break-words font-semibold text-cobalt underline-offset-4 hover:underline">
-                  {post.title}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          <ListFilters params={params} counts={counts} topics={topics.data ?? []} />
+          {shown.length ? (
+            <PostTable rows={shown.map((post) => ({ ...post, topic: topicName.get(post.topic_id), cover: covers.get(post.id) }))} />
+          ) : (
+            <Notice>
+              Không có bài nào khớp.{" "}
+              <Link href="/admin" className="text-cobalt underline underline-offset-4">
+                Bỏ lọc
+              </Link>
+            </Notice>
+          )}
+        </>
       )}
-    </ReadingPage>
+    </div>
   );
 }

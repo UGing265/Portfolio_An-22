@@ -1,0 +1,68 @@
+/* The site menu (components/ui/site-menu.tsx): a night panel that grows out of its button.
+   The button sits at the right end of the navbar's max-w-5xl column, in the middle of its 4rem. */
+.site-menu {
+  --at: calc(50% + min(32rem, 50% - 1.5rem) - 1.375rem) 2rem;
+  --close: 420ms;
+  clip-path: circle(1.375rem at var(--at));
+  transition:
+    clip-path var(--close) var(--ease-in-out),
+    display var(--close) allow-discrete,
+    overlay var(--close) allow-discrete;
+
+  &:not([open]) {
+    pointer-events: none;
+  }
+
+  &[open] {
+    clip-path: circle(150% at var(--at));
+    transition-duration: var(--time-menu);
+
+    @starting-style {
+      clip-path: circle(1.375rem at var(--at));
+    }
+  }
+}
+
+/* Three lines; in the open menu they cross into an X, in place. */
+.menu-lines path {
+  transform-origin: 12px 12px;
+  transition:
+    transform var(--time-hover) var(--ease-in-out),
+    opacity var(--time-hover) var(--ease-in-out);
+}
+
+.site-menu[open] .menu-lines {
+  & path:nth-child(1) {
+    transform: rotate(45deg) translateY(6px);
+  }
+
+  & path:nth-child(2) {
+    opacity: 0;
+  }
+
+  & path:nth-child(3) {
+    transform: rotate(-45deg) translateY(-6px);
+  }
+
+  @starting-style {
+    & path:is(:nth-child(1), :nth-child(3)) {
+      transform: none;
+    }
+
+    & path:nth-child(2) {
+      opacity: 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-menu,
+  .site-menu[open] {
+    clip-path: none;
+    transition: none;
+  }
+
+  .menu-lines path {
+    transition: none;
+  }
+}

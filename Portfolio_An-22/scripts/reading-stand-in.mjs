@@ -32,7 +32,8 @@ const FULL = doc(
   { type: "khungLa", attrs: { src: "https://evil.example/y.png" }, content: [paragraph(text("chữ trong khối lạ"))] },
 );
 
-const post = (n, slug, topic, kind, day, content) => ({
+const post = (n, slug, topic, kind, day, content, tags = []) => ({
+  tags,
   id: id(n), topic_id: id(topic), slug, title: `MẪU ${slug}`, excerpt: `Tóm tắt giả của ${slug}.`, kind, published_at: `2026-01-${day}T03:00:00+00:00`, content,
 });
 
@@ -40,7 +41,7 @@ export function sample() {
   return {
     topics,
     posts: [
-      post(11, "bai-day-du", 1, "article", "20", FULL),
+      post(11, "bai-day-du", 1, "article", "20", FULL, ["MẪU thẻ", "Du lịch"]),
       post(12, "nhat-ky-mau", 2, "diary", "10", doc(paragraph(text("MẪU nhật ký")))),
       post(13, "bai-rong", 1, "article", "05", {}),
       post(14, "bai-hong", 1, "article", "04", { type: "doc", content: [null, 5, "x", { type: "text" }, { type: "paragraph", content: "x", marks: 3 }, { type: "text", text: "còn đọc được", marks: [null, { type: "link" }] }] }),
@@ -60,7 +61,7 @@ const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500
  * `handle` may answer a request itself (see admin-stand-in.mjs) by returning true.
  */
 export async function standIn(handle, port = 0) {
-  const state = { mode: "ok", data: sample(), requests: [] };
+  const state = { mode: "ok", data: sample(), requests: [], signed: [] };
   const server = createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
     const send = (status, body, type = "application/json") => response.writeHead(status, { "content-type": type }).end(type === "application/json" ? JSON.stringify(body) : body);
@@ -74,9 +75,10 @@ export async function standIn(handle, port = 0) {
       if (state.mode === "sign-fails") return send(500, { message: "SECRET-DATABASE-TEXT" });
       let body = "";
       request.on("data", (chunk) => (body += chunk));
-      return request.on("end", () =>
-        send(200, JSON.parse(body).paths.map((path, index) => (state.mode === "one-unsigned" && index === 0 ? { path, signedURL: null, error: "no" } : { path, signedURL: `/object/sign/media/${path}?token=t`, error: null }))),
-      );
+      return request.on("end", () => {
+        state.signed.push(...JSON.parse(body).paths);
+        send(200, JSON.parse(body).paths.map((path, index) => (state.mode === "one-unsigned" && index === 0 ? { path, signedURL: null, error: "no" } : { path, signedURL: `/object/sign/media/${path}?token=t`, error: null })));
+      });
     }
     let rows = state.data[table];
     if (request.method !== "GET" || !rows) return send(404, {});

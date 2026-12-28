@@ -75,13 +75,15 @@ export async function adminStandIn(port) {
         if (method === "POST") {
           if (!user?.admin) return send(403, DENIED);
           if (table === "posts" && rows.some((row) => row.slug === sent.slug)) return send(409, { code: "23505", message: "duplicate key" });
-          const row = { id: randomUUID(), updated_at: new Date().toISOString(), created_at: new Date().toISOString(), storage_path: null, youtube_id: null, caption: null, ...sent };
+          const row = { id: randomUUID(), updated_at: new Date().toISOString(), created_at: new Date().toISOString(), storage_path: null, youtube_id: null, caption: null, ...(table === "media" && { is_cover: false }), ...(table === "posts" && { tags: [] }), ...sent };
           rows.push(row);
           return send(201, [pick(url)(row)]);
         }
         const hit = user?.admin ? rows.filter(matches(url)) : [];
         if (method === "PATCH") {
           if (table === "posts" && sent.slug && rows.some((row) => row.slug === sent.slug && !hit.includes(row))) return send(409, { code: "23505", message: "duplicate key" });
+          // The unique index: one cover a post.
+          if (table === "media" && sent.is_cover && hit.some((row) => rows.some((other) => other !== row && other.post_id === row.post_id && other.is_cover))) return send(409, { code: "23505", message: "duplicate key" });
           hit.forEach((row) => Object.assign(row, sent, { updated_at: new Date().toISOString() }));
         } else {
           state.data[table] = rows.filter((row) => !hit.includes(row));

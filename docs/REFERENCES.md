@@ -1,4 +1,4 @@
-# REFERENCES: web 3D để tham khảo
+# REFERENCES: web để tham khảo
 
 Xem ngày 28/12/2026, cỡ màn hình 1440x900: màn hình đầu và một đoạn cuộn. Chỉ học cách bố cục, không chép hình, model hay chữ của họ.
 
@@ -29,8 +29,36 @@ Rút từ bốn trang đầu:
 ## Áp dụng
 
 - Cảnh đầu: phủ kín như igloo, đêm sắp sáng, chữ nằm trên vùng tối bên trái. Ánh sáng xem [LIGHTING.md](./LIGHTING.md).
-- Phần dự án: cân nhắc khung mép sắc như lusion, hoặc nhãn chỉ vào vật như igloo. Chưa chốt.
+- Phần dự án: cân nhắc khung mép sắc như lusion, hoặc nhãn chỉ vào vật như igloo. Trên trang chủ đã làm khoang hàng 3D.
 
+## Tham khảo cho Dự án, Blog và trình soạn bài
+
+Xem ngày 29/12/2026, cỡ màn hình 1440x810: màn hình đầu và một đoạn cuộn. Riêng Nexus xem ở 1440x900.
+
+| Web | Họ làm gì | Mình học gì |
+|---|---|---|
+| [killianherzer.com](https://killianherzer.com/) | Nền đen. Mỗi dự án là một dải ảnh cao và hẹp, đứng sát nhau thành hàng ngang, ảnh xám, tên nằm dưới chân dải. Cả trang theo một chủ đề hồ sơ vụ án, mỗi dự án là một vật chứng có đánh số | **Kiểu chính của trang Dự án.** Dải ảnh đứng, có số thứ tự, cả trang theo một chủ đề |
+| [maggieappleton.com/garden](https://maggieappleton.com/garden) | Nền tối. Bài dài, ghi chú, buổi nói chuyện nằm chung một lưới. Bài lớn có ảnh bìa, ghi chú ngắn chỉ có icon và chữ. Có lọc theo chủ đề và loại | **Kiểu chính của trang Blog.** Thẻ to nhỏ xen kẽ, bài ngắn không cần ảnh |
+| [victor-sin.com](https://www.victor-sin.com/) | Đường đồng mức mảnh phủ kín nền, chữ nhỏ kiểu bản vẽ kỹ thuật | Bìa tự vẽ cho bài và dự án không có ảnh |
+| [joshwcomeau.com](https://www.joshwcomeau.com/) | Nền tối. Danh sách bài bên trái, chủ đề và bài được đọc nhiều bên phải | Người mới vào biết nên đọc gì trước |
+| [rauno.me/craft](https://rauno.me/craft) | Nền đen. Lưới thẻ cao thấp khác nhau, nhiều thẻ chỉ có hình, tên và tháng | Thẻ ít chữ, để hình tự nói |
+| [nexusforstartup.site/news](https://nexusforstartup.site/news) | Ô tìm kiếm và bộ lọc trên đầu, một bài nổi bật lớn, dưới là lưới hai cột: ảnh, chủ đề, tên, tóm tắt, ngày. Dự án nhóm có mình tham gia | Cấu trúc trang Blog, cách sắp form soạn bài và bảng quản lý |
+
+corentinbernadou.com chưa xem được: chụp lúc trang còn đang tải.
+
+### Trang Dự án: "Khoang hàng"
+
+Lấy từ Killian: dải ảnh đứng, đánh số, nền tối. Làm khác:
+
+- Chủ đề là lô hàng trong khoang máy bay, nối với chuyến bay ở trang chủ. Không dùng chủ đề hồ sơ vụ án, màu đỏ hay ảnh xám của họ.
+- Rê chuột hoặc bấm Tab tới thì dải mở rộng, hiện bài toán dự án giải quyết.
+- Bấm vào thì ảnh phóng to thành đầu trang chi tiết.
+
+### Trang Blog
+
+- Lấy từ Nexus: tìm kiếm, bộ lọc, một bài nổi bật.
+- Tránh lỗi thấy ở Nexus: thẻ nào cũng bằng nhau nên đều đều, ảnh bìa bị cắt mất chữ, bài nổi bật không có tóm tắt thì trống một mảng lớn.
+- Nền tối cho cả Dự án và Blog. Chốt ngày 29/12/2026.
 ## Thêm web mới
 
 Thêm một dòng vào bảng: link, họ làm gì, mình học gì. Không thêm nếu không trả lời được cột cuối.

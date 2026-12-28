@@ -18,7 +18,9 @@ type Post = {
   title: string;
   excerpt: string | null;
   content: { [key: string]: unknown };
-  kind: "article" | "diary";
+  /** The database would also take "video", which the site no longer uses. */
+          kind: "article" | "diary";
+  tags: string[];
   status: "draft" | "published";
   visibility: Visibility;
   published_at: string | null;
@@ -33,6 +35,7 @@ type Media = {
   storage_path: string | null;
   youtube_id: string | null;
   caption: string | null;
+  is_cover: boolean;
   visibility: Visibility;
   created_at: string;
 };

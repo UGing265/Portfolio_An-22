@@ -1,14 +1,18 @@
 // The format of posts.content (Tiptap JSON). The reader renders it and the editor writes it.
 
-export type Mark = { type: "bold" | "italic" | "strike" | "code" } | { type: "link"; attrs: { href: string } };
+const PLAIN_MARKS = ["bold", "italic", "underline", "strike", "code", "highlight", "subscript", "superscript"] as const;
+export type Mark = { type: (typeof PLAIN_MARKS)[number] } | { type: "link"; attrs: { href: string } };
+/** Left is the default and is never stored. */
+export type Align = "center" | "right";
 
 type Block = "paragraph" | "bulletList" | "listItem" | "blockquote" | "codeBlock";
 
 export type PostNode =
   | { type: "text"; text: string; marks?: Mark[] }
-  | { type: Block; content?: PostNode[] }
+  | { type: Exclude<Block, "paragraph">; content?: PostNode[] }
+  | { type: "paragraph"; attrs?: { textAlign: Align }; content?: PostNode[] }
   | { type: "orderedList"; attrs?: { start?: number }; content?: PostNode[] }
-  | { type: "heading"; attrs: { level: 2 | 3 }; content?: PostNode[] }
+  | { type: "heading"; attrs: { level: 2 | 3 | 4; textAlign?: Align }; content?: PostNode[] }
   | { type: "horizontalRule" | "hardBreak" }
   // Only the id of a media row, never an address.
   | { type: "image" | "youtube"; attrs: { mediaId: string } };
@@ -61,8 +65,8 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
       if (!link) throw new Error("link");
       return { type, attrs: { href: link.href } };
     }
-    if (!["bold", "italic", "strike", "code"].includes(type)) throw new Error("mark");
-    return { type };
+    if (!(PLAIN_MARKS as readonly string[]).includes(type)) throw new Error("mark");
+    return { type } as Mark;
   }
 
   function node(value: Loose, allowed: string[], depth: number): PostNode {
@@ -84,8 +88,13 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
     const out: Record<string, unknown> = { type, ...(content.length && { content }) };
     if (type === "heading") {
       const level = value.attrs?.level;
-      if (level !== 2 && level !== 3) throw new Error("heading");
+      if (level !== 2 && level !== 3 && level !== 4) throw new Error("heading");
       out.attrs = { level };
+    }
+    if (type === "heading" || type === "paragraph") {
+      const textAlign = value.attrs?.textAlign ?? "left";
+      if (textAlign === "center" || textAlign === "right") out.attrs = { ...(out.attrs as object), textAlign };
+      else if (textAlign !== "left") throw new Error("align");
     }
     const start = value.attrs?.start;
     if (type === "orderedList" && Number.isInteger(start) && start !== 1) out.attrs = { start };
@@ -103,4 +112,4 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
   }
 }
 
-export const kindLabel = { article: "Bài viết", diary: "Nhật ký" };
+export const kindLabel = { article: "Kiến thức", diary: "Nhật ký" };
