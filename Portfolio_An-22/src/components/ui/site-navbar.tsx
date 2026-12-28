@@ -49,15 +49,16 @@ export function SiteNavbar() {
         clear ? "border-transparent text-fuselage" : "border-night/15 bg-fuselage text-night"
       }`}
     >
-      <nav aria-label={site.navLabel} className="mx-auto flex h-full max-w-5xl items-center justify-between">
+      <nav aria-label={site.navLabel} className="mx-auto flex h-full max-w-5xl flex-col justify-center sm:flex-row sm:items-center sm:justify-between">
         <Link
           href="/"
           onClick={() => path === "/" && window.scrollTo(0, 0)}
-          className="font-display text-2xl font-bold tracking-wider"
+          className="self-start font-display text-2xl font-bold leading-7 tracking-wider sm:self-auto"
         >
           {site.name}
         </Link>
-        <ul className="flex gap-5">
+        {/* Phones: a second row, so all four links fit. */}
+        <ul className="flex justify-between gap-3 text-sm sm:gap-5 sm:text-[17px]">
           {site.nav.map(({ href, label }) => {
             // Next's router ignores a jump to a hash on the current page (same hash again, or a query in the
             // address) and keeps it pending, so the next page does not scroll either. The browser does it right.
@@ -66,7 +67,7 @@ export function SiteNavbar() {
               <li key={href}>
                 <Anchor
                   href={Anchor === "a" ? href.slice(1) : href}
-                  className={`block py-2 underline-offset-4 hover:underline ${clear ? "" : "text-cobalt"}`}
+                  className={`block whitespace-nowrap py-1 underline-offset-4 sm:py-2 hover:underline ${clear ? "" : "text-cobalt"}`}
                 >
                   {label}
                 </Anchor>

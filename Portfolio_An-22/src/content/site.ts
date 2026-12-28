@@ -1,3 +1,9 @@
+/** The reading pages, linked from the navbar and the footer. */
+const reading = [
+  { href: "/posts", label: "Nhật ký" },
+  { href: "/gallery", label: "Ảnh và video" },
+];
+
 export const site = {
   name: "SHIRORU",
   title: "Shiroru | Từ số 0",
@@ -7,7 +13,10 @@ export const site = {
   nav: [
     { href: "/#tu-so-0", label: "Hành trình" },
     { href: "/projects", label: "Dự án" },
+    ...reading,
   ],
+  reading,
+  footerNavLabel: "Cuối trang",
   credit: {
     intro: "Mô hình máy bay:",
     model: {

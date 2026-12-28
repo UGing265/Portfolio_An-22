@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "model": "node scripts/optimise-model.mjs",
     "check:db": "node scripts/check-database.mjs",
+    "check:reading": "node scripts/check-reading-pages.mjs",
     "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs"
   },
   "dependencies": {
