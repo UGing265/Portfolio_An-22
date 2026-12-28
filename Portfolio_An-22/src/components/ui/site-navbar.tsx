@@ -2,28 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect } from "react";
 import { site } from "@/content/site";
-
-function subscribe(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  window.addEventListener("resize", onChange);
-  return () => {
-    window.removeEventListener("scroll", onChange);
-    window.removeEventListener("resize", onChange);
-  };
-}
-
-/** True once the first section has scrolled under the bar. Measured, because its `svh` height can differ from `innerHeight`. */
-const atTop = () => window.scrollY < 8;
-
-const pastFirstScreen = () => (document.querySelector("main > section")?.getBoundingClientRect().bottom ?? Infinity) <= 65;
+import { SiteMenu } from "./site-menu";
 
 export function SiteNavbar() {
-  const scrolled = useSyncExternalStore(subscribe, pastFirstScreen, () => false);
-  const top = useSyncExternalStore(subscribe, atTop, () => true);
   const path = usePathname();
-  const clear = path === "/" && !scrolled;
+  const home = path === "/";
 
   // A jump to a #hash by the browser leaves a history entry without the router's state, and "back" to it
   // would then keep the other page on screen. Copy the state over, for every such link.
@@ -42,40 +27,28 @@ export function SiteNavbar() {
   if (path === "/xem-canh") return null;
 
   return (
-    // Over the live scene, stills.css makes the bar dark, and clear only while `data-top`.
+    // On the landing only the two things themselves are there, each on its own night patch, and the scene takes
+    // the pointer between them. Elsewhere a strip of the page's own colour keeps scrolled text out from under them.
+    // Hidden while the loading cover is up, so that Tab cannot open the menu over it.
     <header
-      data-top={top || undefined}
-      className={`fixed inset-x-0 top-0 z-10 h-16 border-b px-6 transition-colors duration-200 ${
-        clear ? "border-transparent text-fuselage" : "border-night/15 bg-fuselage text-night"
+      className={`fixed inset-x-0 top-0 z-10 h-16 px-6 [html[data-loading='']_&]:invisible ${
+        home
+          ? "pointer-events-none"
+          : "bg-fuselage text-night [body:has(>main>.bg-night)_&]:bg-night [body:has(>main>.bg-night)_&]:text-fuselage"
       }`}
     >
-      <nav aria-label={site.navLabel} className="mx-auto flex h-full max-w-5xl flex-col justify-center sm:flex-row sm:items-center sm:justify-between">
+      <div className="mx-auto flex h-full max-w-5xl items-center justify-between">
         <Link
           href="/"
-          onClick={() => path === "/" && window.scrollTo(0, 0)}
-          className="self-start font-display text-2xl font-bold leading-7 tracking-wider sm:self-auto"
+          onClick={() => home && window.scrollTo(0, 0)}
+          className={`pointer-events-auto -ml-3 rounded px-3 py-2 font-display text-2xl font-bold leading-7 tracking-wider ${
+            home ? "bg-night text-fuselage focus-visible:-outline-offset-4" : ""
+          }`}
         >
           {site.name}
         </Link>
-        {/* Phones: a second row, so all four links fit. */}
-        <ul className="flex justify-between gap-3 text-sm sm:gap-5 sm:text-[17px]">
-          {site.nav.map(({ href, label }) => {
-            // Next's router ignores a jump to a hash on the current page (same hash again, or a query in the
-            // address) and keeps it pending, so the next page does not scroll either. The browser does it right.
-            const Anchor = path === "/" && href.startsWith("/#") ? "a" : Link;
-            return (
-              <li key={href}>
-                <Anchor
-                  href={Anchor === "a" ? href.slice(1) : href}
-                  className={`block whitespace-nowrap py-1 underline-offset-4 sm:py-2 hover:underline ${clear ? "" : "text-cobalt"}`}
-                >
-                  {label}
-                </Anchor>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+        <SiteMenu />
+      </div>
     </header>
   );
 }

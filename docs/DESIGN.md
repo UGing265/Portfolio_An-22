@@ -41,7 +41,7 @@ Dòng chữ trong bài dài tối đa khoảng 68 ký tự. Tiêu đề tiếng 
 
 ```
 ┌──────────────────────────────────────┐
-│ SHIRORU          Hành trình  Dự án   │
+│ SHIRORU                         [≡]  │
 │                                      │
 │  TỪ SỐ 0                  ___        │
 │  Lời giới thiệu     ═════(An-22)══   │
@@ -49,6 +49,8 @@ Dòng chữ trong bài dài tối đa khoảng 68 ký tự. Tiêu đề tiếng 
 │ ──────────── đường băng ──────────── │
 └──────────────────────────────────────┘
 ```
+
+Không có thanh menu: chỉ có chữ SHIRORU bên trái và một nút icon bên phải. Nút mở menu phủ màn hình nền `night`, chữ lớn kèm icon: Hành trình, Dự án, Blog, Ảnh và video; dưới cùng là Email và GitHub. Trang chủ: chữ và nút nằm trên miếng nền `night` nhỏ, nổi trên cảnh. Trang khác: nằm trên dải cùng màu trang.
 
 Chữ và máy bay không đè lên nhau. Trên điện thoại: máy bay nằm trên, chữ nằm dưới.
 

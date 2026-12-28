@@ -22,7 +22,13 @@
 
 @layer base {
   html {
-    scroll-padding-top: 4rem; /* sticky navbar height */
+    scroll-padding-top: 4rem; /* the height the wordmark and menu button take */
+  }
+
+  /* The page stays put behind the open menu (site-menu.tsx keeps the room of its scrollbar). */
+  html:has(.site-menu[open]) {
+    overflow: hidden;
+    background: var(--color-night);
   }
 
   body {

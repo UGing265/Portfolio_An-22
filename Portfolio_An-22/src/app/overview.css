@@ -42,6 +42,11 @@
   gap: 0.75rem;
 }
 
+/* The wordmark and menu button would show through, under the close button. */
+body:has(.overview[open]) > header {
+  visibility: hidden;
+}
+
 /* Nothing of the hold's own labels shows through the overview. */
 #hold-hud:has(dialog[open]) .crate {
   opacity: 0;
