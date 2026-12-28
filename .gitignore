@@ -28,3 +28,9 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Reference photos by other photographers: local only, never published
+/docs/references/
+
+# A backup holds private writing: it never goes into this public repo.
+/backup/data*/

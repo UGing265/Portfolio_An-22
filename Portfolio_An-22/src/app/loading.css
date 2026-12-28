@@ -1,0 +1,57 @@
+/* The cover over the landing while the 3D scene loads (flight/loading-cover.tsx). */
+.loading-cover {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  background: var(--color-night);
+  color: var(--color-fuselage);
+  transition: opacity 0.5s;
+
+  & p {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    line-height: 1.2;
+  }
+}
+
+html[data-loading] .loading-cover {
+  display: grid;
+}
+
+/* Scrolling is held. A link with a hash still lands. */
+html[data-loading=""] {
+  overflow: hidden;
+}
+
+html[data-loading="out"] .loading-cover {
+  opacity: 0;
+  pointer-events: none;
+}
+
+html[data-loading="swap"] .loading-cover {
+  animation: cover-in 0.25s;
+}
+
+@keyframes cover-in {
+  from {
+    opacity: 0;
+  }
+}
+
+.loading-line {
+  width: 12rem;
+  height: 2px;
+  background: var(--color-sky);
+  transform: scaleX(var(--loaded, 0.1));
+  transform-origin: left;
+  transition: transform 0.3s;
+}
+
+/* The text takes its place behind the cover; its fades would still be running when it lifts. */
+html[data-loading=""] main [data-column] {
+  transition: none;
+}

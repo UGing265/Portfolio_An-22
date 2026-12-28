@@ -1,0 +1,48 @@
+# Ghi chú ý tưởng
+
+File này viết cho người đọc, không phải cho máy. Quên mình đã nói gì thì mở ra xem. Cập nhật: 28/12/2026.
+
+## Trang này là gì
+
+Một chuyến bay của chiếc An-22. Cuộn xuống là máy bay nổ máy, cất cánh, lên mây, rồi mình đi vào khoang hàng xem dự án. Cuối cùng máy bay lướt qua và bay xa mãi, không hạ cánh.
+
+## Đã chốt
+
+- **Màu:** trắng, đen, xanh. Không dùng vàng.
+- **Khoang hàng:** mỗi dự án là một lô hàng. Rê chuột thì hiện hologram, bấm thì xem tổng quan, bấm nữa thì vào trang chi tiết.
+- **Tạm thời 5 lô:** RecipeHub, Nexus, MA6_Debt, VChibi, QueenFlight.
+- **Đoạn cuối:** nhanh ngay từ đầu rồi chậm dần mãi, không bao giờ dừng hẳn.
+- **Sơn máy bay:** theo ảnh An-22 thật, có chữ SHIRORU, giữ cờ Liên Xô, không vẽ khe hút gió.
+- **Điện thoại:** làm cơ bản. Dồn sức cho bản web trên máy tính.
+- **Cách viết dự án:** kể bối cảnh và vấn đề trước, tính năng để riêng phía sau.
+
+## Kế hoạch: xong gì, sắp làm gì
+
+Cả trang có 12 bước.
+
+- **Bước 1 đến 4, xong:** thiết kế, dựng Next.js, máy bay 3D, chuyến bay theo cuộn chuột.
+- **Bước 5, một nửa:** phần dự án có rồi. Phần giới thiệu, các mốc và liên hệ đợi bạn kể.
+- **Bước 6, xong:** điện thoại và máy yếu xem bản ảnh tĩnh. Chưa thử trên điện thoại thật.
+- **Chỉnh thêm theo ý bạn, xong:** sơn lại máy bay, màn hình chờ lúc tải trang, thêm Nexus thành lô thứ hai.
+- **Bước 7, xong:** Supabase, là nơi lưu bài viết và ảnh. Đã nối được database thật. Đã tắt đăng ký mới.
+- **Bước 8, xong:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
+- **Bước 9, xong phần code:** đăng nhập ở `/login`, viết bài ở `/admin`. Mỗi bài chọn Nháp, Riêng tư hoặc Công khai. Còn phải thử một lượt với tài khoản thật.
+- **Bước 10, xong:** mỗi tuần GitHub tự chép bài viết và ảnh vào repo riêng tư `portfolio-backup`. Đã chạy thật thành công ngày 28/12/2026. Đổi mật khẩu đăng nhập web thì phải sửa cả secret `OWNER_PASSWORD`. Chưa thử khôi phục vào một dự án Supabase thật.
+- **Bước 11, xong:** ảnh hiện khi chia sẻ link, sitemap cho Google, header bảo mật, máy chủ đặt ở Dublin cho gần database (project Supabase đang nằm ở Ireland).
+- **Bước 12, đã lên mạng:** https://me.shiroru.studio, chạy trên Vercel.
+
+## Để sau
+
+- **Thêm nhiều dự án nữa.** Gợi ý: khoang hàng chỉ giữ các dự án nổi bật, còn lại nằm ở trang Dự án. Như vậy thêm bao nhiêu cũng không làm chuyến bay dài ra.
+- **Học ở đâu, làm ở đâu.** Chưa tính chỗ đặt.
+- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Gợi ý: hai trang "Video" và "Thành tích" nằm cạnh "Nhật ký".
+- **Logo.** Chưa ưng mẫu nào, tạm gác.
+
+## Cần bạn đưa, không gấp
+
+- Các mốc từ năm 2023 đến nay.
+- Một chuyện khó khăn bạn từng trải qua.
+- 3 đến 6 tấm ảnh.
+- Link liên hệ: đã có email ở cuối trang và GitHub ở đoạn kết. Số điện thoại không đưa lên web.
+- Video nào muốn khoe, thành tích nào muốn khoe.
+- Tài khoản Supabase, khi bắt đầu làm nhật ký.

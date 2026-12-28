@@ -1,0 +1,100 @@
+# DESIGN: SHIRORU
+
+Luật giao diện. Trạng thái: **đã duyệt 28/12/2026**. Cách xây xem [SDS.md](./SDS.md).
+
+## Ý tưởng
+
+Hành trình từ số 0 là một chuyến bay của An-22. Máy bay là nhân vật chính, mọi thứ khác nhường chỗ.
+
+## Màu
+
+Trắng, đen và xanh. Màu khác chỉ đến từ bầu trời, máy bay và ảnh dự án.
+
+| Tên | Mã | Dùng cho |
+|---|---|---|
+| `fuselage` | `#E9EDF1` | Trắng: nền sáng, chữ và nút chính trên nền tối |
+| `cobalt` | `#1F3F8F` | Xanh nhấn trên nền sáng: link, viền, mục đang chọn |
+| `sky` | `#8FB4D9` | Xanh nhấn trên nền tối: link, viền, mục đang chọn |
+| `night` | `#0B111C` | Đen: nền tối, chữ và nút chính trên nền sáng |
+| `steel` | `#55606E` | Chữ phụ trên nền sáng |
+
+Nút chính luôn ngược màu với nền: nền tối thì nút trắng chữ đen, nền sáng thì nút đen chữ trắng. Rê chuột vào thì chuyển xanh. Không dùng vàng cho giao diện; vàng chỉ còn ở đầu cánh quạt của máy bay. Trang dự án cũng theo ba màu này, ảnh chụp sản phẩm mang màu riêng của từng dự án.
+
+## Font
+
+| Vai trò | Font | Cỡ |
+|---|---|---|
+| Tiêu đề | Saira Extra Condensed 700 | 40 đến 128px, theo màn hình |
+| Nội dung | Be Vietnam Pro 400, 600 | 17px, dòng cao 1.7 |
+| Ngày tháng, số liệu | JetBrains Mono 400 | 14px |
+
+Dòng chữ trong bài dài tối đa khoảng 68 ký tự. Tiêu đề tiếng Việt cần dòng cao từ 1.05 để dấu không chạm nhau.
+
+## Bốn cảnh trên landing
+
+| Cảnh | Trời | Máy bay | Chữ |
+|---|---|---|---|
+| 1. Đường băng | Theo giờ của người xem ([LIGHTING.md](./LIGHTING.md)) | Đứng yên giữa sân bay, cảnh phủ kín màn hình, kéo chuột để xoay | "Từ số 0" và lời giới thiệu |
+| 2. Cất cánh | Sáng dần | Rời đất, camera bám sườn | Các mốc FPTU, SE |
+| 3. Xuyên mây | Mây xám, tối | Mờ hiện trong mây | Lúc khó, chuyện buồn |
+| 4. Bay bằng | Trời xanh mở rộng | Nhỏ lại, bay xa | Project, bài viết, liên hệ |
+
+```
+┌──────────────────────────────────────┐
+│ SHIRORU          Hành trình  Dự án   │
+│                                      │
+│  TỪ SỐ 0                  ___        │
+│  Lời giới thiệu     ═════(An-22)══   │
+│  [Bắt đầu bay]            ‾‾‾        │
+│ ──────────── đường băng ──────────── │
+└──────────────────────────────────────┘
+```
+
+Chữ và máy bay không đè lên nhau. Trên điện thoại: máy bay nằm trên, chữ nằm dưới.
+
+## Khoe dự án (cảnh 4)
+
+Mỗi project chiếm gần trọn màn hình, cuộn qua từng cái. Ảnh project là khung lớn trôi giữa trời, nghiêng nhẹ theo chuột.
+
+```
+┌──────────────────────────────────────┐
+│  TÊN PROJECT            ┌──────────┐ │
+│  Một câu: làm ra để gì  │ ảnh hoặc │ │
+│  Vai trò, công nghệ     │ video    │ │
+│  [Xem web]  GitHub      └──────────┘ │
+└──────────────────────────────────────┘
+```
+
+- Bốn project trên landing, theo thứ tự: RecipeHub, MA6_Debt, VChibi, QueenFlight. Còn lại ở `/projects`.
+- QueenFlight đứng cuối, nhãn "Đang làm dở", nối thẳng vào đoạn kết "Chuyến bay chưa hạ cánh".
+- Dự án nhóm hoặc công ty: ghi rõ phần việc của chủ trang, không đưa source hay dữ liệu nội bộ.
+- Bấm vào: ảnh phóng to thành trang chi tiết (vấn đề, cách làm, kết quả, bài học).
+- Thiếu link web hoặc GitHub thì ẩn nút đó. Điện thoại: ảnh trên, chữ dưới, không nghiêng.
+
+## Hình ảnh
+
+- Máy bay, trời, mây, đường băng: 3D render trực tiếp, không dùng ảnh.
+- Ảnh và video đời thật: chỉ dùng của chủ trang.
+- Ảnh project: chụp màn hình sản phẩm thật.
+- Không dùng ảnh hoặc video chưa rõ nguồn.
+
+## Chuyển động
+
+- Cuộn điều khiển chuyến bay. Không chiếm quyền cuộn: khách cuộn nhanh, chậm hay ngược đều được.
+- Nút và menu phản hồi trong 150 đến 250ms.
+- Bật giảm chuyển động: thay 3D bằng ảnh tĩnh từng cảnh, vẫn đủ nội dung.
+- Không tự phát âm thanh.
+
+## Trang đọc và editor
+
+Không có 3D. Nền `fuselage`, chữ `night`, một cột, đọc là chính. Bài private có nhãn "Riêng tư" rõ ràng khi chủ trang xem.
+
+## Tránh
+
+- Gradient tím, thẻ kính mờ khắp nơi, số liệu bịa.
+- Chữ đặt trên vùng 3D sáng tối lẫn lộn mà không có nền đỡ.
+- Hiệu ứng không gắn với chuyến bay.
+
+## Ghi công
+
+Model: Antonov AN 22 "Antei" của helijah, Sketchfab, CC Attribution. Tên và link nằm ở trang `/credits`, footer mọi trang có link "Ghi công" dẫn tới. Không bỏ link này: giấy phép yêu cầu ghi tên tác giả.

@@ -1,0 +1,184 @@
+/* The cargo hold's HTML (flight/hold-hud.tsx). The canvas places each .crate over its crate. */
+
+/* While the holograms are there, the flat project screens only hold their place in the scroll. */
+@media (orientation: landscape) and (width >= 35rem) {
+  main:has([data-live]) #hold-hud:not(:empty) ~ article > div {
+    visibility: hidden;
+  }
+}
+
+@media (orientation: portrait), (width < 35rem) {
+  #hold-hud {
+    display: none;
+  }
+}
+
+.crate {
+  position: fixed;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  color: var(--color-fuselage);
+  text-align: left;
+
+  &[data-shown] {
+    opacity: 1;
+
+    & > button,
+    &[data-active] :is(.hologram, .beam) {
+      pointer-events: auto;
+    }
+  }
+
+  & > button {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    border-radius: 0.25rem;
+
+    &:focus-visible {
+      outline: 3px solid var(--color-fuselage);
+    }
+  }
+}
+
+/* The projector's cone, from the cargo up into the picture, with dust in it. */
+.crate .beam {
+  position: fixed;
+  left: calc(var(--beam-x) - 9rem);
+  top: var(--beam-top);
+  width: 18rem;
+  height: var(--beam-height);
+  background:
+    radial-gradient(circle, rgb(190 218 255 / 0.55) 1px, transparent 1.5px) 0 0 / 37px 53px,
+    radial-gradient(circle, rgb(190 218 255 / 0.35) 1px, transparent 1.5px) 11px 17px / 53px 41px,
+    linear-gradient(to top, rgb(77 141 255 / 0.42), rgb(77 141 255 / 0.05));
+  clip-path: polygon(0 0, 100% 0, 55% 100%, 45% 100%);
+  pointer-events: none;
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 0.25s;
+  animation: rise 8s linear infinite;
+}
+
+/* A thin line from the words to the cargo, drawing itself. */
+.crate .lead {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: var(--color-sky);
+  stroke-width: 1;
+  pointer-events: none;
+
+  & path {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+    transition: stroke-dashoffset 0.2s;
+  }
+}
+
+/* No card: a picture made of light, and words straight on the dark scene. */
+.hologram {
+  position: fixed;
+  left: var(--panel-x);
+  top: var(--panel-y);
+  display: flex;
+  gap: 1.25rem;
+  align-items: flex-start;
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  text-shadow:
+    0 1px 2px rgb(2 6 16 / 0.95),
+    0 0 1rem rgb(2 6 16 / 0.9);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(1.5rem);
+  transition:
+    opacity 0.5s,
+    transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s 0.5s;
+
+  &[data-flip] {
+    flex-direction: row-reverse;
+    text-align: right;
+  }
+}
+
+.hologram-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  width: min(15rem, 28vw);
+}
+
+.hologram-name {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.hologram-role {
+  color: #cfe2ff;
+}
+
+/* The real screenshot, clean: it floats, turned a little, with a thin edge of light and a glow behind it. */
+.hologram-art {
+  width: min(28rem, 62svh, 46vw);
+  transform: perspective(70rem) rotateX(3deg) rotateY(9deg);
+
+  [data-flip] & {
+    transform: perspective(70rem) rotateX(3deg) rotateY(-9deg);
+  }
+
+  & img,
+  & svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  & img {
+    border: 1px solid var(--color-sky);
+    box-shadow: 0 0 2.5rem rgb(77 141 255 / 0.45);
+    opacity: 0.95;
+    /* Takes the glare off pure white in the dark hold. */
+    filter: brightness(0.93);
+  }
+}
+
+.crate[data-active] {
+  & .beam {
+    transform: none;
+  }
+
+  & .lead path {
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 0.6s 0.25s;
+  }
+
+  & .hologram {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+}
+
+.wireframe {
+  fill: none;
+  stroke: var(--color-sky);
+  stroke-width: 0.6;
+}
+
+@keyframes rise {
+  to {
+    background-position:
+      0 -530px,
+      11px -393px,
+      0 0;
+  }
+}

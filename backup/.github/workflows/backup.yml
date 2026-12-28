@@ -1,0 +1,44 @@
+name: Sao lưu
+
+on:
+  schedule:
+    # 19:17 thứ Bảy UTC, tức 02:17 Chủ nhật giờ Việt Nam.
+    - cron: "17 19 * * 6"
+  workflow_dispatch:
+    inputs:
+      allow_empty:
+        description: Cho phép sao lưu khi không còn bài nào
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Sao lưu
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_PUBLISHABLE_KEY: ${{ secrets.SUPABASE_PUBLISHABLE_KEY }}
+          OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+          OWNER_PASSWORD: ${{ secrets.OWNER_PASSWORD }}
+        run: node backup.mjs ${{ inputs.allow_empty && '--allow-empty' || '' }}
+
+      - name: Ghi lại nếu có thay đổi
+        run: |
+          git add -A data
+          if git diff --cached --quiet; then
+            echo "Không có gì thay đổi."
+          else
+            git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "backup: $(date -u +%F)"
+            git push
+          fi

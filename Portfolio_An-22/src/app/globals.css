@@ -1,0 +1,165 @@
+@import "tailwindcss";
+
+/* Text beside the aircraft: every landscape screen. Same query as flight/framing.ts. */
+@custom-variant wide (@media (orientation: landscape) and (width >= 35rem));
+
+/* Phones held sideways: tighter type so the first section fits one screen. */
+@custom-variant short (@media (orientation: landscape) and (width >= 35rem) and (height <= 31rem));
+
+@theme {
+  --color-fuselage: #e9edf1;
+  --color-cobalt: #1f3f8f;
+  --color-sky: #8fb4d9;
+  --color-night: #0b111c;
+  --color-steel: #55606e;
+}
+
+@theme inline {
+  --font-display: var(--font-saira), sans-serif;
+  --font-sans: var(--font-be-vietnam), sans-serif;
+  --font-mono: var(--font-jetbrains), monospace;
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 4rem; /* sticky navbar height */
+  }
+
+  body {
+    @apply bg-fuselage font-sans text-[17px] leading-[1.7] text-night;
+  }
+
+  :focus-visible {
+    outline: 3px solid currentColor;
+    outline-offset: 3px;
+  }
+}
+
+/* The still pictures of the scene. Positions match the anchors in flight/framing.ts. */
+.static-flight {
+  --portrait: url("/images/an-22-b-runway-portrait.webp");
+  --wide: url("/images/an-22-b-runway.webp");
+  background: var(--portrait) 50% 30% / cover no-repeat;
+}
+
+[data-look="a"] .static-flight {
+  --portrait: url("/images/an-22-a-runway-portrait.webp");
+  --wide: url("/images/an-22-a-runway.webp");
+}
+
+[data-look="c"] .static-flight {
+  --portrait: url("/images/an-22-c-runway-portrait.webp");
+  --wide: url("/images/an-22-c-runway.webp");
+}
+
+[data-look="d"] .static-flight {
+  --portrait: url("/images/an-22-d-runway-portrait.webp");
+  --wide: url("/images/an-22-d-runway.webp");
+}
+
+@media (orientation: landscape) and (width >= 35rem) {
+  .static-flight {
+    background-image: var(--wide);
+    background-position: 69% 56%;
+  }
+}
+
+/* A chapter's own screens: the project intro and each project. */
+[data-slide] {
+  display: flex;
+  align-items: center;
+  padding-block: 2.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-slide] {
+    min-height: calc(100svh - 4rem);
+  }
+}
+
+/* The project intro keeps a screen to itself even without motion: its still shows the aircraft. */
+div[data-slide] {
+  min-height: calc(100svh - 4rem);
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .tilt {
+    transform: perspective(60rem) rotateY(calc(var(--tilt-x, 0) * 8deg)) rotateX(calc(var(--tilt-y, 0) * -8deg));
+    transition: transform 200ms ease-out;
+  }
+}
+
+/* The text keeps to its side of the picture, live or still. It does not wait for either: a page that changes
+   height when one arrives loses the position that "back" restores. */
+/* Where the shot puts the text (flight/framing.ts). Narrow screens keep it at the bottom. */
+@media (orientation: landscape) and (width >= 35rem) {
+  [data-side="right"] [data-column] {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  [data-side="right"] > [data-column],
+  :is(section, [data-slide])[data-side] > div > [data-column] {
+    justify-self: auto;
+  }
+
+  :is(section, [data-slide])[data-side="center"] [data-column] {
+    width: min(60rem, 90vw);
+    margin-inline: auto;
+    text-align: center;
+
+    & p {
+      margin-inline: auto;
+    }
+  }
+
+  section[data-side="center"]:not([data-first], [data-lead]) {
+    align-items: flex-start;
+    padding-top: 8rem;
+  }
+
+}
+
+main > section {
+  &:not([data-first], [data-slides], [data-lead]) {
+    @media (orientation: portrait), (width < 35rem) {
+      align-items: flex-end;
+      padding-bottom: 2.5rem;
+    }
+  }
+
+  &:not([data-first]) {
+    & [data-column] {
+      @media (orientation: landscape) and (width >= 35rem) {
+        width: min(24rem, 42vw);
+      }
+    }
+
+    & h2 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
+    }
+  }
+}
+
+/* The main button is the inverse of what is behind it: white on dark unless a light background sets these.
+   The focus ring takes the button's colour, so it shows against the page. */
+@layer components {
+  .primary-button {
+    background-color: var(--button, var(--color-fuselage));
+    color: var(--button-text, var(--color-night));
+
+    &:hover {
+      background-color: var(--button-hover, var(--color-sky));
+    }
+
+    &:focus-visible {
+      outline-color: var(--button, var(--color-fuselage));
+    }
+  }
+}
+
+@utility on-light {
+  --button: var(--color-night);
+  --button-text: var(--color-fuselage);
+  --button-hover: var(--color-cobalt);
+}
