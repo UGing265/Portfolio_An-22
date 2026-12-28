@@ -28,3 +28,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
+
+# Reference photos by other photographers: local only, never published
+/docs/references/
