@@ -24,8 +24,8 @@ Cả trang có 12 bước.
 - **Bước 5, một nửa:** phần dự án có rồi. Phần giới thiệu, các mốc và liên hệ đợi bạn kể.
 - **Bước 6, xong:** điện thoại và máy yếu xem bản ảnh tĩnh. Chưa thử trên điện thoại thật.
 - **Chỉnh thêm theo ý bạn, xong:** sơn lại máy bay, màn hình chờ lúc tải trang, thêm Nexus thành lô thứ hai.
-- **Bước 7, code xong:** Supabase, là nơi lưu bài viết và ảnh. Còn đợi bạn tạo project, theo `docs/huong-dan-supabase.md`.
-- **Bước 8:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
+- **Bước 7, xong:** Supabase, là nơi lưu bài viết và ảnh. Đã nối được database thật. Còn phải tắt đăng ký mới.
+- **Bước 8, xong:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
 - **Bước 9:** đăng nhập và trình soạn bài, mỗi bài chọn công khai hoặc riêng tư.
 - **Bước 10:** tự động sao lưu.
 - **Bước 11:** ảnh xem trước khi chia sẻ link, ghi công tác giả model, kiểm tra bảo mật.
