@@ -1,0 +1,168 @@
+/* The hold of /projects and the move from a strip to its page. */
+
+.lots {
+  display: flex;
+  flex-direction: column;
+}
+
+.lot-shot {
+  position: relative;
+  height: 14rem;
+}
+
+.lot-tint,
+.lot-spine {
+  display: none;
+}
+
+.lot-info {
+  padding: 1rem 1.5rem 2rem;
+  background: var(--color-night);
+}
+
+.cover img {
+  object-position: var(--shown);
+}
+
+/* A picture would paint over an outline, so the focus ring is drawn above it. */
+.ringed:focus-visible {
+  outline: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border: 3px solid var(--color-fuselage);
+    box-shadow: inset 0 0 0 3px var(--color-night);
+  }
+}
+
+/* Strips need a mouse to open them; touch and narrow screens keep the bands above. */
+@media (width >= 48rem) and (hover: hover) and (pointer: fine) {
+  .lots {
+    flex: 1;
+    flex-direction: row;
+    min-height: 32rem;
+    overflow-x: auto;
+  }
+
+  .lot {
+    --open: 0;
+    --rest-width: 8.5rem;
+    --band: 16rem;
+    position: relative;
+    /* Closed strips give way first when there are many; the open one keeps its width. */
+    flex: 1 calc(1 - var(--open)) calc(var(--rest-width) + var(--open) * (min(48rem, 55vw) - var(--rest-width)));
+    min-width: 4.5rem;
+    overflow: hidden;
+    background: var(--color-night);
+  }
+
+  .lot + .lot {
+    border-left: 1px solid rgb(143 180 217 / 0.35);
+  }
+
+
+  /* One strip is open: under the mouse, else under the keyboard, else the first. */
+  .lot:hover,
+  .lots:not(:has(.lot:hover)) .lot:focus-within,
+  .lots:not(:has(.lot:hover, .lot:focus-within)) .lot:first-child {
+    --open: 1;
+  }
+
+  .lot-shot {
+    position: absolute;
+    inset: 0 0 calc(var(--open) * var(--band));
+    height: auto;
+  }
+
+  .lot-shot .cover img {
+    object-position: var(--rest);
+    filter: grayscale(calc(1 - var(--open))) brightness(calc(0.5 + var(--open) * 0.5));
+  }
+
+  .lot:is(:hover, :focus-within, :first-child) .cover img {
+    object-position: var(--shown);
+  }
+
+  .lots:has(.lot:hover, .lot:focus-within) .lot:first-child:not(:hover, :focus-within) .cover img {
+    object-position: var(--rest);
+  }
+
+  /* Darkens a light screenshot into the night and cobalt of the hold. */
+  .lot-tint {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: var(--color-cobalt);
+    mix-blend-mode: multiply;
+    opacity: calc(1 - var(--open));
+  }
+
+  .lot-spine {
+    display: flex;
+    position: absolute;
+    inset: 0;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 0.5rem;
+    opacity: calc(1 - var(--open));
+  }
+
+  /* A fixed width, so the lines do not re-wrap while the strip widens. */
+  .lot-info {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: min(36rem, 55vw);
+    height: var(--band);
+    padding-block: 1rem 0;
+    opacity: var(--open);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lot {
+    transition: flex-basis 400ms ease, flex-shrink 400ms ease;
+  }
+
+  .lot-shot,
+  .lot-shot .cover img,
+  .lot-tint,
+  .lot-spine,
+  .lot-info {
+    transition:
+      inset 400ms ease,
+      object-position 400ms ease,
+      filter 400ms ease,
+      opacity 300ms ease;
+  }
+}
+
+/* A cover with no partner on the other page (out of sight there) would fade out on its own. */
+::view-transition-old(.morph):only-child,
+::view-transition-new(.morph):only-child {
+  display: none;
+}
+
+::view-transition-group(.morph) {
+  animation-duration: 450ms;
+}
+
+/* The strip and the header have different shapes: crop both pictures, never stretch them. */
+::view-transition-old(.morph),
+::view-transition-new(.morph) {
+  width: 100%;
+  height: 100%;
+  overflow: clip;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

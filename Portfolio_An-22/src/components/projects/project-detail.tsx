@@ -1,55 +1,38 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
-import { ProjectFigure } from "./project-figure";
+import { lotNumber } from "./lot-strip";
+import { ProjectCover } from "./project-cover";
+import { ProjectHero } from "./project-hero";
 import { ProjectLinks } from "./project-links";
 import { ProjectSection } from "./project-section";
+import { PhoneShots, ProjectShots } from "./project-shots";
 
 type ProjectDetailProps = {
   project: Project;
+  index: number;
   next: Project;
+  nextIndex: number;
 };
 
-export function ProjectDetail({ project, next }: ProjectDetailProps) {
-  const { title, summary, stack, badge, role, context, problems, solution, does, howBuilt, images } = project;
-  const landscape = images?.filter((image) => image.width >= image.height) ?? [];
-  const portrait = images?.filter((image) => image.height > image.width) ?? [];
-  const [lead, ...rest] = landscape;
-  const firstSrc = images?.[0]?.src;
+export function ProjectDetail({ project, index, next, nextIndex }: ProjectDetailProps) {
+  const { stack, context, problems, solution, does, howBuilt, images = [] } = project;
+  const wide = images.filter((image) => image.width >= image.height);
+  const phones = images.filter((image) => image.height > image.width);
+  // Spread the screenshots over the story: after the context, after the solution, after the features.
+  const third = Math.ceil(wide.length / 3);
 
   return (
     <div className="bg-night text-fuselage">
-      <div className="mx-auto max-w-5xl px-6 pt-28 pb-20">
-        <Link href="/projects" className="font-mono text-sm text-sky underline-offset-4 hover:underline">
-          Dự án
-        </Link>
-
-        <header className="mt-6">
-          <div className="flex flex-wrap items-baseline gap-x-4 gap-y-2">
-            <h1 className="text-balance font-display text-[clamp(3.5rem,10vw,7rem)] font-bold leading-[1.05]">
-              {title}
-            </h1>
-            {badge && <p className="rounded border border-fuselage px-2 font-mono text-sm">{badge}</p>}
-          </div>
-          <p className="mt-4 max-w-[68ch]">{summary}</p>
-          {role && <p className="mt-2 max-w-[68ch] text-sky">{role}</p>}
-        </header>
-
-        {lead && (
-          <ProjectFigure
-            image={lead}
-            caption
-            preload={lead.src === firstSrc}
-            sizes="(min-width: 64rem) 60rem, 100vw"
-            className="mt-10"
-          />
-        )}
-
+      <ProjectHero project={project} index={index} />
+      <div className="mx-auto max-w-5xl px-6 pb-20">
         <ProjectSection label="Bối cảnh">
           <p>{context}</p>
         </ProjectSection>
 
+        <ProjectShots images={wide.slice(0, third)} />
+
         <ProjectSection label="Vấn đề">
-          <ul className="list-disc space-y-2 pl-5 marker:text-sky">
+          <ul className="list-disc space-y-3 pl-5 marker:text-sky">
             {problems.map((item) => (
               <li key={item}>{item}</li>
             ))}
@@ -60,49 +43,18 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
           <p>{solution}</p>
         </ProjectSection>
 
-        {(rest.length > 0 || portrait.length > 0) && (
-          <div className="mt-10 space-y-6">
-            {rest.length > 0 && (
-              <div className="grid gap-6 lg:grid-cols-2">
-                {rest.map((image, index) => {
-                  const oddLast = rest.length % 2 === 1 && index === rest.length - 1;
-                  return (
-                    <ProjectFigure
-                      key={image.src}
-                      image={image}
-                      caption
-                      preload={image.src === firstSrc}
-                      sizes={oddLast ? "(min-width: 64rem) 60rem, 100vw" : "(min-width: 64rem) 30rem, 100vw"}
-                      className={oddLast ? "lg:col-span-2" : ""}
-                    />
-                  );
-                })}
-              </div>
-            )}
-            {portrait.length > 0 && (
-              <div className="flex flex-wrap justify-center gap-6">
-                {portrait.map((image) => (
-                  <ProjectFigure
-                    key={image.src}
-                    image={image}
-                    caption
-                    preload={image.src === firstSrc}
-                    sizes="16rem"
-                    className="w-full max-w-[16rem] sm:flex-1 sm:basis-0"
-                  />
-                ))}
-              </div>
-            )}
-          </div>
-        )}
+        <ProjectShots images={wide.slice(third, third * 2)} flip />
 
         <ProjectSection label="Tính năng">
-          <ul className="list-disc space-y-2 pl-5 marker:text-sky">
+          <ul className="list-disc space-y-3 pl-5 marker:text-sky">
             {does.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
         </ProjectSection>
+
+        <PhoneShots images={phones} />
+        <ProjectShots images={wide.slice(third * 2)} />
 
         <ProjectSection label="Công nghệ">
           <p>{howBuilt}</p>
@@ -111,20 +63,22 @@ export function ProjectDetail({ project, next }: ProjectDetailProps) {
 
         <ProjectSection label="Liên kết">
           <div className="flex flex-wrap gap-3">
-            <ProjectLinks project={project} primary />
+            <ProjectLinks project={project} />
           </div>
         </ProjectSection>
-
-        <nav aria-label="Dự án tiếp theo" className="mt-14 border-t border-fuselage/25 pt-10">
-          <p className="font-mono text-sm text-sky">Dự án tiếp theo</p>
-          <Link
-            href={`/projects/${next.slug}`}
-            className="mt-2 inline-block text-balance font-display text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.05] underline-offset-8 hover:underline"
-          >
-            {next.title}
-          </Link>
-        </nav>
       </div>
+
+      <nav aria-label="Dự án tiếp theo">
+        <Link href={`/projects/${next.slug}`} className="ringed group relative block">
+          <ProjectCover project={next} sizes="(max-aspect-ratio: 1/1) 220vw, 100vw" className="h-[clamp(16rem,55svh,36rem)]" />
+          <span className="absolute bottom-0 left-0 block max-w-full bg-night py-4 pr-8 pl-6">
+            <span className="block font-mono text-sm text-sky">Dự án tiếp theo, {lotNumber(nextIndex)}</span>
+            <span className="block text-balance font-display text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.15] underline-offset-8 group-hover:underline">
+              {next.title}
+            </span>
+          </span>
+        </Link>
+      </nav>
     </div>
   );
 }

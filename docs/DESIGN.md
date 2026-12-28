@@ -70,7 +70,8 @@ Mỗi project chiếm gần trọn màn hình, cuộn qua từng cái. Ảnh pro
 - Bốn project trên landing, theo thứ tự: RecipeHub, MA6_Debt, VChibi, QueenFlight. Còn lại ở `/projects`.
 - QueenFlight đứng cuối, nhãn "Đang làm dở", nối thẳng vào đoạn kết "Chuyến bay chưa hạ cánh".
 - Dự án nhóm hoặc công ty: ghi rõ phần việc của chủ trang, không đưa source hay dữ liệu nội bộ.
-- Bấm vào: ảnh phóng to thành trang chi tiết (vấn đề, cách làm, kết quả, bài học).
+- Trang `/projects`: mỗi dự án là một dải dọc đánh số "Lô 01", rê chuột hoặc Tab thì dải mở ra, ảnh có màu. Điện thoại và máy cảm ứng: xếp thành từng khối ngang, không cần rê. Dự án chưa có ảnh dùng nền đường đồng mức.
+- Bấm vào: ảnh phóng to thành đầu trang chi tiết, rồi kể theo thứ tự bối cảnh, vấn đề, cách giải quyết, tính năng (ảnh xen giữa), công nghệ, liên kết; cuối trang là ảnh lớn dẫn sang dự án tiếp theo.
 - Thiếu link web hoặc GitHub thì ẩn nút đó. Điện thoại: ảnh trên, chữ dưới, không nghiêng.
 
 ## Hình ảnh
