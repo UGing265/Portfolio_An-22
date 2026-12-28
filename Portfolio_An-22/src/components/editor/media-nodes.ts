@@ -1,6 +1,6 @@
 import { mergeAttributes, Node } from "@tiptap/react";
 
-export type Preview = { url: string } | { youtubeId: string };
+export type Preview = ({ url: string } | { youtubeId: string }) & { caption?: string | null };
 /** What the editor shows for each media row. The short signed links are never saved. */
 export type Previews = Record<string, Preview>;
 

@@ -1,14 +1,18 @@
 // The format of posts.content (Tiptap JSON). The reader renders it and the editor writes it.
 
-export type Mark = { type: "bold" | "italic" | "strike" | "code" } | { type: "link"; attrs: { href: string } };
+const PLAIN_MARKS = ["bold", "italic", "underline", "strike", "code", "highlight", "subscript", "superscript"] as const;
+export type Mark = { type: (typeof PLAIN_MARKS)[number] } | { type: "link"; attrs: { href: string } };
+/** Left is the default and is never stored. */
+export type Align = "center" | "right";
 
 type Block = "paragraph" | "bulletList" | "listItem" | "blockquote" | "codeBlock";
 
 export type PostNode =
   | { type: "text"; text: string; marks?: Mark[] }
-  | { type: Block; content?: PostNode[] }
+  | { type: Exclude<Block, "paragraph">; content?: PostNode[] }
+  | { type: "paragraph"; attrs?: { textAlign: Align }; content?: PostNode[] }
   | { type: "orderedList"; attrs?: { start?: number }; content?: PostNode[] }
-  | { type: "heading"; attrs: { level: 2 | 3 }; content?: PostNode[] }
+  | { type: "heading"; attrs: { level: 2 | 3 | 4; textAlign?: Align }; content?: PostNode[] }
   | { type: "horizontalRule" | "hardBreak" }
   // Only the id of a media row, never an address.
   | { type: "image" | "youtube"; attrs: { mediaId: string } };
@@ -51,8 +55,9 @@ const CHILDREN: Record<string, string[]> = {
 type Loose = { type?: unknown; text?: unknown; marks?: unknown; attrs?: Record<string, unknown>; content?: unknown };
 
 /** The body as it may be stored: only the nodes, marks and attributes above. Null if it holds anything else. */
-export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } | null {
+export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string>; videoIds: Set<string> } | null {
   const mediaIds = new Set<string>();
+  const videoIds = new Set<string>();
 
   function mark(value: Loose): Mark {
     const type = value.type as Mark["type"];
@@ -61,8 +66,8 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
       if (!link) throw new Error("link");
       return { type, attrs: { href: link.href } };
     }
-    if (!["bold", "italic", "strike", "code"].includes(type)) throw new Error("mark");
-    return { type };
+    if (!(PLAIN_MARKS as readonly string[]).includes(type)) throw new Error("mark");
+    return { type } as Mark;
   }
 
   function node(value: Loose, allowed: string[], depth: number): PostNode {
@@ -78,14 +83,20 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
       const mediaId = value.attrs?.mediaId;
       if (typeof mediaId !== "string" || !/^[0-9a-f-]{36}$/.test(mediaId)) throw new Error("media");
       mediaIds.add(mediaId);
+      if (type === "youtube") videoIds.add(mediaId);
       return { type, attrs: { mediaId } };
     }
     const content = ((value.content as Loose[] | undefined) ?? []).map((child) => node(child, CHILDREN[type], depth + 1));
     const out: Record<string, unknown> = { type, ...(content.length && { content }) };
     if (type === "heading") {
       const level = value.attrs?.level;
-      if (level !== 2 && level !== 3) throw new Error("heading");
+      if (level !== 2 && level !== 3 && level !== 4) throw new Error("heading");
       out.attrs = { level };
+    }
+    if (type === "heading" || type === "paragraph") {
+      const textAlign = value.attrs?.textAlign ?? "left";
+      if (textAlign === "center" || textAlign === "right") out.attrs = { ...(out.attrs as object), textAlign };
+      else if (textAlign !== "left") throw new Error("align");
     }
     const start = value.attrs?.start;
     if (type === "orderedList" && Number.isInteger(start) && start !== 1) out.attrs = { start };
@@ -97,7 +108,7 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
     const value = JSON.parse(json) as Loose;
     if (value.type !== "doc") return null;
     const content = ((value.content as Loose[] | undefined) ?? []).map((child) => node(child, BLOCKS, 1));
-    return { doc: { type: "doc", content }, mediaIds };
+    return { doc: { type: "doc", content }, mediaIds, videoIds };
   } catch {
     return null;
   }

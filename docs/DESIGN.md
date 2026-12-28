@@ -96,7 +96,7 @@ Mỗi project chiếm gần trọn màn hình, cuộn qua từng cái. Ảnh pro
 
 ## Trang đọc và editor
 
-Không có 3D. Nền `fuselage`, chữ `night`, một cột, đọc là chính. Bài private có nhãn "Riêng tư" rõ ràng khi chủ trang xem.
+Không có 3D. Trang quản lý và editor nền `fuselage`, chữ `night`. Danh sách bài là bảng, trên điện thoại thành thẻ. Editor hai cột trên màn rộng (chữ bên trái, cài đặt bên phải), một cột trên điện thoại; thanh công cụ và hàng lưu luôn trong tầm mắt. Xác nhận đăng và xóa dùng hộp thoại của trang, không dùng hộp của trình duyệt. Bài private có nhãn "Riêng tư" rõ ràng khi chủ trang xem.
 
 ## Tránh
 

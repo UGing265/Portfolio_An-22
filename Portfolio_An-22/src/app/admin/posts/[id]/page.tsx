@@ -15,10 +15,11 @@ export default async function EditPostPage({ params, searchParams }: { params: P
   const isNew = id === "new";
   if (!isNew && !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/.test(id)) notFound();
 
-  const [topics, found, media] = await Promise.all([
+  const [topics, found, media, tagged] = await Promise.all([
     db.from("topics").select("id, name").order("name"),
-    isNew ? null : db.from("posts").select("id, topic_id, slug, title, excerpt, kind, status, visibility, published_at, updated_at, content").eq("id", id).maybeSingle(),
-    isNew ? null : db.from("media").select("id, storage_path, youtube_id").eq("post_id", id),
+    isNew ? null : db.from("posts").select("id, topic_id, slug, title, excerpt, tags, kind, status, visibility, published_at, updated_at, content").eq("id", id).maybeSingle(),
+    isNew ? null : db.from("media").select("id, storage_path, youtube_id, caption, is_cover").eq("post_id", id),
+    db.from("posts").select("tags"),
   ]);
   const unavailable = topics.error || found?.error || media?.error;
   if (!unavailable && found && !found.data) notFound();
@@ -28,12 +29,15 @@ export default async function EditPostPage({ params, searchParams }: { params: P
   const signed = paths.length ? await db.storage.from("media").createSignedUrls(paths, 3600) : null;
   const links = new Map(signed?.data?.map(({ path, signedUrl }) => [path, signedUrl]));
   const previews: Previews = Object.fromEntries(
-    media?.data?.map((row) => [row.id, row.youtube_id ? { youtubeId: row.youtube_id } : { url: links.get(row.storage_path!) ?? "" }]) ?? [],
+    media?.data?.map((row) => [row.id, { caption: row.caption, ...(row.youtube_id ? { youtubeId: row.youtube_id } : { url: links.get(row.storage_path!) ?? "" }) }]) ?? [],
   );
   const post = found?.data;
+  const cover = media?.data?.find((row) => row.is_cover);
+  // Suggestions only: without them the field still takes any tag.
+  const usedTags = [...new Set<string>(tagged.data?.flatMap((row) => row.tags ?? []))].sort((a, b) => a.localeCompare(b, "vi"));
 
   return (
-    <ReadingPage>
+    <ReadingPage wide>
       <EditorLoader
         data={
           unavailable
@@ -41,6 +45,7 @@ export default async function EditPostPage({ params, searchParams }: { params: P
             : {
                 topics: topics.data!,
                 previews,
+                usedTags,
                 post: post
                   ? {
                       id: post.id,
@@ -52,6 +57,9 @@ export default async function EditPostPage({ params, searchParams }: { params: P
                       kind: post.kind,
                       state: stateOf(post),
                       publishedAt: post.published_at,
+                      tags: post.tags ?? [],
+                      coverId: cover?.id ?? null,
+                      coverAlt: cover?.caption ?? "",
                       content: post.content,
                     }
                   : null,

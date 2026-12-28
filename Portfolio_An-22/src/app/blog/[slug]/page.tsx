@@ -1,22 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { PostBody } from "@/components/reading/post-body";
-import { PostContents } from "@/components/reading/post-contents";
-import { PostMeta } from "@/components/reading/post-meta";
-import { PostStage } from "@/components/reading/post-stage";
-import { PostTags } from "@/components/reading/post-tags";
+import { PostView } from "@/components/reading/post-view";
 import { Notice, ReadingPage, UNAVAILABLE_TEXT } from "@/components/reading/reading-page";
 import { RelatedPosts } from "@/components/reading/related-posts";
 import { ShareButton } from "@/components/reading/share-button";
-import { YoutubeVideo } from "@/components/reading/youtube-video";
 import { JsonLd } from "@/components/ui/json-ld";
 import { person } from "@/content/person";
 import { site } from "@/content/site";
 import { getPostMedia } from "@/lib/media";
 import { pageMetadata } from "@/lib/metadata";
-import { kindLabel } from "@/lib/post-content";
-import { postOutline } from "@/lib/post-outline";
 import { relatedPosts } from "@/lib/post-search";
 import { getPost, getPostList } from "@/lib/posts";
 import { UNAVAILABLE } from "@/lib/read";
@@ -62,13 +55,6 @@ export default async function PostPage({ params }: PostPageProps) {
   const media = found === UNAVAILABLE ? [] : found;
   const related = list && list !== UNAVAILABLE ? relatedPosts(post, list.posts) : [];
 
-  const { headings, firstVideo } = postOutline(post.content);
-  // A video post opens with its first video instead of its cover, and the body does not show it a second time.
-  const videos = post.kind === "video" ? media.filter((item) => item.kind === "youtube") : [];
-  const video = videos.find((item) => item.id === firstVideo) ?? videos[0];
-  const cover = media.find((item) => item.isCover && item.kind === "image");
-  const contents = headings.size >= 3 ? [...headings.values()] : null;
-
   return (
     <div className="bg-night pt-16 pb-16 text-fuselage">
       <article>
@@ -84,33 +70,12 @@ export default async function PostPage({ params }: PostPageProps) {
             author: person,
           }}
         />
-        <PostStage
-          slug={post.slug}
-          video={video?.kind === "youtube" ? <YoutubeVideo youtubeId={video.youtubeId} caption={video.caption} /> : undefined}
-          cover={cover?.kind === "image" ? { url: cover.url, alt: cover.caption ?? "" } : undefined}
+        <PostView
+          post={{ ...post, publishedAt: post.published_at, topic: post.topic?.name }}
+          media={media}
+          back={back}
+          share={<ShareButton title={post.title} />}
         />
-        <div className="mx-auto max-w-[67rem] px-6 pt-6">
-          <header className="max-w-[40rem] pb-8">
-            {back}
-            <PostMeta kind={kindLabel[post.kind]} topic={post.topic?.name} publishedAt={post.published_at} />
-            <h1 className="mt-2 pt-[0.12em] text-balance break-words font-display text-[clamp(2.75rem,8vw,4.5rem)] font-bold leading-[1.2]">{post.title}</h1>
-            {post.excerpt && <p className="mt-4 text-xl leading-snug md:text-2xl">{post.excerpt}</p>}
-            <PostTags tags={post.tags} className="mt-4" />
-            <div className="mt-4">
-              <ShareButton title={post.title} />
-            </div>
-          </header>
-          <div className={contents ? "flex flex-col gap-8 lg:flex-row-reverse lg:justify-between lg:gap-12" : ""}>
-            {contents && (
-              <aside className="lg:w-56 lg:shrink-0">
-                <PostContents headings={contents} />
-              </aside>
-            )}
-            <div className="min-w-0 max-w-[40rem] grow border-t border-fuselage/25 pt-8">
-              <PostBody content={post.content} media={video ? media.filter((item) => item.id !== video.id) : media} anchors={headings} />
-            </div>
-          </div>
-        </div>
       </article>
       <RelatedPosts posts={related} />
     </div>

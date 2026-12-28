@@ -21,7 +21,7 @@ export async function writing({ owner, other }) {
       { content: "không phải JSON" },
       { content: doc({ type: "heading", attrs: { level: 1 } }) },
       { content: doc({ type: "html", content: [] }) },
-      { content: doc(paragraph("x", [{ type: "underline" }])) },
+      { content: doc(paragraph("x", [{ type: "textStyle" }])) },
       { content: doc({ type: "image", attrs: { src: "https://evil.example/x.png" } }) },
       { content: link("javascript:alert(1)") },
       { content: link("//evil.example") },

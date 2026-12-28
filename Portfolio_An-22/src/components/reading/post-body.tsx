@@ -8,7 +8,10 @@ import { MediaView } from "./media-view";
 type Loose = { type?: unknown; text?: unknown; marks?: unknown; attrs?: Record<string, unknown>; content?: unknown };
 
 const MAX_DEPTH = 50;
-const linkClass = "text-sky underline underline-offset-4";
+// Inside a highlight the link takes the dark ink of the highlight.
+const linkClass = "text-sky underline underline-offset-4 [mark_&]:text-night";
+const alignClass: Record<string, string> = { center: "text-center", right: "text-right" };
+const headingSize = { h2: "text-4xl", h3: "text-3xl", h4: "text-2xl" };
 
 const list = (value: unknown) => (Array.isArray(value) ? value.filter((item) => item && typeof item === "object") : []);
 
@@ -22,8 +25,16 @@ function marked(text: string, marks: unknown): ReactNode {
         return <strong>{inner}</strong>;
       case "italic":
         return <em>{inner}</em>;
+      case "underline":
+        return <u className="underline-offset-4">{inner}</u>;
       case "strike":
         return <s>{inner}</s>;
+      case "highlight":
+        return <mark className="rounded-sm bg-[#ffe08a] px-0.5 text-night">{inner}</mark>;
+      case "subscript":
+        return <sub>{inner}</sub>;
+      case "superscript":
+        return <sup>{inner}</sup>;
       case "code":
         return <code className="rounded bg-fuselage/10 px-1 font-mono text-[0.9em]">{inner}</code>;
       case "link": {
@@ -48,16 +59,20 @@ export function PostBody({ content, media, anchors }: { content: unknown; media:
     if (depth > MAX_DEPTH) return null;
     const type = node.type as PostNode["type"];
     const children = list(node.content).map((child, index) => render(child, index, depth + 1));
+    const align = alignClass[node.attrs?.textAlign as string];
     switch (type) {
       case "text":
         return typeof node.text === "string" ? <Fragment key={key}>{marked(node.text, node.marks)}</Fragment> : null;
       case "paragraph":
-        return <p key={key}>{children}</p>;
-      case "heading": {
-        const Heading = node.attrs?.level === 3 ? "h3" : "h2";
-        const size = Heading === "h2" ? "text-4xl" : "text-3xl";
         return (
-          <Heading key={key} id={anchors?.get(node)?.id} className={`pt-4 font-display font-bold leading-[1.15] ${size}`}>
+          <p key={key} className={align}>
+            {children}
+          </p>
+        );
+      case "heading": {
+        const Heading = node.attrs?.level === 4 ? "h4" : node.attrs?.level === 3 ? "h3" : "h2";
+        return (
+          <Heading key={key} id={anchors?.get(node)?.id} className={`pt-4 font-display font-bold leading-[1.15] ${headingSize[Heading]} ${align ?? ""}`}>
             {children}
           </Heading>
         );

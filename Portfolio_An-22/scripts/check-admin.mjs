@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { OTHER, OWNER, TOPIC } from "./admin-stand-in.mjs";
 import { call, check, cookieOf, database, get, input, login, media, posts, start, stop, upload, WEBP } from "./admin-client.mjs";
 import { writing } from "./check-admin-writing.mjs";
+import { editing } from "./check-admin-editor.mjs";
 
 try {
   await start();
@@ -67,6 +68,7 @@ try {
   });
 
   await writing({ owner, other });
+  await editing({ owner, other });
 
   await check("sign out clears the session cookie", async () => {
     const answer = await call("signOut", [], owner);

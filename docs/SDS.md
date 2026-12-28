@@ -182,6 +182,8 @@ sequenceDiagram
   N-->>E: Đã lưu, hoặc báo lỗi và giữ nguyên chữ đang viết
 ```
 
+Danh sách ở `/admin` tìm, lọc và sắp xếp theo địa chỉ trang. Editor có nút xem trước hiện đúng như trang đọc mà không lưu gì. Bài có thẻ, ảnh bìa (một ảnh mỗi bài) và bài loại video phải có video mới đăng công khai được.
+
 Chuyển sang public phải bấm xác nhận. Chuyển từ public về private thì đổi đường dẫn file ảnh, vì link có hạn đã cấp trước đó vẫn mở được cho tới khi hết hạn.
 
 ### 5.4 Backup

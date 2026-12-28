@@ -19,7 +19,8 @@ export function postOutline(content: unknown) {
   function walk(node: Loose, depth: number) {
     if (depth > MAX_DEPTH) return;
     if (node.type === "youtube" && typeof node.attrs?.mediaId === "string") firstVideo ??= node.attrs.mediaId;
-    if (node.type === "heading") {
+    // The contents list keeps to levels 2 and 3.
+    if (node.type === "heading" && node.attrs?.level !== 4) {
       const text = textOf(node, depth).trim();
       if (text) {
         // The prefix keeps a heading from taking an id the page already uses.
