@@ -68,7 +68,8 @@ main > section[data-finale] {
   @media (orientation: landscape) and (width >= 35rem) {
     & > div[data-progress] {
       align-items: flex-end;
-      padding-bottom: 4svh;
+      /* Clears the footer, which comes up over the scene at the very end. */
+      padding-bottom: calc(4svh + 5rem);
     }
 
     & [data-column] {
