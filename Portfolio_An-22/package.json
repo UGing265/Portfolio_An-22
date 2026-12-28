@@ -7,11 +7,14 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "model": "node scripts/optimise-model.mjs"
+    "model": "node scripts/optimise-model.mjs",
+    "check:db": "node scripts/check-database.mjs",
+    "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@supabase/supabase-js": "^2.121.0",
     "gsap": "^3.15.1",
     "next": "^16.5.3",
     "react": "~19.3.1",
@@ -19,6 +22,7 @@
     "three": "^0.188.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.4.6",
     "@gltf-transform/core": "^4.5.1",
     "@gltf-transform/extensions": "^4.5.1",
     "@gltf-transform/functions": "^4.5.1",
