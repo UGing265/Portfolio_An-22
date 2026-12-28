@@ -4,7 +4,8 @@ import { notFound } from "next/navigation";
 import { PostMeta } from "@/components/reading/post-meta";
 import { Notice, PageTitle, ReadingPage, UNAVAILABLE_TEXT } from "@/components/reading/reading-page";
 import { site } from "@/content/site";
-import { getPostList, kindLabel } from "@/lib/posts";
+import { kindLabel } from "@/lib/post-content";
+import { getPostList } from "@/lib/posts";
 import { UNAVAILABLE } from "@/lib/read";
 
 export const dynamic = "force-dynamic";

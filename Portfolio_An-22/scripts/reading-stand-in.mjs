@@ -55,13 +55,17 @@ export function sample() {
 
 const picture = '<svg xmlns="http://www.w3.org/2000/svg" width="800" height="500"><rect width="800" height="500" fill="#8FB4D9"/><text x="400" y="260" font-size="40" text-anchor="middle">ẢNH MẪU</text></svg>';
 
-/** `state.mode`: ok, error, hang, sign-fails, media-hangs or one-unsigned. `state.data` may be changed between requests. */
-export async function standIn() {
+/**
+ * `state.mode`: ok, error, hang, sign-fails, media-hangs or one-unsigned. `state.data` may be changed between requests.
+ * `handle` may answer a request itself (see admin-stand-in.mjs) by returning true.
+ */
+export async function standIn(handle) {
   const state = { mode: "ok", data: sample(), requests: [] };
   const server = createServer((request, response) => {
     const url = new URL(request.url, "http://localhost");
     const send = (status, body, type = "application/json") => response.writeHead(status, { "content-type": type }).end(type === "application/json" ? JSON.stringify(body) : body);
-    state.requests.push({ method: request.method, url, key: request.headers.apikey });
+    state.requests.push({ method: request.method, url, key: request.headers.apikey, auth: request.headers.authorization });
+    if (handle?.({ request, response, url, send, state })) return;
     const table = url.pathname.replace("/rest/v1/", "");
     if (request.method === "GET" && url.pathname.startsWith("/storage/")) return send(200, picture, "image/svg+xml");
     if (state.mode === "hang" || (state.mode === "media-hangs" && table === "media")) return;

@@ -4,8 +4,14 @@ import type { Database } from "./database.types";
 
 const TIMEOUT_MS = 5000;
 
+/** A fetch that gives up after the given time and keeps nothing between requests. */
+export const timedFetch =
+  (ms: number): typeof fetch =>
+  (input, init) =>
+    fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(ms) });
+
 // A computed name, so the build cannot bake the value in: the server reads it when it runs.
-const setting = (name: "URL" | "PUBLISHABLE_KEY") => process.env[`NEXT_PUBLIC_SUPABASE_${name}`];
+export const setting = (name: "URL" | "PUBLISHABLE_KEY") => process.env[`NEXT_PUBLIC_SUPABASE_${name}`];
 
 /** A guest's client. Null while the settings are missing, so the site builds and runs without a database. */
 export function guestClient() {
@@ -16,6 +22,6 @@ export function guestClient() {
     auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
     // Reading pages must answer: no retries, a time limit on every request, and nothing kept between requests.
     db: { retry: false },
-    global: { fetch: (input, init) => fetch(input, { ...init, cache: "no-store", signal: AbortSignal.timeout(TIMEOUT_MS) }) },
+    global: { fetch: timedFetch(TIMEOUT_MS) },
   });
 }

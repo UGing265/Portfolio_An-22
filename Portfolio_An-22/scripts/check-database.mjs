@@ -160,6 +160,33 @@ async function constraints(db) {
   assert.deepEqual(bucket, { public: false, size: 5242880, types: ["image/webp", "image/avif", "image/jpeg", "image/png"] });
 }
 
+// The statements the editor sends, in the order it sends them.
+async function editor(db) {
+  const insert = "insert into public.posts (topic_id, slug, title, kind, status, visibility) select id, 'moi', 't', 'article', 'draft', 'private' from public.topics limit 1 returning id";
+  const rows = async (sql) => (await db.query(sql)).rows;
+  await as(db, "authenticated", ADMIN, async () => {
+    const [{ id }] = await rows(insert);
+    await refused(db, insert, "23505");
+    await refused(db, "update public.posts set slug = 'open' where slug = 'moi'", "23505");
+    const [picture] = await rows(`insert into public.media (post_id, kind, storage_path, visibility) values ('${id}', 'image', 'moi.webp', 'private') returning id`);
+    await db.query("insert into storage.objects (bucket_id, name) values ('media', 'moi.webp')");
+    assert.equal((await rows("update public.posts set status = 'published', visibility = 'public', published_at = '2026-06-01' where slug = 'moi' returning id")).length, 1);
+    assert.equal((await rows(`update public.media set visibility = 'public' where id = '${picture.id}' returning id`)).length, 1);
+    // Back to a draft: the date of the first publication stays.
+    assert.equal((await rows("update public.posts set status = 'draft', visibility = 'private' where slug = 'moi' returning published_at"))[0].published_at.getUTCFullYear(), 2026);
+    // A move renames the object, then the row follows.
+    assert.equal((await rows("update storage.objects set name = 'moi-2.webp' where name = 'moi.webp' returning id")).length, 1);
+    assert.equal((await rows(`update public.media set storage_path = 'moi-2.webp', visibility = 'private' where id = '${picture.id}' returning id`)).length, 1);
+  });
+  await as(db, "authenticated", STRANGER, async () => {
+    // The app tells a missing writing right by this code, and by an update that changes no row.
+    await refused(db, insert);
+    await refused(db, "insert into public.media (kind, youtube_id, visibility) values ('youtube', 'abcdefghijk', 'private')");
+    await refused(db, "insert into storage.objects (bucket_id, name) values ('media', 'la.webp')");
+    assert.equal((await rows("update public.posts set slug = slug where slug = 'open' returning id")).length, 0);
+  });
+}
+
 let failed = false;
 for (const broad of [false, true]) {
   const db = await database(broad);
@@ -169,6 +196,7 @@ for (const broad of [false, true]) {
     admin: () => admin(db),
     cascade: () => cascade(db),
     constraints: () => constraints(db),
+    editor: () => editor(db),
   };
   for (const [name, group] of Object.entries(groups)) {
     const label = `${broad ? "broad default grants" : "no default grants"}: ${name}`;

@@ -10,12 +10,17 @@
     "model": "node scripts/optimise-model.mjs",
     "check:db": "node scripts/check-database.mjs",
     "check:reading": "node scripts/check-reading-pages.mjs",
+    "check:admin": "node scripts/check-admin.mjs",
     "check:supabase": "node --env-file-if-exists=.env.local scripts/check-supabase.mjs"
   },
   "dependencies": {
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
+    "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.121.0",
+    "@tiptap/pm": "^3.35.3",
+    "@tiptap/react": "^3.35.3",
+    "@tiptap/starter-kit": "^3.35.3",
     "gsap": "^3.15.1",
     "next": "^16.5.3",
     "react": "~19.3.1",
