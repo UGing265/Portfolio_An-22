@@ -23,7 +23,7 @@ Cả trang có 12 bước.
 - **Bước 1 đến 4, xong:** thiết kế, dựng Next.js, máy bay 3D, chuyến bay theo cuộn chuột.
 - **Bước 5, một nửa:** phần dự án có rồi. Phần giới thiệu, các mốc và liên hệ đợi bạn kể.
 - **Bước 6, xong:** điện thoại và máy yếu xem bản ảnh tĩnh. Chưa thử trên điện thoại thật.
-- **Đang chỉnh thêm theo ý bạn:** sơn lại máy bay, màn hình chờ lúc tải trang, thêm Nexus.
+- **Chỉnh thêm theo ý bạn, xong:** sơn lại máy bay, màn hình chờ lúc tải trang, thêm Nexus thành lô thứ hai.
 - **Bước 7, kế tiếp:** nối Supabase, là nơi lưu bài viết và ảnh.
 - **Bước 8:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
 - **Bước 9:** đăng nhập và trình soạn bài, mỗi bài chọn công khai hoặc riêng tư.
