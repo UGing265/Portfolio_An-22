@@ -37,21 +37,49 @@ Nằm ở PR #3, nhánh `feat/redesign-blog-projects`. Bạn thử xong rồi t�
 
 - **Menu, xong:** bốn chữ trên đầu trang gom thành một nút icon, bấm vào mở menu kín màn hình.
 - **Dự án, xong:** nền tối, năm dải ảnh đứng như lô hàng. Rê chuột thì dải mở rộng. Dự án chưa có ảnh dùng bìa tự vẽ bằng đường đồng mức.
-- **Blog, xong:** tên mới của "Nhật ký", địa chỉ `/blog`, link `/posts` cũ tự chuyển sang. Nền tối, tìm không dấu, lọc theo chủ đề và loại, bài mới nhất nằm lớn trên cùng.
-- **Quản lý và editor, xong:** làm theo cách của news. Bảng bài có tìm, lọc, sắp xếp. Editor có thẻ, ảnh bìa, loại bài Video, xem trước và đủ nút định dạng. Phần này giữ nền sáng.
-- **Database, xong:** đã chạy file thêm ảnh bìa, thẻ và loại video trong Supabase.
+- **Blog, xong:** tên mới của "Nhật ký", địa chỉ `/blog`, link `/posts` cũ tự chuyển sang. Nền tối, tìm không dấu, bài mới nhất nằm lớn trên cùng. Bộ lọc là một hàng chữ, chủ đề gom vào một nút. Bài không có ảnh thì thành thẻ chữ.
+- **Quản lý và editor, xong:** làm theo cách của news. Bảng bài có tìm, lọc, sắp xếp. Editor có thẻ, ảnh bìa, xem trước và đủ nút định dạng. Phần này giữ nền sáng.
+- **Database, xong:** đã chạy file thêm ảnh bìa và thẻ trong Supabase.
 - **Chuyển động, xong:** menu mở tròn ra từ nút, các mục trồi lên lần lượt; nút bấm lún xuống rồi loang viền, bấm nhanh vẫn thấy.
+- **Ba tuyến bay, xong phần khung:** trang `/tuyen-bay`, xem mục riêng bên dưới.
+
+## Ba tuyến bay
+
+Ý của bạn: Blog trộn mọi thứ theo ngày, còn SE, CS và EN là ba hành trình khác nhau, nên mỗi thứ được kể riêng từ số 0.
+
+- **Cách xem:** ba đường bay trên một bản đồ. Chọn một tuyến, cuộn tới trạm nào thì máy bay bay tới trạm đó.
+- **Trạm là gì:** một cái mốc, một dự án, một lần vấp hoặc một thành tích. Thành tích có nền trắng cho nổi.
+- **Khác Blog chỗ nào:** Blog viết hằng ngày. Ba tuyến bay chỉ giữ mốc đáng nhớ, mỗi mốc có thể dẫn sang bài blog hoặc dự án.
+- **Đang có:** SE có 5 dự án, chưa xếp theo thời gian. CS (tạm hiểu là an ninh mạng) và EN còn trống.
+- **Tên "Ba tuyến bay"** là tên tạm, đổi được.
+- **Trước khi lên web chính:** mỗi tuyến nên có ít nhất 2 đến 3 trạm.
+- **Thêm trạm ở đâu:** file `src/content/routes.ts`. Chưa thêm được từ trang quản lý.
+
+Bạn điền vắn tắt vào đây, có gì ghi nấy: năm nào, chuyện gì, có ảnh hay link không.
+
+- SE, thứ tự 5 dự án:
+- SE, chuyện vấp hoặc giải thưởng:
+- CS, bắt đầu từ đâu:
+- CS, các mốc:
+- EN, bắt đầu từ đâu:
+- EN, các mốc:
+
+## Ba loại nhãn của một bài
+
+- **Loại:** Kiến thức (đọc để học một điều) hoặc Nhật ký (chuyện của bạn). Video YouTube chèn vào trong bài, không phải một loại riêng.
+- **Chủ đề:** bài thuộc mảng nào, mỗi bài một chủ đề. Chưa có chủ đề "An ninh mạng", muốn thêm thì phải thêm trong Supabase.
+- **Thẻ:** tự gõ, tối đa 10 thẻ mỗi bài, ví dụ #SQL.
+
 ## Để sau
 
 - **Thêm nhiều dự án nữa.** Gợi ý: khoang hàng chỉ giữ các dự án nổi bật, còn lại nằm ở trang Dự án. Như vậy thêm bao nhiêu cũng không làm chuyến bay dài ra.
 - **Học ở đâu, làm ở đâu.** Chưa tính chỗ đặt.
-- **Ba tuyến bay, xong phần khung (29/12/2026).** Trang `/tuyen-bay` kể ba hành trình riêng: SE, CS (an ninh mạng), EN. Mỗi tuyến gồm nhiều trạm: mốc, dự án, chuyện vấp, thành tích. SE đang có 5 dự án. CS và EN chờ bạn đưa chuyện thật. Thêm trạm trong file `src/content/routes.ts`.
-- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Gợi ý: hai trang "Video" và "Thành tích" nằm cạnh "Blog". Blog chỉ còn hai loại bài là Kiến thức và Nhật ký; video YouTube chèn vào trong bài.
+- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Thành tích giờ có chỗ trong Ba tuyến bay. Trang "Video" riêng thì chưa quyết.
 - **Logo.** Chưa ưng mẫu nào, tạm gác.
 
 ## Cần bạn đưa, không gấp
 
-- Các mốc từ năm 2023 đến nay.
+- Các mốc từ năm 2023 đến nay, và các trạm cho ba tuyến bay (điền ở mục trên).
 - Một chuyện khó khăn bạn từng trải qua.
 - 3 đến 6 tấm ảnh.
 - Link liên hệ: đã có email ở cuối trang và GitHub ở đoạn kết. Số điện thoại không đưa lên web.
