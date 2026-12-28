@@ -27,7 +27,7 @@ Cả trang có 12 bước.
 - **Bước 7, xong:** Supabase, là nơi lưu bài viết và ảnh. Đã nối được database thật. Đã tắt đăng ký mới.
 - **Bước 8, xong:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
 - **Bước 9, xong phần code:** đăng nhập ở `/login`, viết bài ở `/admin`. Mỗi bài chọn Nháp, Riêng tư hoặc Công khai. Còn phải thử một lượt với tài khoản thật.
-- **Bước 10, xong phần code:** mỗi tuần GitHub tự chép bài viết và ảnh vào repo riêng tư `portfolio-backup`. Còn phải nhập email, mật khẩu vào Secrets và chạy thử một lần thật.
+- **Bước 10, xong:** mỗi tuần GitHub tự chép bài viết và ảnh vào repo riêng tư `portfolio-backup`. Đã chạy thật thành công ngày 28/12/2026. Đổi mật khẩu đăng nhập web thì phải sửa cả secret `OWNER_PASSWORD`. Chưa thử khôi phục vào một dự án Supabase thật.
 - **Bước 11, xong:** ảnh hiện khi chia sẻ link, sitemap cho Google, header bảo mật, máy chủ đặt ở Dublin cho gần database (project Supabase đang nằm ở Ireland).
 - **Bước 12, đã lên mạng:** https://me.shiroru.studio, chạy trên Vercel.
 
@@ -43,6 +43,6 @@ Cả trang có 12 bước.
 - Các mốc từ năm 2023 đến nay.
 - Một chuyện khó khăn bạn từng trải qua.
 - 3 đến 6 tấm ảnh.
-- Link liên hệ.
+- Link liên hệ: đã có email ở cuối trang và GitHub ở đoạn kết. Số điện thoại không đưa lên web.
 - Video nào muốn khoe, thành tích nào muốn khoe.
 - Tài khoản Supabase, khi bắt đầu làm nhật ký.
