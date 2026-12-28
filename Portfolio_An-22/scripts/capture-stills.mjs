@@ -6,18 +6,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { setTimeout as sleep } from "node:timers/promises";
 import sharp from "sharp";
+import { LAST_SHOT } from "../src/components/flight/framing.ts";
 
 const BASE = process.argv[2] ?? "http://localhost:3000";
 const OUT = join(import.meta.dirname, "../public/images");
 const MAX_BYTES = 40 * 1024;
 const PORT = 9333;
 // Name and shot (content/flight.ts) of each still. The flypast runs on time, so the last one is waited for.
-const SCENES = [["runway", 0, 2000], ["takeoff", 1, 2000], ["cloud", 2, 2000], ["cruise", 3, 2000], ["away", 9, 10000]];
+const SCENES = [["runway", 0, 2000], ["takeoff", 1, 2000], ["cloud", 2, 2000], ["cruise", 3, 2000], ["away", LAST_SHOT, 10000]];
 // The frames of flight/framing.ts VIEWS. CSS pixels times the scene's pixel ratio of 1.5 give the file's size.
 const FRAMES = [
   { suffix: "", width: 1200, height: 900, file: [1800, 1350] },
-  // On a narrow screen the aircraft is lost in the cloud at 2 and gone at 9, so those two are shot earlier.
-  { suffix: "-portrait", width: 500, height: 1083, file: [750, 1624], shots: { cloud: 1.3, away: 8 } },
+  // On a narrow screen the aircraft is lost in the cloud at 2 and gone at the last shot, so those two are shot earlier.
+  { suffix: "-portrait", width: 500, height: 1083, file: [750, 1624], shots: { cloud: 1.3, away: LAST_SHOT - 1 } },
 ];
 const EDGE = [process.env.EDGE_PATH, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find((path) => path && existsSync(path));
 

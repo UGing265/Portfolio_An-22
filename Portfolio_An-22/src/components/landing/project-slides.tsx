@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PICTURES, projects, type Project, type ProjectImage } from "@/content/projects";
-import { textSide } from "@/components/flight/framing";
+import { FIRST_PROJECT, textSide } from "@/components/flight/framing";
 import { TiltFrame } from "./tilt-frame";
 
 const link =
@@ -16,7 +16,7 @@ export function ProjectSlides() {
     const screen = find(project, picture?.screen);
     const phone = find(project, picture?.phone);
     // The shots after the intro's: one angle per project.
-    const progress = 4 + index;
+    const progress = FIRST_PROJECT + index;
     const side = textSide(progress);
     const mirrored = side === "right";
 
@@ -51,7 +51,7 @@ export function ProjectSlides() {
 }
 
 function ProjectText({ project }: { project: Project }) {
-  const { slug, title, summary, shortRole, stack, badge, github } = project;
+  const { slug, title, summary, shortRole, stack, badge, github, website } = project;
 
   return (
     <>
@@ -74,6 +74,11 @@ function ProjectText({ project }: { project: Project }) {
         {github && (
           <a href={github} target="_blank" rel="noopener noreferrer" className={link}>
             GitHub<span className="sr-only"> của {title}</span>
+          </a>
+        )}
+        {website && (
+          <a href={website} target="_blank" rel="noopener noreferrer" className={link}>
+            Mở website<span className="sr-only"> của {title}</span>
           </a>
         )}
       </div>

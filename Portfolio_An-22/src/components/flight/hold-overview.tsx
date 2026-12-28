@@ -99,6 +99,11 @@ export function HoldOverview({ index, from, onGo, onClose }: HoldOverviewProps) 
               GitHub
             </a>
           )}
+          {project.website && (
+            <a href={project.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded border border-current px-5 font-semibold hover:underline">
+              Mở website
+            </a>
+          )}
         </div>
       </div>
       <button type="button" onClick={close} className="overview-control overview-close" aria-label="Đóng">

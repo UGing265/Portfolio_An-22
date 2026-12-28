@@ -1,6 +1,6 @@
 // A piece of cargo: its pallet with name and lot, the project's shape, its shadows and its own light.
 import { BoxGeometry, CanvasTexture, Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry, SRGBColorSpace } from "three";
-import { kit, SHAPES } from "./cargo-models";
+import { kit, shapeFor } from "./cargo-models";
 import { glow, shade } from "./hold-textures";
 
 /** A plate with lettering in the site's display font. */
@@ -40,7 +40,7 @@ export function buildCrate(lot: string, { slug, name, unfinished }: CrateLabel, 
   lifted.add(strip, label);
 
   const stand = tools.group(lifted, [0, 0.58, 0]);
-  const act = SHAPES[slug](tools, stand);
+  const act = shapeFor(slug)(tools, stand);
   if (unfinished) {
     const note = plate(2.8, 0.55, "Đang đóng hàng", "#ffffff", "#1d5fd0");
     note.position.set(2.3, 1, 0);

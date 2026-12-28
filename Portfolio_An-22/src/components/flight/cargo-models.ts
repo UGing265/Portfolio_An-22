@@ -142,4 +142,40 @@ function globe({ part, group }: Kit, root: Group): Act {
   };
 }
 
-export const SHAPES: Record<string, (kit: Kit, root: Group) => Act> = { recipehub: cup, "ma6-debt": safe, vchibi: capsule, queenflight: globe };
+/** Nexus: a document under review. A glass goes down it: the line it reads turns red, then blue behind it. */
+function sheet({ part, group }: Kit, root: Group): Act {
+  part(root, new BoxGeometry(1.6, 0.25, 2.2), GRAPHITE, [0, 0.12, 0], true);
+  part(root, new BoxGeometry(0.2, 0.7, 0.3), GRAPHITE, [-0.1, 0.55, 0]);
+  part(root, new BoxGeometry(0.16, 3.8, 2.8), WHITE, [0, 2.75, 0], true);
+  const bar = (color: string, y: number, width: number, x = 0.11) => part(root, new BoxGeometry(0.04, 0.16, width), color, [x, y, (2.2 - width) / 2]);
+  bar(NAVY, 4.25, 1.4);
+  for (const [y, width] of [[3.7, 2.2], [3.3, 2], [2.9, 2.2], [2.1, 2.1], [1.7, 2.2], [1.3, 1.2]]) bar(GREY, y, width);
+  const READ = 2.5;
+  const [before, under, after] = [GREY, "#e0303c", COBALT].map((color) => bar(color, READ, 2.2, 0.12));
+  const glass = group(root);
+  const rim = part(glass, new TorusGeometry(0.62, 0.11, 6, 18), GRAPHITE, [0, 0, 0], true);
+  rim.rotation.y = Math.PI / 2;
+  const handle = part(glass, new BoxGeometry(0.16, 0.95, 0.2), GRAPHITE, [0, -0.78, -0.73]);
+  handle.rotation.x = 0.82;
+  return (time) => {
+    // Seven seconds down the sheet, from above the first line to below the last.
+    const y = 4.2 - ((time / 7) % 1) * 3;
+    glass.position.set(0.55, y, 0.35 * Math.sin(time * 0.9));
+    before.visible = y > READ + 0.4;
+    under.visible = !before.visible && y > READ - 0.4;
+    after.visible = y <= READ - 0.4;
+  };
+}
+
+/** For a project that has no shape of its own yet: a taped parcel that turns a little. */
+function parcel({ part, group }: Kit, root: Group): Act {
+  const box = group(root);
+  part(box, new BoxGeometry(2.6, 2.4, 2.6), WHITE, [0, 1.2, 0], true);
+  part(box, new BoxGeometry(2.64, 2.44, 0.5), COBALT, [0, 1.2, 0]);
+  return (time) => {
+    box.rotation.y = 0.2 * Math.sin(time * 0.6);
+  };
+}
+
+const SHAPES: Record<string, (kit: Kit, root: Group) => Act> = { nexus: sheet, recipehub: cup, "ma6-debt": safe, vchibi: capsule, queenflight: globe };
+export const shapeFor = (slug: string) => SHAPES[slug] ?? parcel;

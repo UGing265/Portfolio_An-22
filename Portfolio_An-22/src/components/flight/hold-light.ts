@@ -4,7 +4,8 @@ import { BufferGeometry, BoxGeometry, Color, Float32BufferAttribute, Group, Mesh
 import { HOLD } from "./cargo";
 import { glow } from "./hold-textures";
 
-const LAMPS = 15;
+/** One every 9 from the entrance to the ramp. */
+const LAMPS = Math.floor((HOLD.to - 6 - HOLD.from) / 9) + 1;
 
 export function buildLight(key: string, maps: { dot: CanvasTexture; shaft: CanvasTexture }) {
   const group = new Group();

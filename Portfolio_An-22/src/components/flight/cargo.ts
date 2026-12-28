@@ -1,26 +1,16 @@
 // The cargo hold on the flight: where the camera goes through it. No imports from three: node runs the check on it.
-import { mix, smooth, type Shot } from "./framing.ts";
+import { projects } from "../../content/projects.ts";
+import { FIRST_PROJECT, LAST_PROJECT, mix, smooth, type Shot } from "./framing.ts";
 
-/** The floor, the camera's height, and where each of the four crates stands (-z is screen right). */
-export const HOLD = { floor: -5, eye: 1.5, halfWidth: 9, ceiling: 7, from: -70, to: 62 };
-export const CRATES: { x: number; z: number }[] = [
-  { x: 26, z: -4.6 },
-  { x: 4, z: 4.6 },
-  { x: -18, z: -2.8 },
-  { x: -40, z: 2.8 },
-];
+/** Where each crate stands, one a project, left and right in turn (-z is screen right). */
+export const CRATES = projects.map((_, i) => ({ x: 26 - 22 * i, z: (i % 2 ? 1 : -1) * (i < 2 ? 4.6 : 2.8) }));
+/** The floor and the camera's height. The hold reaches as far back as its last crate needs. */
+export const HOLD = { floor: -5, eye: 1.5, halfWidth: 9, ceiling: 7, from: CRATES[CRATES.length - 1].x - 30, to: 62 };
 
-/** Camera depth along the hold by progress. It moves slowly and straight; project `i` rests at p = 4 + i. */
-const PATH = [
-  [3.85, 58],
-  [4, 46],
-  [5, 24],
-  [6, 2],
-  [7, -20],
-  [7.35, -66],
-];
 /** Where the outside is swapped for the hold and back, each hidden by a burst of light and cloud. */
-const [IN, OUT] = [3.85, 7.35];
+const [IN, OUT] = [FIRST_PROJECT - 0.15, LAST_PROJECT + 0.35];
+/** Camera depth along the hold by progress. It moves slowly and straight, 20 behind the crate it rests at. */
+const PATH = [[IN, 58], ...CRATES.map(({ x }, i) => [FIRST_PROJECT + i, x + 20]), [OUT, HOLD.from + 4]];
 
 const depth = (p: number) => {
   const i = Math.max(1, PATH.findIndex(([at]) => at >= p));
@@ -30,8 +20,8 @@ const depth = (p: number) => {
 
 /** Lays the hold over the outside shot. Wide screens only: phones keep the flight and the project list. */
 export function inHold(shot: Shot, p: number, time: number, calm: boolean, near = { crate: 0, amount: 0 }): Shot {
-  if (calm || p <= 3.35 || p >= 7.6) return shot;
-  const hatch = smooth(3.62, IN, p) - smooth(IN, 4, p) + smooth(7.12, OUT, p) - smooth(OUT, 7.58, p);
+  if (calm || p <= 3.35 || p >= OUT + 0.25) return shot;
+  const hatch = smooth(3.62, IN, p) - smooth(IN, FIRST_PROJECT, p) + smooth(OUT - 0.23, OUT, p) - smooth(OUT, OUT + 0.23, p);
   if (p >= OUT) return { ...shot, hatch };
   if (p < IN) {
     // The dive to the open tail ramp.

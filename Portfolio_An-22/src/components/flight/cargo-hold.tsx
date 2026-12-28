@@ -3,6 +3,7 @@ import { useEffect, useRef, type RefObject } from "react";
 import { Color, Mesh, MeshBasicMaterial, PlaneGeometry, Texture, Vector3, type PerspectiveCamera, type Group, type Material, type Object3D } from "three";
 import { projects } from "@/content/projects";
 import { CRATES, HOLD } from "./cargo";
+import { FIRST_PROJECT } from "./framing";
 import type { Flight } from "./flight-motion";
 import { buildHold } from "./hold-model";
 import { holdUi } from "./hold-ui";
@@ -92,7 +93,7 @@ export function CargoHold({ look, flight }: { look: Look; flight: RefObject<Flig
     }
     const inside = shot.inside && shot.hatch < 0.5;
     // The pointer beats the scroll: with neither, the project the page rests on opens by itself.
-    const rest = Math.abs(progress - Math.round(progress)) < 0.4 ? Math.round(progress) - 4 : -1;
+    const rest = Math.abs(progress - Math.round(progress)) < 0.4 ? Math.round(progress) - FIRST_PROJECT : -1;
     const active = !inside ? -1 : holdUi.open >= 0 ? holdUi.open : holdUi.pointed >= 0 ? holdUi.pointed : rest;
     const ease = 1 - Math.exp(-9 * Math.min(delta, 0.05));
     levels.current.forEach((level, i) => (levels.current[i] = level + ((i === active ? 1 : 0) - level) * ease));

@@ -1,4 +1,7 @@
-// Where the camera and the aircraft are at each point of the flight. No imports: node runs the check on it.
+// Where the camera and the aircraft are at each point of the flight. No three.js: node runs the check on it.
+import { CALM, FIRST_PROJECT, LAST_PROJECT, LAST_SHOT, mix, MOTION, SHOTS, type Key, type TextSide } from "./shot-table.ts";
+
+export { FIRST_PROJECT, LAST_PROJECT, LAST_SHOT, mix, MOTION };
 
 /** Same condition as the `wide` variant in globals.css. */
 export const WIDE_QUERY = "(orientation: landscape) and (min-width: 35rem)";
@@ -16,87 +19,6 @@ export const VIEWS = {
   portrait: { anchor: [0.5, 0.3], aspect: 375 / 812, halfWidthTan: 0.18 },
 };
 
-export type TextSide = "left" | "right" | "center";
-
-/**
- * One row of the shot table. The camera looks at `target` from `distance` away: `azimuth` 0 is ahead of the
- * nose, 90 off the left wing, 180 behind the tail; `elevation` is above the target. `frame` is half the width
- * of the world the screen shows at the target, so the lens follows: same frame and less distance is a dolly
- * zoom. `craft` is where the aircraft is, its nose towards -x. Degrees and model units (56 long, 64 across).
- */
-type Key = {
-  p: number;
-  azimuth: number;
-  elevation: number;
-  distance: number;
-  target: number[];
-  frame: number;
-  anchor: number[];
-  bank?: number;
-  craft?: number[];
-  text?: TextSide;
-  /** The camera comes to a stop here: text is being read. */
-  rest?: boolean;
-};
-
-/** Every speed and duration of the flight. Distances are model units, `p` is the table's progress. */
-export const MOTION = {
-  /** Ground covered in the take-off run, and then through the cloud. */
-  roll: 280,
-  cruise: 220,
-  /** How fast cloud, floor and streaks go past: 1 is the old pace. */
-  air: 0.55,
-  /** The scene glides after the scroll: the share of the gap closed a second, and its top speed in `p` a second.
-      A long jump may go faster, at `far` times the gap, so it does not trail far behind the text. */
-  ease: 3.5,
-  top: 1.1,
-  far: 1.2,
-  /** Engines start this many seconds apart, each taking `spool` to come up: 7.5 s for all four. */
-  engines: { every: 1.5, spool: 3, hurry: 4 },
-  /** Propeller speed, radians a second: standing, and at take-off power. */
-  idle: 8,
-  power: 18,
-  /** The flypast: where on the scroll it starts, when it counts as over, and when the headline comes. Its speed
-      is flight-motion.ts's. */
-  pass: { at: 8.8, seconds: 4, headline: 2 },
-};
-
-/* prettier-ignore */
-const SHOTS: Key[] = [
-  // The azimuth only ever rises: one way round the aircraft from the opening to the end.
-  // 1. Opening: close on the nose and propellers, pulling back to the whole aircraft.
-  { p: 0,    azimuth: 45.5, elevation: 3,   distance: 66,  target: [-15, 0, 0], frame: 21,   anchor: [0.73, 0.64], text: "left" },
-  { p: 0.4,  azimuth: 45.5, elevation: 3.4, distance: 154, target: [0, 0, 0],   frame: 47.9, anchor: [0.69, 0.56] },
-  // 2. Take-off: it stands a moment with the engines running, rolls, and the camera circles to its side.
-  { p: 0.55, azimuth: 45.5, elevation: 3.4, distance: 154, target: [0, 0, 0],   frame: 47.9, anchor: [0.69, 0.56] },
-  { p: 1,    azimuth: 104,  elevation: -4,  distance: 120, target: [0, 0, 0],   frame: 64,   anchor: [0.28, 0.48], text: "right", rest: true },
-  // 3. In cloud: behind the tail, banking.
-  { p: 2,    azimuth: 162,  elevation: 11,  distance: 92,  target: [-5, 0, 0],  frame: 40,   anchor: [0.5, 0.6],   bank: 15, text: "center", rest: true },
-  // 4. Out of the cloud: the dolly zoom, from 3 to 3.6.
-  { p: 3,    azimuth: 200,  elevation: 9,   distance: 240, target: [0, 0, 0],   frame: 70,   anchor: [0.5, 0.46],  text: "center", rest: true },
-  { p: 3.6,  azimuth: 200,  elevation: 9,   distance: 92,   target: [0, 0, 0],   frame: 74,   anchor: [0.5, 0.46] },
-  // 5. Projects: a slow drift, the same way.
-  { p: 4,    azimuth: 238,   elevation: 15,  distance: 250, target: [0, 0, 0],   frame: 130,  anchor: [0.2, 0.22],  text: "left" },
-  { p: 5,    azimuth: 253,   elevation: 9,   distance: 230, target: [0, 0, 0],   frame: 112,  anchor: [0.8, 0.22],  text: "right" },
-  { p: 6,    azimuth: 268, elevation: 14,  distance: 300, target: [0, 0, 0],   frame: 180,  anchor: [0.2, 0.22],  text: "left" },
-  { p: 7,    azimuth: 283, elevation: 16,  distance: 220, target: [0, 0, 0],   frame: 85,   anchor: [0.3, 0.42],  text: "right" },
-  // 6. Quiet: the aircraft leaves and the camera settles level, facing the low sun.
-  { p: 7.5,  azimuth: 322, elevation: 12,  distance: 170, target: [50, 5, 0],  frame: 90,   anchor: [0.5, 0.45],  craft: [-460, 30, 0] },
-  // 7. The flypast starts from here and runs on time (flypast below), from behind the camera.
-  { p: 8.3,  azimuth: 360, elevation: 0,   distance: 100, target: [100, 0, 0], frame: 55,   anchor: [0.5, 0.44],  craft: [-400, 30, 0], rest: true },
-  { p: 9,    azimuth: 360, elevation: 0,   distance: 100, target: [100, 0, 0], frame: 55,   anchor: [0.5, 0.44],  craft: [-400, 30, 0], text: "center", rest: true },
-];
-
-/** Narrow screens: the same runway and take-off, then one calm view and a slow departure. */
-const CALM: Key[] = [
-  ...SHOTS.slice(0, 4),
-  { p: 2, azimuth: 60, elevation: 6, distance: 220, target: [0, 0, 0], frame: 54, anchor: [0.5, 0.5] },
-  { p: 8, azimuth: 60, elevation: 6, distance: 220, target: [0, 0, 0], frame: 54, anchor: [0.5, 0.5] },
-  { p: 9, azimuth: 60, elevation: 6, distance: 220, target: [0, 0, 0], frame: 54, anchor: [0.5, 0.5], craft: [-500, 40, 0] },
-];
-
-export const LAST_SHOT = 9;
-
 /** Which side the text takes at a resting point. */
 export const textSide = (progress: number): TextSide => SHOTS.find((key) => key.p === progress)?.text ?? "left";
 
@@ -107,7 +29,6 @@ export const smooth = (from: number, to: number, value: number) => {
   const t = ramp(from, to, value);
   return t * t * (3 - 2 * t);
 };
-export const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 const radians = Math.PI / 180;
 
 /**
@@ -144,7 +65,7 @@ export function shotAt(progress: number, calm = false) {
   const distance = at((k) => k.distance);
   const target = [0, 1, 2].map((axis) => at((k) => k.target[axis]));
   const flat = Math.cos(elevation) * distance;
-  const away = calm ? 0 : smooth(7, 8, p);
+  const away = calm ? 0 : smooth(LAST_PROJECT, LAST_PROJECT + 1, p);
 
   return {
     camera: [target[0] - Math.cos(azimuth) * flat, target[1] + Math.sin(elevation) * distance, target[2] + Math.sin(azimuth) * flat],
@@ -157,7 +78,7 @@ export function shotAt(progress: number, calm = false) {
     craft: [0, 1, 2].map((axis) => at((k) => k.craft?.[axis] ?? 0)),
     bank: at((k) => k.bank ?? 0) * radians,
     /** Gone, until it comes back over the camera (flypast). */
-    visible: calm || p < 7.47,
+    visible: calm || p < LAST_PROJECT + 0.47,
     /** In the cargo hold, and the light that covers its two doors (cargo.ts). */
     inside: false,
     hatch: 0,
@@ -166,9 +87,9 @@ export function shotAt(progress: number, calm = false) {
     /** Darkness of its shadow coming over. */
     shade: 0,
     /** Stands back behind the project pictures. */
-    dim: smooth(3.6, 4, p) - smooth(7, 7.5, p),
+    dim: smooth(3.6, 4, p) - smooth(LAST_PROJECT, LAST_PROJECT + 0.5, p),
     /** The closing picture: sunset sky and cloud sea, ahead of the camera. */
-    poster: calm ? 0 : smooth(7.5, 8.3, p),
+    poster: calm ? 0 : smooth(LAST_PROJECT + 0.5, LAST_PROJECT + 1.3, p),
     /** Clear air, so the far dot shows. */
     quiet: away,
     /** Heading of the sun's glow: follows the camera until out of the cloud, then stays in the world. */

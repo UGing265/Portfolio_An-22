@@ -1,8 +1,9 @@
 // node scripts/check-flight-plan.mjs
 import assert from "node:assert/strict";
 import { engineAt, flypast, glide, passX, progressAt, textOpacity } from "../src/components/flight/flight-motion.ts";
-import { CAMERA_POSITION, LAST_SHOT, MOTION, shotAt } from "../src/components/flight/framing.ts";
-import { inHold } from "../src/components/flight/cargo.ts";
+import { CAMERA_POSITION, FIRST_PROJECT, LAST_PROJECT, LAST_SHOT, MOTION, shotAt } from "../src/components/flight/framing.ts";
+import { CRATES, HOLD, inHold } from "../src/components/flight/cargo.ts";
+import { projects } from "../src/content/projects.ts";
 import { frameDue, STILLS_STEP, tooSlow } from "../src/components/flight/frame-rate.ts";
 
 // At the top: parked, nose close; the drag still works.
@@ -27,7 +28,7 @@ for (const calm of [false, true]) {
     if (p <= 0.55) assert.equal(shot.travel, 0, `rolling while it should stand at ${p}`);
     if (p < 0.55) assert.equal(shot.altitude, 0, `airborne too early at ${p}`);
     assert.ok(shot.camera[1] > -6.93 - shot.altitude + 0.5, `camera under the ground at ${p}`);
-    if (shot.visible && p < 7.5) assert.ok(length(minus(shot.camera, shot.craft)) > 55, `camera in the aircraft at ${p}`);
+    if (shot.visible && p < LAST_PROJECT + 0.5) assert.ok(length(minus(shot.camera, shot.craft)) > 55, `camera in the aircraft at ${p}`);
     if (i === 0) continue;
     // A thousandth of a chapter is a few pixels of scroll: nothing may jump.
     const before = shotAt(p - 0.001, calm);
@@ -97,14 +98,14 @@ for (let p = 0.001; p <= LAST_SHOT; p += 0.001) {
 }
 // From one shot to the next the view turns 40 degrees at most. The take-off and the turn into the cloud take
 // about 58 each, spread over the longest scroll, so that the opening can stay on the nose.
-const shots = [0, 1, 2, 3, 4, 7, 7.5, 8.3];
+const shots = [0, 1, 2, 3, FIRST_PROJECT, LAST_PROJECT, LAST_PROJECT + 0.5, LAST_PROJECT + 1.3];
 shots.slice(1).forEach((p, i) => {
   const around = ((orbit(p).azimuth - orbit(shots[i]).azimuth + 540) % 360) - 180;
-  // The projects are one shot, p 4 to 7: a drift of its own.
-  assert.ok(around <= (p <= 2 ? 59 : p === 7 ? 46 : 40.01), `${around} degrees from ${shots[i]} to ${p}`);
+  // The projects are one shot: a drift of its own.
+  assert.ok(around <= (p <= 2 ? 59 : p === LAST_PROJECT ? 46 : 40.01), `${around} degrees from ${shots[i]} to ${p}`);
   assert.ok(Math.abs(orbit(p).height - orbit(shots[i]).height) <= 15.01, `up or down too far from ${shots[i]} to ${p}`);
 });
-for (const p of [1, 2, 3, 8.3]) assert.ok(Math.abs(turn(p + 0.001)) < 0.002, `still turning at the resting point ${p}`);
+for (const p of [1, 2, 3, LAST_PROJECT + 1.3]) assert.ok(Math.abs(turn(p + 0.001)) < 0.002, `still turning at the resting point ${p}`);
 
 // Engines: all still at first, one after another, all running within 8 s.
 assert.deepEqual([0, 1, 2, 3].map((i) => engineAt(0, i)), [0, 0, 0, 0]);
@@ -112,7 +113,7 @@ assert.ok(engineAt(2, 0) > engineAt(2, 1) && engineAt(2, 2) === 0);
 assert.ok([0, 1, 2, 3].every((i) => engineAt(8, i) === 1) && engineAt(6, 3) < 1);
 // A flick of the wheel glides at the top speed, and still arrives soon.
 assert.ok(glide(2, 3, 0.1) - 2 <= MOTION.top * 0.1 * MOTION.far + 1e-9);
-for (const jump of [1, 9]) {
+for (const jump of [1, LAST_SHOT]) {
   let p = 0;
   let seconds = 0;
   while (Math.abs(jump - p) > 0.05) [p, seconds] = [glide(p, jump, 1 / 60), seconds + 1 / 60];
@@ -121,7 +122,7 @@ for (const jump of [1, 9]) {
 
 // The cloud swallows the picture going in and coming out, and is gone at rest.
 assert.ok(shotAt(1.54).veil > 0.99 && shotAt(2.59).veil > 0.99);
-for (const rest of [0, 1, 2, 3, 4, 9]) assert.ok(shotAt(rest).veil < 0.01, `veiled at rest ${rest}`);
+for (const rest of [0, 1, 2, 3, FIRST_PROJECT, LAST_SHOT]) assert.ok(shotAt(rest).veil < 0.01, `veiled at rest ${rest}`);
 
 // A tall chapter (2) holds its shot; scroll past either end clamps.
 const points = [{ scroll: 0, progress: 0 }, { scroll: 800, progress: 1 }, { scroll: 2000, progress: 1 }, { scroll: 2800, progress: 2 }];
@@ -150,8 +151,14 @@ assert.ok(!tooSlow(gaps(45), STILLS_STEP - 1) && tooSlow(gaps(60), STILLS_STEP -
 
 // The hold: each project rests inside it, every swap with the outside is fully covered, phones never enter.
 const at = (p, narrow = false) => inHold(shotAt(p, narrow), p, 0, narrow);
-for (const p of [4, 5, 6, 7]) assert.ok(at(p).inside && at(p).hatch < 0.01, `project at ${p} is not in the open hold`);
-for (let p = 3; p < 7.8; p += 0.001) {
+assert.equal(CRATES.length, projects.length);
+projects.forEach((_, i) => {
+  const p = FIRST_PROJECT + i;
+  assert.ok(at(p).inside && at(p).hatch < 0.01, `project at ${p} is not in the open hold`);
+  assert.ok(Math.abs(at(p).camera[0] - CRATES[i].x - 20) < 0.1 && CRATES[i].x > HOLD.from + 20, `crate ${i} has no stop of its own`);
+  if (i) assert.ok(CRATES[i - 1].x - CRATES[i].x > 5, `crates ${i - 1} and ${i} overlap`);
+});
+for (let p = 3; p < LAST_PROJECT + 0.8; p += 0.001) {
   if (at(p).inside !== at(p + 0.001).inside) assert.ok(at(p).hatch > 0.98, `bare cut at ${p}`);
   else assert.ok(Math.hypot(...at(p).camera.map((v, i) => v - at(p + 0.001).camera[i])) < 2 || at(p).hatch > 0.5, `hold camera jumps at ${p}`);
   assert.equal(at(p, true).inside, false);

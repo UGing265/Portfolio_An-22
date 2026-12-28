@@ -1,6 +1,6 @@
 import { FlightStage } from "@/components/flight/flight-stage";
 import { LoadingCover } from "@/components/flight/loading-cover";
-import { LAST_SHOT } from "@/components/flight/framing";
+import { LAST_PROJECT, LAST_SHOT } from "@/components/flight/framing";
 import { Chapter } from "@/components/landing/chapter";
 import { ProjectSlides } from "@/components/landing/project-slides";
 import { chapters } from "@/content/chapters";
@@ -12,7 +12,7 @@ import { chapters } from "@/content/chapters";
 const leads: Record<string, { at: number; hold: number; top: string }> = {
   "nhung-buoc-dau": { at: 0.4, hold: 0.55, top: "60svh" },
   "khong-thay-duong": { at: 1.3, hold: 1.6, top: "60svh" },
-  "chua-ha-canh": { at: 7.5, hold: 8, top: "100svh" },
+  "chua-ha-canh": { at: LAST_PROJECT + 0.5, hold: LAST_PROJECT + 1, top: "100svh" },
 };
 
 export default function HomePage() {

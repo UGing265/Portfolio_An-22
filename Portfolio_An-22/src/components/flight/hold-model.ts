@@ -113,7 +113,7 @@ export function buildHold(look: { name: string; air: string }, labels: CrateLabe
   const light = buildLight(key, maps);
   group.add(light.group);
   const crates = labels.map((label, i) => {
-    const crate = buildCrate(`LÔ 0${i + 1}`, label, new Color().setScalar(bright), key, maps);
+    const crate = buildCrate(`LÔ ${String(i + 1).padStart(2, "0")}`, label, new Color().setScalar(bright), key, maps);
     crate.group.position.set(CRATES[i].x, HOLD.floor, CRATES[i].z);
     group.add(crate.group);
     return crate;
