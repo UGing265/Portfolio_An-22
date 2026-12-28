@@ -35,6 +35,11 @@
     @apply bg-fuselage font-sans text-[17px] leading-[1.7] text-night;
   }
 
+  /* On a short dark page nothing light shows under the footer. */
+  body:has(> main > .bg-night) {
+    background: var(--color-night);
+  }
+
   :focus-visible {
     outline: 3px solid currentColor;
     outline-offset: 3px;

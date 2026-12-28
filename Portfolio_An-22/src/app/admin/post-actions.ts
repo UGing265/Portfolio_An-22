@@ -17,7 +17,7 @@ export type PostInput = {
   slug: string;
   excerpt: string;
   topicId: string;
-  kind: "article" | "diary";
+  kind: "article" | "diary" | "video";
   state: PostState;
   /** The body as JSON text: the editor's objects cannot be sent as they are. */
   content: string;
@@ -39,7 +39,7 @@ function check(input: PostInput) {
   if (!SLUG.test(input.slug) || input.slug.length > MAX.slug) return "Đường dẫn chỉ gồm chữ thường không dấu, số và dấu gạch ngang.";
   if (input.excerpt.length > MAX.excerpt) return `Tóm tắt dài không quá ${MAX.excerpt} ký tự.`;
   if (!UUID.test(input.topicId)) return "Chọn một chủ đề.";
-  if (!["article", "diary"].includes(input.kind) || !["draft", "private", "public"].includes(input.state)) return "Dữ liệu gửi lên không đúng.";
+  if (!["article", "diary", "video"].includes(input.kind) || !["draft", "private", "public"].includes(input.state)) return "Dữ liệu gửi lên không đúng.";
   return null;
 }
 

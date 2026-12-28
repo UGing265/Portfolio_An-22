@@ -7,7 +7,7 @@ import { sample, standIn } from "./reading-stand-in.mjs";
 
 const SITE = "https://me.shiroru.studio";
 const HOSTILE = 'MẪU </script><script>alert("x")</script> <!--';
-const PAGES = ["/", "/projects", "/projects/recipehub", "/projects/queenflight", "/posts", "/posts/bai-day-du", "/gallery", "/credits"];
+const PAGES = ["/", "/projects", "/projects/recipehub", "/projects/queenflight", "/blog", "/blog/bai-day-du", "/gallery", "/credits"];
 
 const data = sample();
 Object.assign(data.posts[0], { title: HOSTILE, updated_at: "2026-02-01T03:00:00+00:00" });
@@ -76,7 +76,7 @@ try {
   });
 
   await check("a post is an article with dates; a project has its own text and cover", async () => {
-    const post = tags((await get("/posts/bai-day-du")).text);
+    const post = tags((await get("/blog/bai-day-du")).text);
     assert.equal(post.title, `${HOSTILE} - SHIRORU`);
     assert.equal(post.one("og:type"), "article");
     assert.equal(post.one("description"), "Tóm tắt giả của bai-day-du.");
@@ -98,7 +98,7 @@ try {
   await check("structured data: the person and the post; a hostile title stays inside its tag", async () => {
     const [person] = jsonLd((await get("/")).text);
     assert.deepEqual([person["@type"], person.name, person.url], ["Person", "Shiroru", SITE]);
-    const page = (await get("/posts/bai-day-du")).text;
+    const page = (await get("/blog/bai-day-du")).text;
     assert.ok(!page.includes("<script>alert"), "the title opened a script tag");
     const [post] = jsonLd(page);
     assert.deepEqual([post["@type"], post.headline, post.datePublished], ["BlogPosting", HOSTILE, "2026-01-20T03:00:00+00:00"]);
@@ -113,7 +113,7 @@ try {
 
   await check("sitemap: public pages, projects and readable posts; nothing private", async () => {
     const found = await locations();
-    for (const path of ["", "/projects", "/projects/queenflight", "/posts", "/posts/bai-day-du", "/posts/nhat-ky-mau", "/gallery", "/credits"]) {
+    for (const path of ["", "/projects", "/projects/queenflight", "/blog", "/blog/bai-day-du", "/blog/nhat-ky-mau", "/gallery", "/credits"]) {
       assert.ok(found.includes(path), `missing ${path || "/"}`);
     }
     assert.ok(!found.some((path) => /^\/(login|admin|xem-canh)/.test(path)));
@@ -124,7 +124,7 @@ try {
     database.state.mode = "error";
     const found = await locations();
     database.state.mode = "ok";
-    assert.ok(found.includes("/projects") && !found.some((path) => path.startsWith("/posts/")));
+    assert.ok(found.includes("/projects") && !found.some((path) => path.startsWith("/blog/")));
   });
 
   await check("robots names the sitemap; login, admin and xem-canh stay out of search", async () => {
@@ -135,7 +135,7 @@ try {
   });
 
   await check("security headers everywhere, no X-Powered-By", async () => {
-    for (const path of ["/", "/posts", "/posts/bai-day-du", "/login", "/admin", "/khong-co", "/images/share.jpg", "/sitemap.xml"]) {
+    for (const path of ["/", "/blog", "/blog/bai-day-du", "/login", "/admin", "/khong-co", "/images/share.jpg", "/sitemap.xml"]) {
       const { headers } = await get(path);
       assert.equal(headers.get("x-powered-by"), null, path);
       assert.equal(headers.get("x-content-type-options"), "nosniff", path);

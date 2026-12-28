@@ -103,4 +103,4 @@ export function parseDoc(json: string): { doc: PostDoc; mediaIds: Set<string> } 
   }
 }
 
-export const kindLabel = { article: "Bài viết", diary: "Nhật ký" };
+export const kindLabel = { article: "Bài viết", diary: "Nhật ký", video: "Video" };

@@ -1,6 +1,6 @@
 /** The reading pages, linked from the menu and the footer. */
 const reading = [
-  { href: "/posts", label: "Blog" },
+  { href: "/blog", label: "Blog" },
   { href: "/gallery", label: "Ảnh và video" },
 ];
 

@@ -35,6 +35,11 @@ const nextConfig: NextConfig = {
   agentRules: false,
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // The journal became the blog; old links keep working, query and all.
+  redirects: async () => [
+    { source: "/posts", destination: "/blog", permanent: true },
+    { source: "/posts/:slug", destination: "/blog/:slug", permanent: true },
+  ],
   // Lets a phone open the dev server through a temporary Cloudflare tunnel. No effect in production.
   allowedDevOrigins: ["*.trycloudflare.com"],
   experimental: {

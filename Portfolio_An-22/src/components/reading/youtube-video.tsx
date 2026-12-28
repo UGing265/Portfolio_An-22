@@ -8,7 +8,7 @@ export function YoutubeVideo({ youtubeId, caption }: { youtubeId: string; captio
   const title = caption || "Video YouTube";
 
   return (
-    <div className="aspect-video overflow-hidden rounded bg-night text-fuselage">
+    <div className="aspect-video overflow-hidden rounded border border-fuselage/20 bg-night text-fuselage">
       {open ? (
         <iframe
           ref={(frame) => frame?.focus()}

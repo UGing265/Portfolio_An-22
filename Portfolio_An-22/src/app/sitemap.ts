@@ -11,9 +11,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const result = await getPostList();
   // Without the database the list is still right about every other page.
   const posts = result && result !== UNAVAILABLE ? result.posts : [];
-  const pages = ["", "/projects", ...projects.map(({ slug }) => `/projects/${slug}`), "/posts", "/gallery", "/credits"];
+  const pages = ["", "/projects", ...projects.map(({ slug }) => `/projects/${slug}`), "/blog", "/gallery", "/credits"];
   return [
     ...pages.map((path) => ({ url: `${site.url}${path}` })),
-    ...posts.map((post) => ({ url: `${site.url}/posts/${post.slug}`, lastModified: post.updated_at })),
+    ...posts.map((post) => ({ url: `${site.url}/blog/${post.slug}`, lastModified: post.updated_at })),
   ];
 }

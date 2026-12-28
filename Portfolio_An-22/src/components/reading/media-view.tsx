@@ -13,7 +13,7 @@ export function MediaView({ item, children }: { item: MediaItem; children?: Reac
         <YoutubeVideo youtubeId={item.youtubeId} caption={item.caption} />
       )}
       {(item.caption || children) && (
-        <figcaption className="mt-2 text-sm text-steel">
+        <figcaption className="mt-2 text-sm text-sky">
           {item.caption}
           {children}
         </figcaption>

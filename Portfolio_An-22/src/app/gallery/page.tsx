@@ -16,19 +16,20 @@ export default async function GalleryPage() {
   const items = await getGallery();
 
   return (
-    <ReadingPage wide>
+    <ReadingPage wide dark>
       <PageTitle title="Ảnh và video" intro={intro} />
       {items === UNAVAILABLE ? (
         <Notice>{UNAVAILABLE_TEXT}</Notice>
       ) : items.length === 0 ? (
         <Notice>Chưa có ảnh hay video nào được công khai.</Notice>
       ) : (
-        <ul className="grid items-start gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        // The newest across the page, the rest in columns at their own shapes: nothing is cropped.
+        <ul className="gap-6 sm:columns-2 lg:columns-3">
           {items.map((item) => (
-            <li key={item.id}>
+            <li key={item.id} className="mb-8 break-inside-avoid [&:first-child]:[column-span:all] [&:first-child_img]:max-h-[70svh] [&:first-child_img]:object-contain [&:first-child_img]:object-left">
               <MediaView item={item}>
                 {item.post && (
-                  <Link href={`/posts/${item.post.slug}`} className="block text-cobalt underline underline-offset-4">
+                  <Link href={`/blog/${item.post.slug}`} className="block text-sky underline underline-offset-4">
                     Trong bài: {item.post.title}
                   </Link>
                 )}

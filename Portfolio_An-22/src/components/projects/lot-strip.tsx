@@ -39,7 +39,7 @@ export function LotStrip({ project, index }: { project: Project; index: number }
             <span id={`${slug}-lot`}>{lot}</span>
             {badge && <span className="rounded border border-fuselage px-2 text-fuselage">{badge}</span>}
           </p>
-          <h2 id={`${slug}-title`} className="font-display text-5xl font-bold leading-[1.15]">
+          <h2 id={`${slug}-title`} className="pt-[0.12em] font-display text-5xl font-bold leading-[1.15]">
             {title}
           </h2>
           <div id={`${slug}-about`}>

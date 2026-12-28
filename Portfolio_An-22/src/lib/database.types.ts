@@ -18,7 +18,8 @@ type Post = {
   title: string;
   excerpt: string | null;
   content: { [key: string]: unknown };
-  kind: "article" | "diary";
+  kind: "article" | "diary" | "video";
+  tags: string[];
   status: "draft" | "published";
   visibility: Visibility;
   published_at: string | null;
@@ -33,6 +34,7 @@ type Media = {
   storage_path: string | null;
   youtube_id: string | null;
   caption: string | null;
+  is_cover: boolean;
   visibility: Visibility;
   created_at: string;
 };

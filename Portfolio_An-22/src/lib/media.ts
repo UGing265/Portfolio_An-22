@@ -1,17 +1,17 @@
 import "server-only";
 import { cache } from "react";
-import { read, type Guest } from "./read";
+import { read, UNAVAILABLE, type Guest } from "./read";
 
 const HOUR = 60 * 60;
 
-export type MediaItem = { id: string; postId: string | null; caption: string | null } & (
+export type MediaItem = { id: string; postId: string | null; caption: string | null; isCover: boolean } & (
   | { kind: "image"; url: string }
   | { kind: "youtube"; youtubeId: string }
 );
 
-const COLUMNS = "id, post_id, kind, storage_path, youtube_id, caption";
+const COLUMNS = "id, post_id, kind, storage_path, youtube_id, caption, is_cover";
 
-type Row = { id: string; post_id: string | null; kind: string; storage_path: string | null; youtube_id: string | null; caption: string | null };
+type Row = { id: string; post_id: string | null; kind: string; storage_path: string | null; youtube_id: string | null; caption: string | null; is_cover: boolean };
 
 /** Signs all the pictures in one request. One that cannot be signed is left out. */
 async function withLinks(db: Guest, rows: Row[]) {
@@ -20,7 +20,7 @@ async function withLinks(db: Guest, rows: Row[]) {
   if (signed?.error) console.error("Signing pictures failed:", signed.error.message);
   const links = new Map(signed?.data?.map(({ path, signedUrl }) => [path, signedUrl]));
   const items = rows.flatMap((row): MediaItem[] => {
-    const base = { id: row.id, postId: row.post_id, caption: row.caption };
+    const base = { id: row.id, postId: row.post_id, caption: row.caption, isCover: row.is_cover === true };
     if (row.kind === "youtube") return row.youtube_id ? [{ ...base, kind: "youtube", youtubeId: row.youtube_id }] : [];
     const url = row.storage_path ? links.get(row.storage_path) : null;
     return url ? [{ ...base, kind: "image", url }] : [];
@@ -50,3 +50,16 @@ export const getGallery = cache(() =>
     return items.map((item) => ({ ...item, post: item.postId ? byId.get(item.postId) : undefined }));
   }),
 );
+
+export type Cover = { url: string; alt: string };
+
+/** The cover pictures of these posts, signed in one request. A post without one, or a failure, has no entry. */
+export async function getCovers(postIds: string[]): Promise<Map<string, Cover>> {
+  if (!postIds.length) return new Map();
+  const items = await read(async (db) => {
+    const { data } = await db.from("media").select(COLUMNS).eq("is_cover", true).in("post_id", postIds).throwOnError();
+    return (await withLinks(db, data)).items;
+  });
+  if (items === UNAVAILABLE) return new Map();
+  return new Map(items.flatMap((item) => (item.kind === "image" && item.postId ? [[item.postId, { url: item.url, alt: item.caption ?? "" }]] : [])));
+}

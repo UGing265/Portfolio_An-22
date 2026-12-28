@@ -27,7 +27,7 @@ export function ProjectHero({ project, index }: { project: Project; index: numbe
             <span className="text-sky">{lotNumber(index)}</span>
             {badge && <span className="rounded border border-fuselage px-2">{badge}</span>}
           </p>
-          <h1 className="text-balance font-display text-[clamp(3.25rem,10vw,7rem)] font-bold leading-[1.1]">{title}</h1>
+          <h1 className="pt-[0.12em] text-balance font-display text-[clamp(3.25rem,10vw,7rem)] font-bold leading-[1.1]">{title}</h1>
         </div>
         <p className="mt-4 max-w-[44ch] text-2xl leading-snug">{summary}</p>
         {role && <p className="mt-4 max-w-[68ch] text-sky">{role}</p>}
