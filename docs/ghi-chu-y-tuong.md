@@ -28,7 +28,7 @@ Cả trang có 12 bước.
 - **Bước 8, xong:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
 - **Bước 9, xong phần code:** đăng nhập ở `/login`, viết bài ở `/admin`. Mỗi bài chọn Nháp, Riêng tư hoặc Công khai. Còn phải thử một lượt với tài khoản thật.
 - **Bước 10, xong phần code:** mỗi tuần GitHub tự chép bài viết và ảnh vào repo riêng tư `portfolio-backup`. Còn phải nhập email, mật khẩu vào Secrets và chạy thử một lần thật.
-- **Bước 11, xong:** ảnh hiện khi chia sẻ link, sitemap cho Google, header bảo mật, máy chủ đặt ở Singapore.
+- **Bước 11, xong:** ảnh hiện khi chia sẻ link, sitemap cho Google, header bảo mật, máy chủ đặt ở Dublin cho gần database (project Supabase đang nằm ở Ireland).
 - **Bước 12, đã lên mạng:** https://me.shiroru.studio, chạy trên Vercel.
 
 ## Để sau
