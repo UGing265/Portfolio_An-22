@@ -24,9 +24,9 @@ Cả trang có 12 bước.
 - **Bước 5, một nửa:** phần dự án có rồi. Phần giới thiệu, các mốc và liên hệ đợi bạn kể.
 - **Bước 6, xong:** điện thoại và máy yếu xem bản ảnh tĩnh. Chưa thử trên điện thoại thật.
 - **Chỉnh thêm theo ý bạn, xong:** sơn lại máy bay, màn hình chờ lúc tải trang, thêm Nexus thành lô thứ hai.
-- **Bước 7, xong:** Supabase, là nơi lưu bài viết và ảnh. Đã nối được database thật. Còn phải tắt đăng ký mới.
+- **Bước 7, xong:** Supabase, là nơi lưu bài viết và ảnh. Đã nối được database thật. Đã tắt đăng ký mới.
 - **Bước 8, xong:** trang đọc nhật ký, lọc theo chủ đề, thư viện ảnh, nhúng video YouTube.
-- **Bước 9:** đăng nhập và trình soạn bài, mỗi bài chọn công khai hoặc riêng tư.
+- **Bước 9, xong phần code:** đăng nhập ở `/login`, viết bài ở `/admin`. Mỗi bài chọn Nháp, Riêng tư hoặc Công khai. Còn phải thử một lượt với tài khoản thật.
 - **Bước 10:** tự động sao lưu.
 - **Bước 11:** ảnh xem trước khi chia sẻ link, ghi công tác giả model, kiểm tra bảo mật.
 - **Bước 12, đã lên mạng:** https://me.shiroru.studio, chạy trên Vercel.
