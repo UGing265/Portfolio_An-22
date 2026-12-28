@@ -11,7 +11,7 @@ import { SkyEnvironment } from "./sky-environment";
 
 /** More pixels than this cost an ordinary laptop its frame rate. */
 export const MAX_DPR = 1.5;
-/** A device measured below the first number drops to pixel ratio 1, once. */
+/** /xem-canh: a device measured below the first number drops to pixel ratio 1, once. */
 export const FRAME_RATES = () => [45, 60] as [number, number];
 
 type FlightSceneProps = {
@@ -20,14 +20,15 @@ type FlightSceneProps = {
   landing?: boolean;
   /** Keeps the propellers from turning. */
   still?: boolean;
-  /** Where the scroll has the flight. Without it the aircraft stays parked. */
+  /** A slow device: no shadows, fewer cloud puffs. */
+  lite?: boolean;
   flight?: RefObject<Flight>;
   step: (delta: number) => number;
   onReady: () => void;
 };
 
 /** Everything inside a canvas. The landing and /xem-canh share it; only their cameras differ. */
-export function FlightScene({ look, landing, still, flight, step, onReady }: FlightSceneProps) {
+export function FlightScene({ look, landing, still, lite, flight, step, onReady }: FlightSceneProps) {
   const get = useThree((state) => state.get);
 
   useLayoutEffect(() => {
@@ -38,12 +39,12 @@ export function FlightScene({ look, landing, still, flight, step, onReady }: Fli
     <>
       {/* Remounted on a look change: shader uniforms and the environment map are built once. */}
       <group key={look.name}>
-        <SkyEnvironment look={look} />
+        <SkyEnvironment look={look} lite={lite} />
         <group name="world">
           <Scenery look={look} landing={landing} />
           <Runway look={look} dimTextSide={landing} flight={flight} />
         </group>
-        {flight && <Clouds look={look} flight={flight} />}
+        {flight && <Clouds look={look} lite={lite} flight={flight} />}
       </group>
       <fog attach="fog" args={[look.fog.color, look.fog.near, look.fog.far]} />
       <Suspense fallback={null}>

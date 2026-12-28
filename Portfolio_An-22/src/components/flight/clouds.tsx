@@ -45,10 +45,11 @@ function noiseTexture(size = 256) {
 }
 
 /** Puffs or streaks: one draw call for all of them. */
-function Billboards({ name, data, attribute, order, depthTest, ...shader }: { name: string; data: number[]; attribute: string; order: number; depthTest: boolean; uniforms: ShaderMaterial["uniforms"]; vertexShader: string; fragmentShader: string }) {
+function Billboards({ name, data, attribute, order, depthTest, lite, ...shader }: { name: string; data: number[]; attribute: string; order: number; depthTest: boolean; lite?: boolean; uniforms: ShaderMaterial["uniforms"]; vertexShader: string; fragmentShader: string }) {
   const array = useMemo(() => new Float32Array(data), [data]);
+  const total = data.length / 4;
   return (
-    <instancedMesh name={name} args={[undefined, undefined, data.length / 4]} renderOrder={order} frustumCulled={false}>
+    <instancedMesh name={name} args={[undefined, undefined, total]} count={lite ? Math.ceil(total * 0.6) : total} renderOrder={order} frustumCulled={false}>
       <planeGeometry>
         <instancedBufferAttribute attach={`attributes-${attribute}`} args={[array, 4]} />
       </planeGeometry>
@@ -58,7 +59,7 @@ function Billboards({ name, data, attribute, order, depthTest, ...shader }: { na
 }
 
 /** The cloud the aircraft flies through, the cloud floor under it, and the trail behind its wings. */
-export function Clouds({ look, flight }: { look: Look; flight: RefObject<Flight> }) {
+export function Clouds({ look, lite, flight }: { look: Look; lite?: boolean; flight: RefObject<Flight> }) {
   const group = useRef<Group>(null);
   const facing = useRef<Group>(null);
   const trails = useRef<Group>(null);
@@ -126,9 +127,9 @@ export function Clouds({ look, flight }: { look: Look; flight: RefObject<Flight>
         <shaderMaterial uniforms={uniforms.floor} vertexShader={floorVertex} fragmentShader={floorFragment} transparent depthWrite={false} />
       </mesh>
       <group ref={facing}>
-        <Billboards name="back" data={BACK} attribute="puff" order={2} depthTest uniforms={uniforms.back} vertexShader={puffVertex} fragmentShader={puffFragment} />
+        <Billboards name="back" lite={lite} data={BACK} attribute="puff" order={2} depthTest uniforms={uniforms.back} vertexShader={puffVertex} fragmentShader={puffFragment} />
         {/* No depth test: a puff that cut through the aircraft would show a hard line. */}
-        <Billboards name="front" data={FRONT} attribute="puff" order={4} depthTest={false} uniforms={uniforms.front} vertexShader={puffVertex} fragmentShader={puffFragment} />
+        <Billboards name="front" lite={lite} data={FRONT} attribute="puff" order={4} depthTest={false} uniforms={uniforms.front} vertexShader={puffVertex} fragmentShader={puffFragment} />
         <Billboards name="streaks" data={STREAKS} attribute="streak" order={5} depthTest={false} uniforms={uniforms.streaks} vertexShader={streakVertex} fragmentShader={streakFragment} />
       </group>
       <group ref={trails}>

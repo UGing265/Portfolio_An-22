@@ -98,7 +98,7 @@ function Stars({ name, opacity, first }: { name: string; opacity: number; first:
 }
 
 /** Sky, stars, the lamps of docs/LIGHTING.md and an environment map rendered from the sky. */
-export function SkyEnvironment({ look }: { look: Look }) {
+export function SkyEnvironment({ look, lite }: { look: Look; lite?: boolean }) {
   const { hemisphere, key, fill, rim, warm } = look;
 
   return (
@@ -115,7 +115,7 @@ export function SkyEnvironment({ look }: { look: Look }) {
         position={key.position}
         color={key.color}
         intensity={key.intensity}
-        castShadow={look.shadow}
+        castShadow={look.shadow && !lite}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.0005}
       >

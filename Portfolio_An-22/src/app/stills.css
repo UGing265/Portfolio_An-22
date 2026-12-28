@@ -1,0 +1,149 @@
+/* The later chapters' stills, and what the live scene and the stills share: darkening, bar, light text. */
+
+/* The stills of the later chapters (flight/chapter-still.tsx): a screen-high picture that stays put while a
+   tall chapter scrolls past. Nothing names a file until the stage says the scene is not running. */
+.chapter-still {
+  display: none;
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: clip;
+  --wide: var(--wide-b);
+  --portrait: var(--portrait-b);
+  --dim: var(--dim-b);
+
+  & > div {
+    position: sticky;
+    top: 4rem;
+    height: calc(100svh - 4rem);
+    max-height: 100%;
+  }
+}
+
+[data-look="a"] .chapter-still {
+  --wide: var(--wide-a);
+  --portrait: var(--portrait-a);
+  --dim: var(--dim-a);
+}
+
+[data-look="c"] .chapter-still {
+  --wide: var(--wide-c);
+  --portrait: var(--portrait-c);
+  --dim: var(--dim-c);
+}
+
+[data-look="d"] .chapter-still {
+  --wide: var(--wide-d);
+  --portrait: var(--portrait-d);
+  --dim: var(--dim-d);
+}
+
+main:has([data-stills]) .chapter-still {
+  display: block;
+
+  & > div {
+    background: var(--portrait) var(--portrait-at) / cover no-repeat;
+
+    @media (orientation: landscape) and (width >= 35rem) {
+      background-image: var(--wide);
+      background-position: var(--wide-at);
+    }
+  }
+}
+
+/* Darkens the corners of the 3D picture. CSS costs nothing next to a shader pass. */
+.vignette,
+.chapter-still > div::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(100% 100% at 50% 50%, transparent 45%, rgb(0 0 0 / 0.35) 85%);
+}
+
+/* Dark behind the text only, so that it keeps 4.5:1 over pale cloud. Text is at the bottom of a narrow
+   screen and on the left of a wide one. */
+.scrim,
+.chapter-still > div::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--color-night) 25%, color-mix(in srgb, var(--color-night) 70%, transparent) 45%, transparent 70%);
+}
+
+.chapter-still > div::after {
+  opacity: calc(var(--dim) + 0.03);
+}
+
+@media (orientation: landscape) and (width >= 35rem) {
+  .scrim,
+  .chapter-still > div::after {
+    background: linear-gradient(to right, var(--color-night) 28%, color-mix(in srgb, var(--color-night) 75%, transparent) 43%, transparent 70%);
+  }
+}
+
+/* Over the live scene or its stills the bar is dark, and clear only at the very top. */
+body:has(main :is([data-live], [data-stills])) > header {
+  background-color: var(--color-night);
+  border-color: transparent;
+  color: var(--color-fuselage);
+
+  & a {
+    color: inherit;
+  }
+
+  &[data-top] {
+    background-color: transparent;
+  }
+}
+
+/* The flight, live or still, shows behind every chapter, so the text turns light. */
+main:has([data-live], [data-stills]) > section {
+  position: relative;
+  isolation: isolate;
+  background-color: transparent;
+  color: var(--color-fuselage);
+
+  & [data-date] {
+    color: var(--color-fuselage);
+  }
+
+  /* On a narrow screen the text scrolls up towards the aircraft and fades out first (flight/fade-text.ts). */
+  @media (orientation: portrait), (width < 35rem) {
+    & [data-column=""] {
+      opacity: var(--fade, 1);
+    }
+
+    /* Tab brings a link in low, where its column is still whole, not to the middle where it would fade. */
+    & [data-column=""] a {
+      scroll-margin-top: 80svh;
+    }
+
+    /* Project text starts above the reach of the darkening. */
+    & [data-card] {
+      background: var(--color-night);
+    }
+
+    /* Room for the aircraft above the intro and the project without a picture. Heights stay the same. */
+    & [data-slide="low"] {
+      align-items: flex-end;
+    }
+  }
+}
+
+/* A still does not fade its text, and the project intro scrolls up over the pictured aircraft. */
+@media (orientation: portrait), (width < 35rem) {
+  main:has([data-stills]) [data-slides] > div[data-slide] [data-column] {
+    margin-inline: -0.5rem;
+    padding: 0.75rem 0.5rem;
+    background: var(--color-night);
+  }
+
+  /* Padded whether or not the card shows, so that nothing moves when 3D gives way to stills. */
+  [data-card] {
+    margin-inline: -0.5rem;
+    padding: 0.75rem 0.5rem;
+  }
+}

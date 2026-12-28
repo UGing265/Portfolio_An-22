@@ -10,7 +10,7 @@ export function textColumns(): TextColumn[] {
   }));
 }
 
-/** globals.css applies `--fade` on narrow screens only. A fading link cannot be clicked or focused. */
+/** stills.css applies `--fade` on narrow screens only. A fading link cannot be clicked or focused. */
 export function fadeText(columns: TextColumn[], navbar: number) {
   const wide = window.matchMedia(WIDE_QUERY).matches;
   const { innerWidth: width, innerHeight: height } = window;

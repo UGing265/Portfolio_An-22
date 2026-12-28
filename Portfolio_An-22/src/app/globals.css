@@ -65,79 +65,6 @@
   }
 }
 
-/* Darkens the corners of the 3D picture. CSS costs nothing next to a shader pass. */
-.vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(100% 100% at 50% 50%, transparent 45%, rgb(0 0 0 / 0.35) 85%);
-}
-
-/* Dark behind the text only, so that it keeps 4.5:1 over pale cloud. Text is at the bottom of a narrow
-   screen and on the left of a wide one. */
-.scrim {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  pointer-events: none;
-  background: linear-gradient(to top, var(--color-night) 25%, color-mix(in srgb, var(--color-night) 70%, transparent) 45%, transparent 70%);
-}
-
-@media (orientation: landscape) and (width >= 35rem) {
-  .scrim {
-    background: linear-gradient(to right, var(--color-night) 28%, color-mix(in srgb, var(--color-night) 75%, transparent) 43%, transparent 70%);
-  }
-}
-
-/* Over the live scene the bar is dark, and clear only at the very top. */
-body:has(main [data-live]) > header {
-  background-color: var(--color-night);
-  border-color: transparent;
-  color: var(--color-fuselage);
-
-  & a {
-    color: inherit;
-  }
-
-  &[data-top] {
-    background-color: transparent;
-  }
-}
-
-/* The flight is live: it shows behind every chapter, so the text turns light. */
-main:has([data-live]) > section {
-  background-color: transparent;
-  color: var(--color-fuselage);
-
-  & [data-date] {
-    color: var(--color-fuselage);
-  }
-
-  /* On a narrow screen the text scrolls up towards the aircraft and fades out first (flight/fade-text.ts). */
-  @media (orientation: portrait), (width < 35rem) {
-    & [data-column=""] {
-      opacity: var(--fade, 1);
-    }
-
-    /* Tab brings a link in low, where its column is still whole, not to the middle where it would fade. */
-    & [data-column=""] a {
-      scroll-margin-top: 80svh;
-    }
-
-    /* Project text starts above the reach of the darkening. */
-    & [data-card] {
-      margin-inline: -0.5rem;
-      padding: 0.75rem 0.5rem;
-      background: var(--color-night);
-    }
-
-    /* Room for the aircraft above the intro and the project without a picture. Heights stay the same. */
-    & [data-slide="low"] {
-      align-items: flex-end;
-    }
-  }
-}
-
 /* A chapter's own screens: the project intro and each project. */
 [data-slide] {
   display: flex;
@@ -151,6 +78,11 @@ main:has([data-live]) > section {
   }
 }
 
+/* The project intro keeps a screen to itself even without motion: its still shows the aircraft. */
+div[data-slide] {
+  min-height: calc(100svh - 4rem);
+}
+
 @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
   .tilt {
     transform: perspective(60rem) rotateY(calc(var(--tilt-x, 0) * 8deg)) rotateX(calc(var(--tilt-y, 0) * -8deg));
@@ -158,27 +90,25 @@ main:has([data-live]) > section {
   }
 }
 
-/* The text keeps to its side of the flight. Set before the scene is live too: a page that changes height
-   when it goes live loses the position that "back" restores. */
-@media (prefers-reduced-motion: no-preference) {
-  main > section {
-    &:not([data-first], [data-slides]) {
-      @media (orientation: portrait), (width < 35rem) {
-        align-items: flex-end;
-        padding-bottom: 2.5rem;
+/* The text keeps to its side of the picture, live or still. It does not wait for either: a page that changes
+   height when one arrives loses the position that "back" restores. */
+main > section {
+  &:not([data-first], [data-slides]) {
+    @media (orientation: portrait), (width < 35rem) {
+      align-items: flex-end;
+      padding-bottom: 2.5rem;
+    }
+  }
+
+  &:not([data-first]) {
+    & [data-column] {
+      @media (orientation: landscape) and (width >= 35rem) {
+        width: min(24rem, 42vw);
       }
     }
 
-    &:not([data-first]) {
-      & [data-column] {
-        @media (orientation: landscape) and (width >= 35rem) {
-          width: min(24rem, 42vw);
-        }
-      }
-
-      & h2 {
-        font-size: clamp(2.5rem, 6vw, 4.5rem);
-      }
+    & h2 {
+      font-size: clamp(2.5rem, 6vw, 4.5rem);
     }
   }
 }

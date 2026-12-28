@@ -1,3 +1,4 @@
+import { ChapterStill } from "@/components/flight/chapter-still";
 import type { Chapter as ChapterContent } from "@/content/chapters";
 
 const tones: Record<ChapterContent["tone"], string> = {
@@ -59,6 +60,7 @@ export function Chapter({ chapter, isFirst, media, slides }: ChapterProps) {
       } ${tones[tone]}`}
     >
       {media}
+      <ChapterStill chapterId={id} />
       {slides ? (
         <>
           <div data-slide="low">{column}</div>

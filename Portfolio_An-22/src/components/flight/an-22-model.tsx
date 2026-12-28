@@ -1,7 +1,7 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { Color, Mesh, Texture, type Group, type Material, type Object3D } from "three";
+import { Color, Mesh, Texture, type Camera, type Group, type Material, type Object3D, type Scene, type WebGLRenderer } from "three";
 import type { Flight } from "./framing";
 import type { Look } from "./looks";
 import { FORWARD, MODEL_URL } from "./scene-constants";
@@ -45,6 +45,21 @@ function disposeTree(root: Object3D) {
   });
 }
 
+/** Draws everything once, hidden or not, so no shader is compiled or uploaded mid-scroll. */
+function warmUp(gl: WebGLRenderer, scene: Scene, camera: Camera) {
+  const hidden: Object3D[] = [];
+  const culled: Object3D[] = [];
+  scene.traverse((object) => {
+    if (!object.visible) hidden.push(object);
+    if (object.frustumCulled) culled.push(object);
+    object.visible = true;
+    object.frustumCulled = false;
+  });
+  gl.render(scene, camera);
+  for (const object of hidden) object.visible = false;
+  for (const object of culled) object.frustumCulled = true;
+}
+
 export function An22Model({ look, still, flight, step, onReady }: An22ModelProps) {
   // No Draco (its decoder would come from a CDN). Meshopt's decoder is bundled with the app.
   const { scene } = useGLTF(MODEL_URL, false, true);
@@ -62,7 +77,7 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
   // Frees GPU memory. The parsed model stays cached; three uploads it again if it is shown again.
   useEffect(() => () => disposeTree(scene), [scene]);
 
-  useFrame((_, rawDelta) => {
+  useFrame(({ gl, scene: world, camera }, rawDelta) => {
     // The first frame after a pause reports the whole pause.
     const delta = Math.min(rawDelta, 0.05);
     const root = group.current;
@@ -103,6 +118,8 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
       propeller.rotation.x += direction * (shot?.spin ?? PARKED_SPIN) * delta;
     }
 
+    // The landing only, before it is shown.
+    if (flight && frames.current === 0) warmUp(gl, world, camera);
     // Report on the second frame, when the first one with the model is on screen.
     if (frames.current < 2 && ++frames.current === 2) onReady();
   });

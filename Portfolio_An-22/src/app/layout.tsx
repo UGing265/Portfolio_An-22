@@ -5,6 +5,7 @@ import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteNavbar } from "@/components/ui/site-navbar";
 import { site } from "@/content/site";
 import "./globals.css";
+import "./stills.css";
 
 const saira = Saira_Extra_Condensed({
   subsets: ["vietnamese", "latin"],

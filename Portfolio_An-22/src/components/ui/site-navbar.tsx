@@ -42,7 +42,7 @@ export function SiteNavbar() {
   if (path === "/xem-canh") return null;
 
   return (
-    // Over the live scene, globals.css makes the bar dark, and clear only while `data-top`.
+    // Over the live scene, stills.css makes the bar dark, and clear only while `data-top`.
     <header
       data-top={top || undefined}
       className={`fixed inset-x-0 top-0 z-10 h-16 border-b px-6 transition-colors duration-200 ${

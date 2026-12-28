@@ -1,6 +1,7 @@
 // node scripts/check-flight-plan.mjs
 import assert from "node:assert/strict";
 import { CAMERA_POSITION, LAST_CHAPTER, progressAt, shotAt, textOpacity, VIEWS } from "../src/components/flight/framing.ts";
+import { frameDue, STILLS_STEP, tooSlow } from "../src/components/flight/frame-rate.ts";
 
 // At the top of the page the picture is the parked one.
 const parked = shotAt(0);
@@ -33,4 +34,19 @@ for (const [rest, aspect] of [[0.62, 375 / 812], [0.5, 360 / 640]]) {
   const half = textOpacity(0.46, rest, aspect);
   assert.ok(half > 0 && half < 1);
 }
+// Frame pacing: about 60 draws a second whatever the display, and a hitch never steps a device down.
+for (const hz of [60, 90, 144, 240]) {
+  let due = 0;
+  let drawn = 0;
+  for (let tick = 0; tick < hz * 10; tick++) {
+    const next = frameDue((tick * 1000) / hz, due);
+    if (next !== null) [due, drawn] = [next, drawn + 1];
+  }
+  assert.ok(Math.abs(drawn / 10 - 60) < 2, `${drawn / 10} fps at ${hz} Hz`);
+}
+const gaps = (ms, hitches = 0) => Array.from({ length: 100 }, (_, i) => (i < hitches ? 300 : ms));
+assert.ok(!tooSlow(gaps(16.7, 8), 0), "hitches alone");
+assert.ok(tooSlow(gaps(30), 0) && tooSlow(gaps(30), 1), "33 fps leaves the first two steps");
+assert.ok(!tooSlow(gaps(45), STILLS_STEP - 1) && tooSlow(gaps(60), STILLS_STEP - 1), "3D is given up under 20 fps");
+
 console.log("flight plan: ok");

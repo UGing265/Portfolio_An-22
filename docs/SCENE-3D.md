@@ -43,10 +43,23 @@ Cánh quạt đang gộp chung mesh với phần khác. Thử tách theo vị tr
 ## Giới hạn
 
 - Mục tiêu 60 fps trên laptop phổ thông, tối thiểu 30 fps trên điện thoại tầm trung.
+- Vẽ tối đa khoảng 60 khung mỗi giây trên mọi màn hình, để máy đỡ nóng (`frame-loop.tsx`).
 - Dưới 100 draw call mỗi khung hình.
-- Độ phân giải render tối đa 2x trên máy tính, 1.5x trên điện thoại.
-- Dừng render khi khung 3D ra khỏi màn hình hoặc tab bị ẩn.
-- Bật giảm chuyển động hoặc không có WebGL: dùng ảnh tĩnh chụp từ chính các cảnh này.
+- Độ phân giải render (pixel ratio) tối đa 1.5x, trên mọi thiết bị.
+- Tab bị ẩn thì trình duyệt ngừng vẽ.
+- Máy yếu hạ từng bậc, không tăng lại trong một lần ghé thăm (`frame-rate.ts`): pixel ratio 1; rồi 0.75, bỏ bóng đổ, bớt mây; vẫn dưới khoảng 20 fps thì đổi sang ảnh tĩnh.
+- Bật giảm chuyển động, bật tiết kiệm dữ liệu hoặc không có WebGL: dùng ảnh tĩnh chụp từ chính các cảnh này, không tải three.js và mô hình.
+- Cảnh 3D bị lỗi giữa chừng: cũng đổi sang ảnh tĩnh (lúc này three.js và mô hình có thể đã tải rồi).
+
+## Ảnh tĩnh
+
+Mỗi kiểu màu `a` đến `d` có 5 cảnh, mỗi cảnh một ảnh ngang và một ảnh dọc, nằm ở `public/images/an-22-<kiểu>-<cảnh>[-portrait].webp`. Sửa cảnh 3D xong thì chụp lại, trong thư mục app:
+
+1. `npm run build`, rồi `npx next start -p <cổng>`. Server chỉ thấy ảnh có sẵn lúc khởi động, nên chụp xong phải khởi động lại.
+2. `node scripts/capture-stills.mjs http://localhost:<cổng>`. Thêm chữ cái kiểu màu ở cuối (ví dụ `d`) nếu chỉ chụp lại kiểu đó.
+3. Mở xem từng ảnh.
+
+Script cần Microsoft Edge (đường dẫn khác thì đặt `EDGE_PATH`), mỗi ảnh được nén để không quá khoảng 40 KB.
 
 ## Để dành
 
