@@ -11,6 +11,7 @@
 }
 
 .lot-tint,
+.lot-lines,
 .lot-spine {
   display: none;
 }
@@ -44,6 +45,7 @@
     flex-direction: row;
     min-height: 32rem;
     overflow-x: auto;
+    container-type: inline-size;
   }
 
   .lot {
@@ -78,7 +80,7 @@
 
   .lot-shot .cover img {
     object-position: var(--rest);
-    filter: grayscale(calc(1 - var(--open))) brightness(calc(0.5 + var(--open) * 0.5));
+    filter: grayscale(calc(1 - var(--open))) brightness(calc(var(--dim) + var(--open) * (1 - var(--dim))));
   }
 
   .lot:is(:hover, :focus-within, :first-child) .cover img {
@@ -97,6 +99,20 @@
     background: var(--color-cobalt);
     mix-blend-mode: multiply;
     opacity: calc(1 - var(--open));
+  }
+
+  /* Contour lines in the set's cobalt, over a picture that only shows once the strip opens. */
+  .lot-lines {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--color-cobalt) 50%, var(--color-night));
+    opacity: calc(1 - var(--open));
+
+    & path {
+      stroke: var(--color-sky);
+      stroke-opacity: 0.35;
+    }
   }
 
   .lot-spine {
@@ -120,6 +136,13 @@
     padding-block: 1rem 0;
     opacity: var(--open);
   }
+
+  /* The first strip touches the window's edge: its words start under the wordmark. */
+  .lot:first-child .lot-info {
+    width: min(48rem, 55vw);
+    /* Capped, so very wide screens keep room for the words. */
+    padding-left: min(max(1.5rem, (100cqi - 64rem) / 2), min(48rem, 55vw) - 20rem);
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -130,6 +153,7 @@
   .lot-shot,
   .lot-shot .cover img,
   .lot-tint,
+  .lot-lines,
   .lot-spine,
   .lot-info {
     transition:

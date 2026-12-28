@@ -1,16 +1,25 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { lotNumber } from "./lot-strip";
-import { ProjectCover } from "./project-cover";
+import { coverImage, CROPS, ProjectCover } from "./project-cover";
+import { ProjectStage } from "./project-stage";
 
-/** The top of a project's page: its picture across the window, the name on a night plate that cuts into it. */
+/**
+ * The top of a project's page. A photograph or contour cover fills the window and the name plate cuts into it;
+ * a screenshot stands whole on its contour lines, with the name below it.
+ */
 export function ProjectHero({ project, index }: { project: Project; index: number }) {
-  const { title, summary, badge, role } = project;
+  const { slug, title, summary, badge, role } = project;
+  const screenshot = CROPS[slug]?.screenshot ? coverImage(project) : undefined;
   return (
     <header className="pt-16">
-      <ProjectCover project={project} preload sizes="(max-aspect-ratio: 1/1) 220vw, 100vw" className="h-[clamp(14rem,62svh,44rem)]" />
-      <div className="relative mx-auto max-w-5xl px-6">
-        <div className="-mt-16 inline-block max-w-full bg-night pt-5 pr-8 sm:-mt-24 sm:-ml-6 sm:pl-6">
+      {screenshot ? (
+        <ProjectStage seed={slug} image={screenshot} preload />
+      ) : (
+        <ProjectCover project={project} preload sizes="(max-aspect-ratio: 1/1) 220vw, 100vw" className="h-[clamp(14rem,62svh,44rem)]" />
+      )}
+      <div className="relative mx-auto max-w-[67rem] px-6">
+        <div className={screenshot ? "pt-8" : "-mt-16 inline-block max-w-full bg-night pt-5 pr-8 sm:-mt-24 sm:-ml-6 sm:pl-6"}>
           <p className="flex flex-wrap items-center gap-x-4 font-mono text-sm">
             <Link href="/projects" className="py-1 text-sky underline underline-offset-4">
               Dự án

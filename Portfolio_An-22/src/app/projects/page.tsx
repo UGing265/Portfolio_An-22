@@ -13,7 +13,7 @@ export default function ProjectsPage() {
   return (
     <div className="bg-night text-fuselage">
       <div className="flex min-h-svh flex-col pt-16">
-        <header className="mx-auto flex w-full max-w-5xl flex-wrap items-baseline gap-x-5 px-6 pb-4">
+        <header className="mx-auto flex w-full max-w-[67rem] flex-wrap items-baseline gap-x-5 px-6 pb-4">
           <h1 className="font-display text-5xl font-bold uppercase leading-[1.2]">Dự án</h1>
           <p className="text-sky">{intro}</p>
         </header>

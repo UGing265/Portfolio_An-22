@@ -1,11 +1,12 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { lotNumber } from "./lot-strip";
-import { ProjectCover } from "./project-cover";
+import { coverImage, CROPS, ProjectCover } from "./project-cover";
 import { ProjectHero } from "./project-hero";
 import { ProjectLinks } from "./project-links";
 import { ProjectSection } from "./project-section";
 import { PhoneShots, ProjectShots } from "./project-shots";
+import { ProjectStage } from "./project-stage";
 
 type ProjectDetailProps = {
   project: Project;
@@ -16,15 +17,27 @@ type ProjectDetailProps = {
 
 export function ProjectDetail({ project, index, next, nextIndex }: ProjectDetailProps) {
   const { stack, context, problems, solution, does, howBuilt, images = [] } = project;
-  const wide = images.filter((image) => image.width >= image.height);
+  // A screenshot the top already shows whole is not shown again below.
+  const shownAbove = CROPS[project.slug]?.screenshot ? coverImage(project) : undefined;
+  const nextScreenshot = CROPS[next.slug]?.screenshot ? coverImage(next) : undefined;
+  const wide = images.filter((image) => image.width >= image.height && image !== shownAbove);
   const phones = images.filter((image) => image.height > image.width);
   // Spread the screenshots over the story: after the context, after the solution, after the features.
   const third = Math.ceil(wide.length / 3);
 
+  const nextName = (
+    <>
+      <span className="block font-mono text-sm text-sky">Dự án tiếp theo, {lotNumber(nextIndex)}</span>
+      <span className="block text-balance font-display text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.15] underline-offset-8 group-hover:underline">
+        {next.title}
+      </span>
+    </>
+  );
+
   return (
     <div className="bg-night text-fuselage">
       <ProjectHero project={project} index={index} />
-      <div className="mx-auto max-w-5xl px-6 pb-20">
+      <div className="mx-auto max-w-[67rem] px-6 pb-20">
         <ProjectSection label="Bối cảnh">
           <p>{context}</p>
         </ProjectSection>
@@ -70,13 +83,21 @@ export function ProjectDetail({ project, index, next, nextIndex }: ProjectDetail
 
       <nav aria-label="Dự án tiếp theo">
         <Link href={`/projects/${next.slug}`} className="ringed group relative block">
-          <ProjectCover project={next} sizes="(max-aspect-ratio: 1/1) 220vw, 100vw" className="h-[clamp(16rem,55svh,36rem)]" />
-          <span className="absolute bottom-0 left-0 block max-w-full bg-night py-4 pr-8 pl-6">
-            <span className="block font-mono text-sm text-sky">Dự án tiếp theo, {lotNumber(nextIndex)}</span>
-            <span className="block text-balance font-display text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.15] underline-offset-8 group-hover:underline">
-              {next.title}
-            </span>
-          </span>
+          {nextScreenshot ? (
+            <>
+              <span className="mx-auto block max-w-[67rem] px-6 pb-6">{nextName}</span>
+              <ProjectStage seed={next.slug} image={nextScreenshot} decorative />
+              <span className="block h-10" />
+            </>
+          ) : (
+            <>
+              <ProjectCover project={next} sizes="(max-aspect-ratio: 1/1) 220vw, 100vw" className="h-[clamp(16rem,55svh,36rem)]" />
+              {/* The plate starts at the window's edge, its words under the wordmark. */}
+              <span className="absolute bottom-0 left-0 block max-w-full bg-night py-4 pr-8 pl-[max(1.5rem,calc((100%-64rem)/2))]">
+                {nextName}
+              </span>
+            </>
+          )}
         </Link>
       </nav>
     </div>

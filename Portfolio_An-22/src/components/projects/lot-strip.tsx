@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@/content/projects";
-import { ProjectCover } from "./project-cover";
+import { ContourCover } from "@/components/ui/contour-cover";
+import { CROPS, ProjectCover } from "./project-cover";
 
 export const lotNumber = (index: number) => `Lô ${String(index + 1).padStart(2, "0")}`;
 
@@ -18,8 +19,10 @@ export function LotStrip({ project, index }: { project: Project; index: number }
         className="ringed relative block h-full"
       >
         <div className="lot-shot">
-          <ProjectCover project={project} preload={index === 0} sizes="(min-width: 48rem) 70rem, 100vw" className="h-full" />
-          <div aria-hidden className="lot-tint" />
+          <ProjectCover project={project} preload={index === 0} sizes="(min-width: 48rem) 70rem, 100vw" className="h-full">
+            <div aria-hidden className="lot-tint" />
+            {CROPS[slug]?.restLines && <ContourCover seed={slug} className="lot-lines" />}
+          </ProjectCover>
         </div>
 
         {/* The resting strip's label; the block below says the same to screen readers. */}
