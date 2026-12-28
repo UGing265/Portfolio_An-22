@@ -1,11 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useState, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { flight } from "@/content/flight";
 import { StaticFlight } from "./static-flight";
 import { STILLS_STEP } from "./frame-rate";
 import { useDragRotation } from "./use-drag-rotation";
+import { useLoadingCover } from "./use-loading-cover";
 
 // three.js is downloaded only when this renders.
 const FlightCanvas = dynamic(() => import("./flight-canvas"), { ssr: false });
@@ -54,14 +55,20 @@ export function FlightStage({ className }: { className: string }) {
   const [failed, setFailed] = useState(false);
   const [quality, setQuality] = useState(() => visitStep);
   const { step, handlers } = useDragRotation();
-  const onReady = useCallback(() => setReady(true), []);
+  const show = useCallback(() => setReady(true), []);
   const onFail = useCallback(() => setFailed(true), []);
   const onSlow = useCallback(() => setQuality((taken) => (visitStep = taken + 1)), []);
 
-  const stills = enabled === false || failed || quality >= STILLS_STEP;
-  const running = !!enabled && !stills;
+  const gaveUp = enabled === false || failed || quality >= STILLS_STEP;
+  const running = !!enabled && !gaveUp;
   const live = running && ready;
   if (!running && ready) setReady(false);
+  const { late, onReady } = useLoadingCover(running, ready, show);
+  // The stills also stand in while a slow scene is still on its way.
+  const stills = gaveUp || (late && !ready);
+  useEffect(() => {
+    if (gaveUp) delete document.documentElement.dataset.loading;
+  }, [gaveUp]);
 
   return (
     <div

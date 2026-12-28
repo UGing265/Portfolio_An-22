@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Be_Vietnam_Pro, JetBrains_Mono, Saira_Extra_Condensed } from "next/font/google";
+import { COVER_SCRIPT } from "@/components/flight/loading-cover";
 import { lookForHour } from "@/components/flight/look-hours";
 import { SiteFooter } from "@/components/ui/site-footer";
 import { SiteNavbar } from "@/components/ui/site-navbar";
@@ -9,6 +10,7 @@ import "./stills.css";
 import "./shots.css";
 import "./hold.css";
 import "./overview.css";
+import "./loading.css";
 
 const saira = Saira_Extra_Condensed({
   subsets: ["vietnamese", "latin"],
@@ -42,6 +44,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="vi" className={`${saira.variable} ${beVietnam.variable} ${jetBrains.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: setLook }} />
+        <script dangerouslySetInnerHTML={{ __html: COVER_SCRIPT }} />
       </head>
       <body>
         <a

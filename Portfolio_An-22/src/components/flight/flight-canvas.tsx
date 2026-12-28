@@ -1,5 +1,6 @@
 import { Canvas } from "@react-three/fiber";
 import { useState } from "react";
+import { DefaultLoadingManager } from "three";
 import { FlightScene, MAX_DPR } from "./flight-scene";
 import { FlightRig } from "./flight-rig";
 import { FrameLoop } from "./frame-loop";
@@ -10,6 +11,11 @@ import { useScrollFlight } from "./use-scroll-flight";
 
 /** Pixel ratio at each step down for a slow device (frame-rate.ts). */
 const DPR: (number | [number, number])[] = [[1, MAX_DPR], 1, 0.75];
+
+// The cover's line (loading.css): four tenths for this chunk, then what the scene has loaded.
+const loaded = (share: number) => document.documentElement.style.setProperty("--loaded", String(share));
+loaded(0.4);
+DefaultLoadingManager.onProgress = (_url, done, total) => loaded(0.4 + (0.5 * done) / total);
 
 type FlightCanvasProps = {
   drag: (delta: number) => number;

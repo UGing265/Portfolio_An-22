@@ -1,4 +1,5 @@
 import { FlightStage } from "@/components/flight/flight-stage";
+import { LoadingCover } from "@/components/flight/loading-cover";
 import { LAST_SHOT } from "@/components/flight/framing";
 import { Chapter } from "@/components/landing/chapter";
 import { ProjectSlides } from "@/components/landing/project-slides";
@@ -15,7 +16,7 @@ const leads: Record<string, { at: number; hold: number; top: string }> = {
 };
 
 export default function HomePage() {
-  return chapters.map((chapter, index) => (
+  const list = chapters.map((chapter, index) => (
     <Chapter
       key={chapter.id}
       chapter={chapter}
@@ -27,4 +28,10 @@ export default function HomePage() {
       slides={chapter.id === "du-an" && <ProjectSlides />}
     />
   ));
+  return (
+    <>
+      <LoadingCover />
+      {list}
+    </>
+  );
 }

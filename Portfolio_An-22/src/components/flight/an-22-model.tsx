@@ -154,7 +154,8 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
       const { every, spool, hurry } = MOTION.engines;
       const { progress, target } = flight.current;
       if (sinceStart.current < 0) sinceStart.current = progress > 0.05 ? 3 * every + spool : 0;
-      else sinceStart.current += delta * (target > 0.05 ? hurry : 1);
+      // Not behind the loading cover: the engines start as it lifts.
+      else if (document.documentElement.dataset.loading !== "") sinceStart.current += delta * (target > 0.05 ? hurry : 1);
     }
     for (const propeller of still ? [] : propellers.current) {
       // Front and rear propellers of each engine turn in opposite directions.
