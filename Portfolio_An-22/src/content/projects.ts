@@ -25,6 +25,13 @@ export type Project = {
   images?: ProjectImage[];
 };
 
+/** The screenshot the landing shows for each project, and the phone one that sits on its corner. */
+export const PICTURES: Record<string, { screen: string; phone?: string }> = {
+  recipehub: { screen: "recipehub-recipe" },
+  "ma6-debt": { screen: "ma6-debt-app-dashboard", phone: "ma6-debt-phone-dashboard" },
+  vchibi: { screen: "vchibi-app" },
+};
+
 export const projects: Project[] = [
   {
     slug: "recipehub",

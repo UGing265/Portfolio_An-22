@@ -2,8 +2,10 @@ import { useThree } from "@react-three/fiber";
 import { Suspense, useLayoutEffect } from "react";
 import type { RefObject } from "react";
 import { An22Model } from "./an-22-model";
+import { CargoHold } from "./cargo-hold";
 import { Clouds } from "./clouds";
-import type { Flight } from "./framing";
+import { PassSmoke } from "./pass-smoke";
+import type { Flight } from "./flight-motion";
 import type { Look } from "./looks";
 import { Runway } from "./runway";
 import { Scenery } from "./scenery";
@@ -31,6 +33,7 @@ type FlightSceneProps = {
 export function FlightScene({ look, landing, still, lite, flight, step, onReady }: FlightSceneProps) {
   const get = useThree((state) => state.get);
 
+  // The landing's rig sets it every frame.
   useLayoutEffect(() => {
     get().gl.toneMappingExposure = look.exposure;
   }, [get, look]);
@@ -40,11 +43,16 @@ export function FlightScene({ look, landing, still, lite, flight, step, onReady 
       {/* Remounted on a look change: shader uniforms and the environment map are built once. */}
       <group key={look.name}>
         <SkyEnvironment look={look} lite={lite} />
-        <group name="world">
-          <Scenery look={look} landing={landing} />
-          <Runway look={look} dimTextSide={landing} flight={flight} />
+        {flight && <CargoHold look={look} flight={flight} />}
+        {/* Dropped while the camera is in the hold. */}
+        <group name="outside">
+          <group name="world">
+            <Scenery look={look} landing={landing} />
+            <Runway look={look} dimTextSide={landing} flight={flight} />
+          </group>
+          {flight && <Clouds look={look} lite={lite} flight={flight} />}
+          {flight && <PassSmoke look={look} lite={lite} flight={flight} />}
         </group>
-        {flight && <Clouds look={look} lite={lite} flight={flight} />}
       </group>
       <fog attach="fog" args={[look.fog.color, look.fog.near, look.fog.far]} />
       <Suspense fallback={null}>

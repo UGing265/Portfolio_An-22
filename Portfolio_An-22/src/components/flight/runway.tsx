@@ -1,7 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Color, CustomBlending, OneFactor, Vector2, ZeroFactor, type InstancedMesh, type Points } from "three";
-import { CAMERA_POSITION, lampsInSight, WIDE_QUERY, type Flight } from "./framing";
+import type { Flight } from "./flight-motion";
+import { CAMERA_POSITION, lampsInSight, WIDE_QUERY } from "./framing";
 import { Halos } from "./halos";
 import { createLamps, HALF_WIDTH, LIGHT_SPACING, LIGHT_Z, placeLamps, setLamps, TEXT_SIDE } from "./lamps";
 import type { Look } from "./looks";

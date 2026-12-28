@@ -42,7 +42,7 @@ function Choice<T extends string>({ label, options, current, onPick }: ChoicePro
           type="button"
           aria-pressed={option.id === current}
           onClick={() => onPick(option.id)}
-          className={`${button} ${option.id === current ? "bg-prop text-night" : "bg-fuselage/10"}`}
+          className={`${button} ${option.id === current ? "bg-sky text-night" : "bg-fuselage/10"}`}
         >
           {option.label}
         </button>

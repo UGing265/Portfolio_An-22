@@ -12,7 +12,6 @@
   --color-sky: #8fb4d9;
   --color-night: #0b111c;
   --color-steel: #55606e;
-  --color-prop: #f5c518;
 }
 
 @theme inline {
@@ -92,8 +91,37 @@ div[data-slide] {
 
 /* The text keeps to its side of the picture, live or still. It does not wait for either: a page that changes
    height when one arrives loses the position that "back" restores. */
+/* Where the shot puts the text (flight/framing.ts). Narrow screens keep it at the bottom. */
+@media (orientation: landscape) and (width >= 35rem) {
+  [data-side="right"] [data-column] {
+    margin-left: auto;
+    margin-right: 0;
+  }
+
+  [data-side="right"] > [data-column],
+  :is(section, [data-slide])[data-side] > div > [data-column] {
+    justify-self: auto;
+  }
+
+  :is(section, [data-slide])[data-side="center"] [data-column] {
+    width: min(60rem, 90vw);
+    margin-inline: auto;
+    text-align: center;
+
+    & p {
+      margin-inline: auto;
+    }
+  }
+
+  section[data-side="center"]:not([data-first], [data-lead]) {
+    align-items: flex-start;
+    padding-top: 8rem;
+  }
+
+}
+
 main > section {
-  &:not([data-first], [data-slides]) {
+  &:not([data-first], [data-slides], [data-lead]) {
     @media (orientation: portrait), (width < 35rem) {
       align-items: flex-end;
       padding-bottom: 2.5rem;
@@ -111,4 +139,27 @@ main > section {
       font-size: clamp(2.5rem, 6vw, 4.5rem);
     }
   }
+}
+
+/* The main button is the inverse of what is behind it: white on dark unless a light background sets these.
+   The focus ring takes the button's colour, so it shows against the page. */
+@layer components {
+  .primary-button {
+    background-color: var(--button, var(--color-fuselage));
+    color: var(--button-text, var(--color-night));
+
+    &:hover {
+      background-color: var(--button-hover, var(--color-sky));
+    }
+
+    &:focus-visible {
+      outline-color: var(--button, var(--color-fuselage));
+    }
+  }
+}
+
+@utility on-light {
+  --button: var(--color-night);
+  --button-text: var(--color-fuselage);
+  --button-hover: var(--color-cobalt);
 }

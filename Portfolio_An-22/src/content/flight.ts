@@ -6,6 +6,6 @@ export const flight = {
     "nhung-buoc-dau": { name: "takeoff", shot: 1, alt: "Máy bay An-22 vừa rời đường băng." },
     "khong-thay-duong": { name: "cloud", shot: 2, alt: "Máy bay An-22 bay trong mây mù." },
     "du-an": { name: "cruise", shot: 3, alt: "Máy bay An-22 bay bằng trên biển mây." },
-    "chua-ha-canh": { name: "away", shot: 4, alt: "Máy bay An-22 bay xa dần trên biển mây." },
+    "chua-ha-canh": { name: "away", shot: 9, alt: "Máy bay An-22 bay xa dần trên biển mây." },
   } as Record<string, { name: string; shot: number; alt: string }>,
 };

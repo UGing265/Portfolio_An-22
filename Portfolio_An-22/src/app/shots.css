@@ -1,0 +1,128 @@
+/* Scroll length the shots need, and the last chapter's closing screen. */
+
+/* Room on the scroll for the dolly zoom, and for the quiet and the flypast of the last chapter. */
+@media (prefers-reduced-motion: no-preference) {
+  div[data-slide][data-hold] {
+    padding-block: 0;
+    min-height: 130svh;
+    align-items: flex-start;
+
+    & > div {
+      position: sticky;
+      top: 4rem;
+      display: flex;
+      height: calc(100svh - 4rem);
+      align-items: flex-end;
+      padding-bottom: 10svh;
+    }
+  }
+
+  main > section[data-lead] {
+    min-height: 300svh;
+    /* A link to the chapter lands on its text, at the far end. */
+    scroll-margin-top: calc(-200svh - 4rem);
+  }
+
+  main > section[data-finale] {
+    min-height: 300svh;
+    scroll-margin-top: calc(-200svh - 4rem);
+  }
+}
+
+main > section[data-lead] {
+  position: relative;
+  align-items: flex-end;
+  padding-block: 0;
+
+  & > div[data-progress] {
+    min-height: calc(100svh - 4rem);
+    display: flex;
+    align-items: center;
+
+    @media (orientation: portrait), (width < 35rem) {
+      align-items: flex-end;
+      padding-bottom: 2.5rem;
+    }
+  }
+}
+
+/* The cloud chapter's text stays above the aircraft. */
+@media (orientation: landscape) and (width >= 35rem) {
+  main > section[data-lead][data-side="center"]:not([data-finale]) > div[data-progress] {
+    align-items: flex-start;
+    padding-top: 4rem;
+  }
+}
+
+main > section[data-finale] {
+  & [data-column] {
+    text-align: center;
+    transition: opacity 1.4s ease;
+
+    & p {
+      margin-inline: auto;
+    }
+  }
+
+  /* The closing picture: the text rests on the cloud sea, in the lower half. */
+  @media (orientation: landscape) and (width >= 35rem) {
+    & > div[data-progress] {
+      align-items: flex-end;
+      padding-bottom: 4svh;
+    }
+
+    & [data-column] {
+      width: min(64rem, 90vw);
+      margin-inline: auto;
+    }
+
+    & h2 {
+      font-size: min(clamp(3rem, 7vw, 6.5rem), 11svh);
+    }
+  }
+}
+
+/* Faded, never blocked: the links work at once, and Tab shows them. */
+main:has([data-live]) > section[data-finale][data-waiting] [data-column]:not(:focus-within) {
+  opacity: 0;
+}
+
+/* The opening text sits in the calm sky, above the wing and the buildings. */
+@media (orientation: landscape) and (width >= 35rem) and (height > 31rem) {
+  main > section[data-first] {
+    justify-content: flex-start;
+    padding-top: calc(4rem + 9svh);
+  }
+}
+
+/* Text that holds its place while its shot rests (flight/fade-text.ts). Tab always shows it. */
+main [data-column][data-pinned] {
+  z-index: 1;
+  opacity: var(--fade, 1);
+  /* A fast flick still fades. */
+  transition: opacity 0.45s;
+
+  &:focus-within {
+    opacity: 1;
+  }
+}
+
+/* Room after each chapter's text: a whole screen of scroll fully visible, then the slow fade. */
+@media (orientation: landscape) and (width >= 35rem) and (prefers-reduced-motion: no-preference) {
+  main:not(:has([data-stills])) {
+    & > section:not([data-slides], [data-lead]),
+    & > section[data-lead]:not([data-finale]) > div[data-progress],
+    & div[data-slide][data-hold] {
+      margin-bottom: 140svh;
+    }
+
+    & > section[data-lead]:not([data-finale]) {
+      min-height: 440svh;
+    }
+
+    /* The dolly zoom ends after the line about the projects has had its time. */
+    & div[data-slide][data-hold] > span[data-progress] {
+      top: 180svh;
+    }
+  }
+}

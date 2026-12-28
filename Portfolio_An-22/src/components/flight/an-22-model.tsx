@@ -1,16 +1,16 @@
 import { useGLTF } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useLayoutEffect, useRef, type RefObject } from "react";
-import { Color, Mesh, Texture, type Camera, type Group, type Material, type Object3D, type Scene, type WebGLRenderer } from "three";
-import type { Flight } from "./framing";
+import { Color, Mesh, Texture, type Camera, type Group, type Material, type Object3D, type Scene, type WebGLRenderer, Box3, CircleGeometry, DoubleSide, MeshBasicMaterial } from "three";
+import { AircraftLights } from "./aircraft-lights";
+import { drift, engineAt, type Flight } from "./flight-motion";
+import { MOTION } from "./framing";
 import type { Look } from "./looks";
-import { FORWARD, MODEL_URL } from "./scene-constants";
+import { MODEL_URL } from "./scene-constants";
 
 const PARKED_SPIN = 1.6; // radians per second
+const ENGINES = ["left-outer", "left-inner", "right-inner", "right-outer"]; // the order they start in
 const GEAR_TRAVEL = 2.4; // how far a leg slides up into the hull
-const AWAY_DISTANCE = 300;
-// Yaw that points the nose (model -X) the way the landing camera looks.
-const AWAY_YAW = Math.atan2(FORWARD[1], -FORWARD[0]);
 
 type An22ModelProps = {
   look: Look;
@@ -20,14 +20,19 @@ type An22ModelProps = {
   onReady: () => void;
 };
 
-/** A thin lit edge on surfaces that face up or sideways, so the outline stands off the night sky. */
-function addEdgeLight(material: Material, edgeColor: { value: Color }) {
+/**
+ * A thin lit edge on surfaces that face up or sideways, so the outline stands off the night sky.
+ * `shade` darkens the whole aircraft where it stands behind a project's picture.
+ */
+function addEdgeLight(material: Material, edgeColor: { value: Color }, shade: { value: number }) {
   material.onBeforeCompile = (shader) => {
     shader.uniforms.edgeColor = edgeColor;
-    shader.fragmentShader = `uniform vec3 edgeColor;\n${shader.fragmentShader}`.replace(
+    shader.uniforms.shade = shade;
+    shader.fragmentShader = `uniform vec3 edgeColor;\nuniform float shade;\n${shader.fragmentShader}`.replace(
       "#include <opaque_fragment>",
       `float grazing = pow(1.0 - saturate(dot(normal, normalize(vViewPosition))), 3.0);
       outgoingLight += edgeColor * grazing * smoothstep(-0.1, 0.5, transformDirectionByInverseViewMatrix(normal, viewMatrix).y);
+      outgoingLight *= shade;
       #include <opaque_fragment>`,
     );
   };
@@ -43,6 +48,27 @@ function disposeTree(root: Object3D) {
       material.dispose();
     }
   });
+}
+
+/** A faint disc the size of the blades, turning with them. */
+function blurDisc(propeller: Object3D) {
+  const box = new Box3();
+  for (const child of propeller.children.length ? propeller.children : [propeller]) {
+    if (!(child instanceof Mesh)) continue;
+    child.geometry.computeBoundingBox();
+    // The model is quantized: a mesh's size is in its own scale.
+    child.updateMatrix();
+    box.union(child.geometry.boundingBox!.clone().applyMatrix4(child.matrix));
+  }
+  if (propeller instanceof Mesh) {
+    propeller.geometry.computeBoundingBox();
+    box.union(propeller.geometry.boundingBox!);
+  }
+  const radius = Math.max(box.max.y, box.max.z, -box.min.y, -box.min.z);
+  const disc = new Mesh(new CircleGeometry(radius, 24), new MeshBasicMaterial({ color: "#2a313c", transparent: true, opacity: 0, depthWrite: false, side: DoubleSide }));
+  disc.name = "blur";
+  disc.rotation.y = Math.PI / 2;
+  return disc;
 }
 
 /** Draws everything once, hidden or not, so no shader is compiled or uploaded mid-scroll. */
@@ -67,8 +93,10 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
   const propellers = useRef<Object3D[]>([]);
   const gear = useRef<{ leg: Object3D; down: number }[]>([]);
   const frames = useRef(0);
+  const sinceStart = useRef(-1);
   // Shared by every material's shader, so a new look recolours the edge without recompiling.
   const edgeColor = useRef({ value: new Color() });
+  const shade = useRef({ value: 1 });
 
   useLayoutEffect(() => {
     edgeColor.current.value.set(look.edge.color).multiplyScalar(look.edge.strength);
@@ -87,23 +115,32 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
     if (shot) {
       // Ease home the short way round, however often the visitor has spun it.
       if (shot.drag < 1) yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw)) * shot.drag;
-      yaw += AWAY_YAW * shot.away;
       // Nose is -X, so a negative turn about Z lifts it.
-      root.rotation.set(0, yaw, -shot.pitch, "YZX");
-      root.position.set(FORWARD[0] * AWAY_DISTANCE * shot.away, shot.lift, FORWARD[1] * AWAY_DISTANCE * shot.away);
+      // Alive: a heavy heave, roll and pitch in the air, a light tremble of the body on the ground.
+      const { time } = flight.current;
+      const air = still ? 0 : Math.min(1, shot.altitude / 10);
+      const tremble = still ? 0 : (1 - air) * 0.04 * engineAt(sinceStart.current, 0);
+      root.rotation.set(shot.bank + air * 0.012 * drift(time, 2), yaw + shot.about, -shot.pitch + air * 0.006 * drift(time, 3), "YZX");
+      root.position.set(shot.craft[0], shot.craft[1] + air * 0.7 * drift(time, 4) + tremble * Math.sin(time * 31), shot.craft[2]);
+      root.visible = shot.visible;
+      shade.current.value = 1 - 0.45 * shot.dim;
     } else {
       root.rotation.y = yaw;
     }
 
     if (!propellers.current.length) {
       root.traverse((object) => {
-        if (/^prop-.*-(front|rear)$/.test(object.name)) propellers.current.push(object);
+        if (/^prop-.*-(front|rear)$/.test(object.name)) {
+          propellers.current.push(object);
+          if (flight && !object.getObjectByName("blur")) object.add(blurDisc(object));
+        }
         // The scene is cached between mounts, so remember the lowered height once.
         if (/^gear-(main-left|main-right|nose)$/.test(object.name))
           gear.current.push({ leg: object, down: (object.userData.down ??= object.position.z) });
-        if (!(object instanceof Mesh)) return;
+        // The blur discs are unlit: no edge light (their shader has no normal) and no shadow.
+        if (!(object instanceof Mesh) || object.name === "blur") return;
         object.castShadow = true;
-        [object.material].flat().forEach((m) => addEdgeLight(m, edgeColor.current));
+        [object.material].flat().forEach((m) => addEdgeLight(m, edgeColor.current, shade.current));
       });
     }
     const up = shot?.gearUp ?? 0;
@@ -112,10 +149,22 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
       leg.position.z = down + GEAR_TRAVEL * up;
       leg.visible = up < 1;
     }
+    // On the landing the engines start on the clock. Scrolling on hurries them; loaded mid-page, they are running.
+    if (flight) {
+      const { every, spool, hurry } = MOTION.engines;
+      const { progress, target } = flight.current;
+      if (sinceStart.current < 0) sinceStart.current = progress > 0.05 ? 3 * every + spool : 0;
+      else sinceStart.current += delta * (target > 0.05 ? hurry : 1);
+    }
     for (const propeller of still ? [] : propellers.current) {
       // Front and rear propellers of each engine turn in opposite directions.
       const direction = propeller.name.endsWith("front") ? 1 : -1;
-      propeller.rotation.x += direction * (shot?.spin ?? PARKED_SPIN) * delta;
+      const engine = ENGINES.findIndex((name) => propeller.name.startsWith(`prop-${name}`));
+      const speed = shot ? shot.spin * engineAt(sinceStart.current, engine) : PARKED_SPIN;
+      propeller.rotation.x += direction * speed * delta;
+      // At speed the blades read as a disc.
+      const disc = propeller.getObjectByName("blur") as Mesh<CircleGeometry, MeshBasicMaterial> | undefined;
+      if (disc) disc.material.opacity = 0.24 * Math.min(1, Math.max(0, (speed - MOTION.idle / 2) / MOTION.idle));
     }
 
     // The landing only, before it is shown.
@@ -127,6 +176,7 @@ export function An22Model({ look, still, flight, step, onReady }: An22ModelProps
   return (
     <group ref={group} name="aircraft">
       <primitive object={scene} dispose={null} />
+      <AircraftLights strength={look.lights} still={still} />
     </group>
   );
 }

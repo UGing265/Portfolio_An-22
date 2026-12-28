@@ -21,8 +21,19 @@ const night = {
   warm: { color: "#ffb067", intensity: 500 },
   environment: 0.7,
   halo: { strength: 0.65, size: 0.45 },
+  /** Light on the undersides, so wings and tailplane stand off the sky. */
+  under: { color: "#5f7fb8", intensity: 0.7 },
+  /** How bright the aircraft's own lights glow: faint by day. */
+  lights: 1,
+  /** The sunlit side of the flypast's smoke. */
+  contrail: "#9fb4dc",
+  vapour: "#566890",
+  /** The closing picture: sky, the sun (or moon) on the horizon, and how much the cloud sea is dimmed for the text. */
+  poster: { top: "#030713", horizon: "#1b2a47", sun: "#b9ccf5", sea: 1 },
   /** Cloud as the screen shows it: the lit top and the shadowed hollows of the floor, and the puffs. */
   cloud: { lit: "#2b3b60", shade: "#0b1224", puff: "#34456a" },
+  /** The air inside the cloud: what the sky and the fog turn to. */
+  air: "#0c1528",
   /** How dark it gets behind the text in and above the cloud. */
   scrim: 0.5,
   /** Sky above the cloud. Without it, the ground sky dimmed by FLIGHT_SKY.dim. */
@@ -58,6 +69,11 @@ const rimDawn: Look = {
   rim: { color: "#ffb067", intensity: 3 },
   edge: { color: "#ffa254", strength: 1.5 },
   cloud: { lit: "#6e4a55", shade: "#121a30", puff: "#4a4766" },
+  under: { color: "#e08a6a", intensity: 0.9 },
+  contrail: "#ffc4a0",
+  vapour: "#8f7688",
+  air: "#141c31",
+  poster: { top: "#0b1228", horizon: "#63404a", sun: "#ff8a3c", sea: 0.85 },
   scrim: 0.6,
 };
 
@@ -77,20 +93,25 @@ const mist: Look = {
   warm: { color: "#ffb067", intensity: 800 },
   halo: { strength: 1, size: 0.8 },
   cloud: { lit: "#8a8598", shade: "#343a50", puff: "#8b90a3" },
+  under: { color: "#d9c3bd", intensity: 0.8 },
+  contrail: "#f0e2de",
+  vapour: "#9298ac",
+  air: "#3a4054",
+  poster: { top: "#1b2336", horizon: "#77707c", sun: "#e6d8cc", sea: 0.6 },
   scrim: 0.68,
 };
 
 const day: Look = {
   ...night,
   name: "d",
-  // A deep blue sky and dark ground: the pale aircraft stands out and the light text stays readable.
-  sky: { top: "#083272", horizon: "#2b5e98", glow: "#000000", glowStrength: 0 },
+  // Noon: a clear blue sky and green fields, mid tones so that the light text stays readable.
+  sky: { top: "#1c6fd0", horizon: "#69aae8", glow: "#000000", glowStrength: 0 },
   stars: 0,
-  fog: { color: "#355f8c", near: 500, far: 1800 },
-  ground: { earth: "#2c3720", asphalt: "#282d35", paint: "#aab0ba", streak: 0 },
-  scenery: { hillFar: "#31557f", hillNear: "#243d2c", building: "#a39b8c", window: "#1b2a3d", wall: "#a39b8c", windowGlow: 1, windowSize: [2.9, 3.2] },
+  fog: { color: "#6b9fd0", near: 500, far: 1800 },
+  ground: { earth: "#66803c", asphalt: "#4b525e", paint: "#d5d9e0", streak: 0 },
+  scenery: { hillFar: "#5b86b4", hillNear: "#4a6e48", building: "#a39b8c", window: "#1b2a3d", wall: "#a39b8c", windowGlow: 1, windowSize: [2.9, 3.2] },
   runwayLight: { color: "#000000", strength: 0 },
-  hemisphere: { sky: "#bcd6ff", ground: "#5c5444", intensity: 0.9 },
+  hemisphere: { sky: "#cfe2ff", ground: "#7d735c", intensity: 1.2 },
   key: { color: "#fff0d8", intensity: 2.6, position: [-50, 90, 60] },
   shadow: true,
   fill: { color: "#9db8e0", intensity: 0.3 },
@@ -99,6 +120,13 @@ const day: Look = {
   warm: { color: "#000000", intensity: 0 },
   environment: 0.7,
   halo: { strength: 0, size: 0 },
+  under: { color: "#fff1dc", intensity: 1.5 },
+  lights: 0.55,
+  contrail: "#ffffff",
+  vapour: "#b3c6dd",
+  // Pale by day, under dark text.
+  air: "#a9c3df",
+  poster: { top: "#123a6b", horizon: "#a6c1dc", sun: "#fff0cf", sea: 1 },
   cloud: { lit: "#f2f6fb", shade: "#a8c2de", puff: "#e3ecf6" },
   scrim: 0.72,
   above: { top: "#1c63bd", horizon: "#8cc0ee" },

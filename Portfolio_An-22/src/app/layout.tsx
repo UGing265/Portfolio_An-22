@@ -6,6 +6,9 @@ import { SiteNavbar } from "@/components/ui/site-navbar";
 import { site } from "@/content/site";
 import "./globals.css";
 import "./stills.css";
+import "./shots.css";
+import "./hold.css";
+import "./overview.css";
 
 const saira = Saira_Extra_Condensed({
   subsets: ["vietnamese", "latin"],

@@ -28,8 +28,9 @@ export function useDragRotation() {
 
   const handlers = {
     onPointerDown(event: PointerEvent<HTMLElement>) {
-      // A second finger must not take over the drag.
-      if (!event.isPrimary || event.button !== 0) return;
+      // A second finger must not take over the drag. React also bubbles the hold's controls up here through their
+      // portal: capturing their pointer would swallow the click.
+      if (!event.isPrimary || event.button !== 0 || !event.currentTarget.contains(event.target as Node)) return;
       event.currentTarget.setPointerCapture(event.pointerId);
       last.current = { x: event.clientX, time: performance.now() };
       spin.current.velocity = 0;
@@ -46,6 +47,7 @@ export function useDragRotation() {
     onPointerUp: release,
     onPointerCancel: release,
     onKeyDown(event: KeyboardEvent<HTMLElement>) {
+      if (!event.currentTarget.contains(event.target as Node)) return;
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       event.preventDefault();
       spin.current.velocity = event.key === "ArrowLeft" ? -KEY_IMPULSE : KEY_IMPULSE;

@@ -4,11 +4,11 @@ import { AdditiveBlending, Color, type Points } from "three";
 
 const vertexShader = `
   attribute float diameter;
-  uniform float pixelsPerUnit;
+  uniform float pixelsPerUnit, minPixels;
   void main() {
     vec4 view = modelViewMatrix * vec4(position, 1.0);
     gl_Position = projectionMatrix * view;
-    gl_PointSize = diameter * pixelsPerUnit * projectionMatrix[1][1] / -view.z;
+    gl_PointSize = max(minPixels, diameter * pixelsPerUnit * projectionMatrix[1][1] / -view.z);
   }
 `;
 
@@ -29,16 +29,17 @@ type HalosProps = {
   diameters: Float32Array;
   color: string;
   strength: number;
+  minPixels?: number;
   /** For a caller that moves the lamps: it updates the two buffers itself. */
   ref?: Ref<Points>;
 };
 
 /** The soft light around lamps: one sprite each, far cheaper than a bloom pass over the whole screen. */
-export function Halos({ positions, diameters, color, strength, ref }: HalosProps) {
+export function Halos({ positions, diameters, color, strength, minPixels = 0, ref }: HalosProps) {
   const pixelsPerUnit = useThree((state) => (state.size.height * state.viewport.dpr) / 2);
   const uniforms = useMemo(
-    () => ({ color: { value: new Color(color).multiplyScalar(strength) }, pixelsPerUnit: { value: 0 } }),
-    [color, strength],
+    () => ({ color: { value: new Color(color).multiplyScalar(strength) }, pixelsPerUnit: { value: 0 }, minPixels: { value: minPixels } }),
+    [color, strength, minPixels],
   );
 
   return (

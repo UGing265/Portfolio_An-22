@@ -1,15 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { projects, type Project, type ProjectImage } from "@/content/projects";
-import { PROJECT_PROGRESS } from "@/components/flight/framing";
+import { PICTURES, projects, type Project, type ProjectImage } from "@/content/projects";
+import { textSide } from "@/components/flight/framing";
 import { TiltFrame } from "./tilt-frame";
-
-/** The screenshot each project shows here, and the phone one that sits on its corner. */
-const PICTURES: Record<string, { screen: string; phone?: string }> = {
-  recipehub: { screen: "recipehub-recipe" },
-  "ma6-debt": { screen: "ma6-debt-app-dashboard", phone: "ma6-debt-phone-dashboard" },
-  vchibi: { screen: "vchibi-app" },
-};
 
 const link =
   "inline-flex min-h-11 items-center justify-center rounded border border-current px-5 py-2 font-semibold underline-offset-4 hover:underline";
@@ -18,29 +11,43 @@ const find = (project: Project, name?: string) => project.images?.find((image) =
 
 /** One screen per project, under the chapter's intro. */
 export function ProjectSlides() {
-  return projects.map((project) => {
+  const slides = projects.map((project, index) => {
     const picture = PICTURES[project.slug];
     const screen = find(project, picture?.screen);
     const phone = find(project, picture?.phone);
+    // The shots after the intro's: one angle per project.
+    const progress = 4 + index;
+    const side = textSide(progress);
+    const mirrored = side === "right";
 
     return (
       <article
         key={project.slug}
+        id={project.slug}
         aria-labelledby={`${project.slug}-title`}
         data-slide={screen ? "" : "low"}
-        data-progress={screen ? PROJECT_PROGRESS.pictured : PROJECT_PROGRESS.empty}
+        data-progress={progress}
+        data-side={side}
         className="mx-auto w-full max-w-5xl"
       >
-        <div className="grid w-full items-center gap-6 wide:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] wide:gap-12">
+        <div
+          className={`grid w-full items-center gap-6 wide:min-h-[calc(100svh-10rem)] wide:gap-12 ${
+            mirrored ? "wide:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]" : "wide:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]"
+          }`}
+        >
           {/* A solid card on narrow screens, not the fade: a faded link loses the focus that Tab gives it. */}
-          <div data-card>
+          {/* Low, under the aircraft. */}
+          <div data-card className={`wide:row-start-1 wide:self-end ${mirrored ? "wide:col-start-2" : "wide:col-start-1"}`}>
             <ProjectText project={project} />
           </div>
-          {screen && <ProjectPicture screen={screen} phone={phone} />}
+          {screen && <ProjectPicture screen={screen} phone={phone} mirrored={mirrored} />}
         </div>
       </article>
     );
   });
+
+  // The cargo hold's controls go before the screens, so that Tab meets them in this place (flight/hold-hud.tsx).
+  return [<div key="hold" id="hold-hud" />, ...slides];
 }
 
 function ProjectText({ project }: { project: Project }) {
@@ -75,10 +82,14 @@ function ProjectText({ project }: { project: Project }) {
 }
 
 /** Above the text on a narrow screen, where a phone screenshot, if any, stands in for the desktop one. */
-function ProjectPicture({ screen, phone }: { screen: ProjectImage; phone?: ProjectImage }) {
+function ProjectPicture({ screen, phone, mirrored }: { screen: ProjectImage; phone?: ProjectImage; mirrored: boolean }) {
   return (
     // Bleeds past the column to the right, so the frame is nearly a screen wide.
-    <TiltFrame className="relative order-first wide:order-none wide:mr-[min(0px,calc(32rem-50vw+1.5rem))]">
+    <TiltFrame
+      className={`relative order-first wide:order-none wide:row-start-1 ${
+        mirrored ? "wide:col-start-1 wide:ml-[min(0px,calc(32rem-50vw+1.5rem))]" : "wide:col-start-2 wide:mr-[min(0px,calc(32rem-50vw+1.5rem))]"
+      }`}
+    >
       <Image
         src={screen.src}
         alt={screen.alt}

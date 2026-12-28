@@ -61,9 +61,13 @@ main:has([data-stills]) .chapter-still {
   background: radial-gradient(100% 100% at 50% 50%, transparent 45%, rgb(0 0 0 / 0.35) 85%);
 }
 
+/* On the bright pictures of the day look the corners show as a grey oval. */
+[data-look="d"] .vignette {
+  background: radial-gradient(100% 100% at 50% 50%, transparent 65%, rgb(0 0 0 / 0.1) 100%);
+}
+
 /* Dark behind the text only, so that it keeps 4.5:1 over pale cloud. Text is at the bottom of a narrow
    screen and on the left of a wide one. */
-.scrim,
 .chapter-still > div::after {
   content: "";
   position: absolute;
@@ -78,7 +82,6 @@ main:has([data-stills]) .chapter-still {
 }
 
 @media (orientation: landscape) and (width >= 35rem) {
-  .scrim,
   .chapter-still > div::after {
     background: linear-gradient(to right, var(--color-night) 28%, color-mix(in srgb, var(--color-night) 75%, transparent) 43%, transparent 70%);
   }
@@ -105,6 +108,10 @@ main:has([data-live], [data-stills]) > section {
   isolation: isolate;
   background-color: transparent;
   color: var(--color-fuselage);
+  /* Back to the white button. */
+  --button: initial;
+  --button-text: initial;
+  --button-hover: initial;
 
   & [data-date] {
     color: var(--color-fuselage);
@@ -126,11 +133,29 @@ main:has([data-live], [data-stills]) > section {
       background: var(--color-night);
     }
 
-    /* Room for the aircraft above the intro and the project without a picture. Heights stay the same. */
+    /* Room for the aircraft above the project without a picture. Heights stay the same. */
     & [data-slide="low"] {
       align-items: flex-end;
     }
   }
+}
+
+/* By day the cloud under the projects and in the closing picture is bright: dark text straight on it, no
+   shade behind. The dark looks stay dark: light text. */
+[data-look="d"] main:has([data-live]) > section:is([data-finale], #khong-thay-duong) {
+  color: var(--color-night);
+  --button: var(--color-night);
+  --button-text: var(--color-fuselage);
+  --button-hover: var(--color-cobalt);
+
+  & [data-date] {
+    color: inherit;
+  }
+}
+
+/* The same for the line above the projects, over the cloud. */
+[data-look="d"] main:has([data-live]) > section[data-slides] > div[data-slide] {
+  color: var(--color-night);
 }
 
 /* A still does not fade its text, and the project intro scrolls up over the pictured aircraft. */

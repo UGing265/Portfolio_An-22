@@ -18,15 +18,36 @@ const fragmentShader = `
   uniform float glowStrength, glowFall, below, cloud;
   uniform vec3 cloudColor;
   uniform vec2 sunward;
+  uniform float poster, time;
+  uniform vec3 posterTop, posterHorizon, sun, haze;
   varying vec3 vDirection;
   #include <common>
   #include <dithering_pars_fragment>
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+  float noise(vec2 p) {
+    vec2 i = floor(p), f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + 1.0), f.x), f.y);
+  }
+  // The closing picture: a gradient, a few thin high clouds, and the sun low on the horizon down the +x axis.
+  vec3 posterSky(vec3 d) {
+    vec3 color = mix(posterHorizon, posterTop, smoothstep(0.0, 0.27, d.y));
+    vec2 at = vec2(d.z * 4.0 + time * 0.012, d.y * 38.0);
+    float streak = noise(at) * 0.6 + noise(at * vec2(2.7, 2.1) + 7.0) * 0.4;
+    float band = smoothstep(0.07, 0.13, d.y) * (1.0 - smoothstep(0.22, 0.34, d.y));
+    color = mix(color, mix(posterHorizon, sun, 0.4), smoothstep(0.56, 0.86, streak) * band * 0.55);
+    float away = distance(d, vec3(1.0, 0.0, 0.0));
+    // Under the horizon: the colour of the far cloud, which fades out into it.
+    color = mix(color, haze, smoothstep(0.0, -0.02, d.y));
+    return color + sun * (1.0 + 0.07 * sin(time * 0.37) + 0.04 * sin(time * 0.91)) * (0.8 * exp(-away * away / 0.0009) + 0.3 * exp(-away * 7.0) + 0.16 * exp(-abs(d.y) * 40.0 - away * 2.0));
+  }
   void main() {
     // Under the horizon the sky mirrors itself once the ground has dropped away.
     float height = vDirection.y > 0.0 ? vDirection.y : -vDirection.y * below;
     vec3 color = mix(horizon, top, smoothstep(0.0, 0.2, height));
     float towards = max(dot(normalize(vDirection.xz), sunward), 0.0);
     color += glow * glowStrength * exp(-height * glowFall) * pow(towards, 14.0);
+    if (poster > 0.0) color = mix(color, posterSky(normalize(vDirection)), poster);
     gl_FragColor = vec4(color, 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -50,7 +71,13 @@ function Sky({ look, radius, name }: { look: Look; radius: number; name?: string
       glowFall: { value: FLIGHT_SKY.glowFall[0] },
       below: { value: 0 },
       cloud: { value: 0 },
-      cloudColor: { value: new Color(look.fog.color).convertLinearToSRGB() },
+      cloudColor: { value: new Color(look.air).convertLinearToSRGB() },
+      poster: { value: 0 },
+      time: { value: 0 },
+      posterTop: { value: new Color(look.poster.top) },
+      posterHorizon: { value: new Color(look.poster.horizon) },
+      sun: { value: new Color(look.poster.sun) },
+      haze: { value: new Color(look.cloud.lit).lerp(new Color(look.poster.horizon), 0.5) },
     };
   }, [look]);
 
@@ -99,7 +126,7 @@ function Stars({ name, opacity, first }: { name: string; opacity: number; first:
 
 /** Sky, stars, the lamps of docs/LIGHTING.md and an environment map rendered from the sky. */
 export function SkyEnvironment({ look, lite }: { look: Look; lite?: boolean }) {
-  const { hemisphere, key, fill, rim, warm } = look;
+  const { hemisphere, key, fill, rim, warm, under } = look;
 
   return (
     <>
@@ -123,6 +150,8 @@ export function SkyEnvironment({ look, lite }: { look: Look; lite?: boolean }) {
       </directionalLight>
       <directionalLight position={[10, 20, 90]} color={fill.color} intensity={fill.intensity} />
       <directionalLight position={[90, 35, -60]} color={rim.color} intensity={rim.intensity} />
+      {/* From below: without it the undersides of the wings are the colour of the sky. */}
+      <directionalLight position={[-25, -60, 35]} color={under.color} intensity={under.intensity} />
       {/* Warm light off the ground near the nose. */}
       <pointLight name="warm" position={[-14, GROUND_Y + 2, 20]} color={warm.color} intensity={warm.intensity} distance={60} />
     </>

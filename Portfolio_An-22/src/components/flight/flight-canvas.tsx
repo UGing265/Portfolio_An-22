@@ -3,6 +3,7 @@ import { useState } from "react";
 import { FlightScene, MAX_DPR } from "./flight-scene";
 import { FlightRig } from "./flight-rig";
 import { FrameLoop } from "./frame-loop";
+import { HoldHud } from "./hold-hud";
 import { CAMERA_POSITION } from "./framing";
 import { lookFromPage } from "./looks";
 import { useScrollFlight } from "./use-scroll-flight";
@@ -30,7 +31,7 @@ export default function FlightCanvas({ drag, step, ready, onReady, onSlow, onFai
         shadows="percentage"
         dpr={DPR[step]}
         frameloop="never"
-        camera={{ position: CAMERA_POSITION, near: 5, far: 2000 }}
+        camera={{ position: CAMERA_POSITION, near: 5, far: 8000 }}
         // R3F sets touch-action none on its wrapper; vertical swipes must scroll the page.
         style={{ touchAction: "pan-y" }}
         onCreated={({ gl }) =>
@@ -41,12 +42,11 @@ export default function FlightCanvas({ drag, step, ready, onReady, onSlow, onFai
         }
       >
         <FrameLoop step={step} measure={ready} onSlow={onSlow} />
-        <FlightRig advance={advance} look={look} />
+        <FlightRig flight={flight} advance={advance} look={look} />
         <FlightScene look={look} landing lite={step >= 2} flight={flight} step={drag} onReady={onReady} />
       </Canvas>
-      {/* Darkens behind the text in and above the cloud; clouds.tsx sets how much. */}
-      <div className="scrim" data-scrim />
       <div className="vignette" />
+      <HoldHud />
     </div>
   );
 }
