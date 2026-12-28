@@ -55,14 +55,7 @@ Nằm ở PR #3, nhánh `feat/redesign-blog-projects`. Bạn thử xong rồi t�
 - **Trước khi lên web chính:** mỗi tuyến nên có ít nhất 2 đến 3 trạm.
 - **Thêm trạm ở đâu:** file `src/content/routes.ts`. Chưa thêm được từ trang quản lý.
 
-Bạn điền vắn tắt vào đây, có gì ghi nấy: năm nào, chuyện gì, có ảnh hay link không.
-
-- SE, thứ tự 5 dự án:
-- SE, chuyện vấp hoặc giải thưởng:
-- CS, bắt đầu từ đâu:
-- CS, các mốc:
-- EN, bắt đầu từ đâu:
-- EN, các mốc:
+Chuyện cần kể cho từng tuyến nằm ở mục "Cần bạn kể" cuối file.
 
 ## Ba loại nhãn của một bài
 
@@ -77,10 +70,33 @@ Bạn điền vắn tắt vào đây, có gì ghi nấy: năm nào, chuyện gì
 - **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Thành tích giờ có chỗ trong Ba tuyến bay. Trang "Video" riêng thì chưa quyết.
 - **Logo.** Chưa ưng mẫu nào, tạm gác.
 
-## Cần bạn đưa, không gấp
+## Cần bạn kể, không gấp
 
-- Các mốc từ năm 2023 đến nay, và các trạm cho ba tuyến bay (điền ở mục trên).
-- Một chuyện khó khăn bạn từng trải qua.
-- 3 đến 6 tấm ảnh.
-- Link liên hệ: đã có email ở cuối trang và GitHub ở đoạn kết. Số điện thoại không đưa lên web.
-- Video nào muốn khoe, thành tích nào muốn khoe.
+Ghi vài chữ là đủ: năm nào, chuyện gì, có ảnh hay link không. Repo này công khai, chuyện nào chưa muốn ai thấy thì đừng ghi vào đây. Các ví dụ là bịa, chỉ để dễ hình dung.
+
+**Tuyến SE (phần mềm)**
+
+- 5 dự án làm theo thứ tự nào, năm nào:
+- Bắt đầu học code ra sao:
+- Chuyện vấp, giải thưởng nếu có:
+
+**Tuyến CS (an ninh mạng)**, ví dụ "2025, thi CTF lần đầu, bị loại vòng 1"
+
+- Vì sao thích, bắt đầu từ đâu:
+- Các mốc: đã học gì, thi gì, làm được gì:
+- Đang nhắm tới gì:
+
+**Tuyến EN (tiếng Anh)**, ví dụ "năm 1 không dám nói, năm 3 thuyết trình trước lớp"
+
+- Lúc đầu ra sao:
+- Các mốc: điểm thi, lần nói trước đám đông, cách học hợp với bạn:
+- Đang nhắm tới gì:
+
+**Chung cho cả trang**
+
+- Các mốc từ năm 2023 đến nay:
+- Một chuyện khó khăn bạn từng trải qua:
+- 3 đến 6 tấm ảnh:
+- Video nào, thành tích nào muốn khoe:
+
+Link liên hệ đã đủ: email ở cuối trang, GitHub ở đoạn kết. Số điện thoại không đưa lên web.
