@@ -18,6 +18,9 @@ export const site = {
   reading,
   footerNavLabel: "Cuối trang",
   credit: {
+    label: "Ghi công",
+    href: "/credits",
+    pageIntro: "Tác phẩm của người khác được dùng trên trang này.",
     intro: "Mô hình máy bay:",
     model: {
       label: "Antonov AN 22 \"Antei\" của helijah trên Sketchfab, đã sơn lại",

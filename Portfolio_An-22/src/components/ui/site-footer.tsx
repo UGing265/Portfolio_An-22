@@ -4,38 +4,29 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { site } from "@/content/site";
 
-const linkClass = "text-cobalt underline underline-offset-4";
-
 export function SiteFooter() {
-  const { intro, model, license } = site.credit;
-
   // /xem-canh carries the credit in its own bar.
   if (usePathname() === "/xem-canh") return null;
 
   return (
-    <footer className="bg-fuselage px-6 py-10">
-      <nav aria-label={site.footerNavLabel} className="mx-auto mb-4 max-w-5xl">
-        <ul className="flex flex-wrap gap-x-5">
+    <footer className="bg-fuselage px-6 py-6">
+      <nav aria-label={site.footerNavLabel} className="mx-auto max-w-5xl">
+        <ul className="flex flex-wrap items-center gap-x-5">
           {site.reading.map(({ href, label }) => (
             <li key={href}>
-              <Link href={href} className={`block py-1 ${linkClass}`}>
+              <Link href={href} className="block py-1 text-cobalt underline-offset-4 hover:underline">
                 {label}
               </Link>
             </li>
           ))}
+          {/* The model's licence asks for credit: keep this link on every page that shows the aircraft. */}
+          <li className="ml-auto">
+            <Link href={site.credit.href} className="block py-1 text-sm text-steel underline-offset-4 hover:underline">
+              {site.credit.label}
+            </Link>
+          </li>
         </ul>
       </nav>
-      <p className="mx-auto max-w-5xl">
-        {intro}{" "}
-        <a href={model.href} className={linkClass}>
-          {model.label}
-        </a>
-        ,{" "}
-        <a href={license.href} className={linkClass}>
-          {license.label}
-        </a>
-        .
-      </p>
     </footer>
   );
 }

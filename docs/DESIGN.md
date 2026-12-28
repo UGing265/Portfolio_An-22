@@ -97,4 +97,4 @@ Không có 3D. Nền `fuselage`, chữ `night`, một cột, đọc là chính. 
 
 ## Ghi công
 
-Model: Antonov AN 22 "Antei" của helijah, Sketchfab, CC Attribution. Hiện tên và link ở footer.
+Model: Antonov AN 22 "Antei" của helijah, Sketchfab, CC Attribution. Tên và link nằm ở trang `/credits`, footer mọi trang có link "Ghi công" dẫn tới. Không bỏ link này: giấy phép yêu cầu ghi tên tác giả.
