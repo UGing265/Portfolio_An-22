@@ -48,11 +48,17 @@ export function fadeText(columns: TextColumn[], navbar: number) {
   const wide = window.matchMedia(WIDE_QUERY).matches;
   const still = !document.querySelector("[data-live]") || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const { innerWidth: width, innerHeight: height, scrollY } = window;
+  const placed: HTMLElement[] = [];
   for (const text of columns) {
     const { column, screen } = text;
     let opacity = 1;
     if (wide && !still) {
-      if (!text.rest) pin(text, navbar);
+      if (!text.rest) {
+        // Taking its place is not a fade: with the transition on, every chapter would flash over the first one.
+        column.style.transition = "none";
+        placed.push(column);
+        pin(text, navbar);
+      }
       const { from, to } = text.rest!;
       opacity = Math.max(0, 1 - Math.max((from - scrollY) / FADE_IN, (scrollY - to) / FADE_OUT, 0) / height);
       // Faded text cannot be clicked. Tab still reaches it (use-scroll-flight.ts brings it back).
@@ -69,6 +75,11 @@ export function fadeText(columns: TextColumn[], navbar: number) {
     }
     column.style.setProperty("--fade", String(opacity));
     for (const link of column.querySelectorAll("a")) link.inert = !text.rest && opacity < 0.99;
+  }
+  for (const column of placed) {
+    // Reading it makes the browser take the value in before the transition is back.
+    void getComputedStyle(column).opacity;
+    column.style.removeProperty("transition");
   }
 }
 

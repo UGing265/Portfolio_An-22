@@ -46,7 +46,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <script dangerouslySetInnerHTML={{ __html: setLook }} />
         <script dangerouslySetInnerHTML={{ __html: COVER_SCRIPT }} />
       </head>
-      <body>
+      {/* Browser extensions write on <body> before React starts. */}
+      <body suppressHydrationWarning>
         <a
           href="#noi-dung"
           className="sr-only rounded bg-night px-4 py-2 text-fuselage focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-20"
