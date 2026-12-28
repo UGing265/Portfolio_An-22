@@ -11,11 +11,13 @@ const BASE = process.argv[2] ?? "http://localhost:3000";
 const OUT = join(import.meta.dirname, "../public/images");
 const MAX_BYTES = 40 * 1024;
 const PORT = 9333;
-const SCENES = ["runway", "takeoff", "cloud", "cruise", "away"]; // one per chapter, in page order
+// Name and shot (content/flight.ts) of each still. The flypast runs on time, so the last one is waited for.
+const SCENES = [["runway", 0, 2000], ["takeoff", 1, 2000], ["cloud", 2, 2000], ["cruise", 3, 2000], ["away", 9, 10000]];
 // The frames of flight/framing.ts VIEWS. CSS pixels times the scene's pixel ratio of 1.5 give the file's size.
 const FRAMES = [
   { suffix: "", width: 1200, height: 900, file: [1800, 1350] },
-  { suffix: "-portrait", width: 500, height: 1083, file: [750, 1624] },
+  // On a narrow screen the aircraft is lost in the cloud at 2 and gone at 9, so those two are shot earlier.
+  { suffix: "-portrait", width: 500, height: 1083, file: [750, 1624], shots: { cloud: 1.3, away: 8 } },
 ];
 const EDGE = [process.env.EDGE_PATH, "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe", "C:/Program Files/Microsoft/Edge/Application/msedge.exe"].find((path) => path && existsSync(path));
 
@@ -74,15 +76,15 @@ try {
   page = await connect();
   const { send, run } = page;
   for (const look of process.argv[3] ?? "abcd") {
-    for (const { suffix, width, height, file } of FRAMES) {
+    for (const { suffix, width, height, file, shots } of FRAMES) {
       await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: 1.5, mobile: false });
       await send("Page.navigate", { url: `${BASE}/?look=${look}` });
       await until(page, `location.search === "?look=${look}" && !!document.querySelector("[data-live]")`, `the live scene (look ${look})`);
       // Only the canvas: no text, bar, darkening or vignette. The stills get the last two from CSS.
       await run(`document.head.insertAdjacentHTML("beforeend", "<style>body * { visibility: hidden !important } canvas { visibility: visible !important }</style>")`);
-      for (const [chapter, scene] of SCENES.entries()) {
-        await run(`window.scrollTo({ top: ${chapter} && document.querySelectorAll("main > section")[${chapter}].getBoundingClientRect().top + scrollY - 64, behavior: "instant" })`);
-        await sleep(2000); // the scene eases to the scroll position
+      for (const [scene, shot, settle] of SCENES) {
+        await run(`window.scrollTo({ top: document.querySelector('main [data-progress="${shots?.[scene] ?? shot}"]').getBoundingClientRect().top + scrollY - 64, behavior: "instant" })`);
+        await sleep(settle); // the scene eases to the scroll position
         if (!(await run(`!!document.querySelector("[data-live]")`))) throw new Error("The scene gave way to stills: the machine is too busy");
         const { data } = await send("Page.captureScreenshot", { format: "png" });
         const name = `an-22-${look}-${scene}${suffix}.webp`;
