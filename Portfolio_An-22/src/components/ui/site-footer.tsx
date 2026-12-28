@@ -19,6 +19,11 @@ export function SiteFooter() {
               </Link>
             </li>
           ))}
+          <li>
+            <a href={site.contact.href} className="block py-1 text-cobalt underline-offset-4 hover:underline">
+              {site.contact.label}
+            </a>
+          </li>
           {/* The model's licence asks for credit: keep this link on every page that shows the aircraft. */}
           <li className="ml-auto">
             <Link href={site.credit.href} className="block py-1 text-sm text-steel underline-offset-4 hover:underline">

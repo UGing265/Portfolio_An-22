@@ -22,6 +22,7 @@ export const site = {
   ],
   reading,
   footerNavLabel: "Cuối trang",
+  contact: { label: "Email", href: "mailto:sashiki3890@gmail.com" },
   credit: {
     label: "Ghi công",
     href: "/credits",
