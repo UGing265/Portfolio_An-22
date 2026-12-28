@@ -1,0 +1,127 @@
+/* The dialog a crate opens (flight/hold-overview.tsx). */
+.overview {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 5rem max(5.5rem, calc(50% - 44rem)) 5rem;
+  border: 0;
+  background: rgb(4 9 20 / 0.82);
+  color: var(--color-fuselage);
+  overflow: hidden;
+
+  &[open] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(16rem, 24rem);
+    align-items: center;
+    gap: 3rem;
+  }
+
+  &::backdrop {
+    background: transparent;
+  }
+}
+
+.overview-art {
+  position: relative;
+
+  & img,
+  & svg {
+    width: 100%;
+    height: auto;
+    max-height: calc(100svh - 11rem);
+    object-fit: contain;
+  }
+}
+
+.overview-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+/* Nothing of the hold's own labels shows through the overview. */
+#hold-hud:has(dialog[open]) .crate {
+  opacity: 0;
+}
+
+/* Round icon buttons: close in the corner, arrows at the screen's edges. */
+.overview-control {
+  position: fixed;
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border: 1px solid rgb(232 238 247 / 0.55);
+  border-radius: 50%;
+  cursor: pointer;
+  transition:
+    background-color 0.2s,
+    color 0.2s;
+
+  &:hover {
+    background: #fff;
+    color: #0b111d;
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 3px;
+  }
+
+  /* The neighbouring project's name. */
+  & span {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    color: var(--color-fuselage);
+    font-size: 0.875rem;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+
+  &:hover span,
+  &:focus-visible span {
+    opacity: 1;
+  }
+}
+
+.overview-close {
+  top: 1.25rem;
+  right: 1.25rem;
+}
+
+.overview-prev,
+.overview-next {
+  top: calc(50% - 1.5rem);
+}
+
+.overview-prev {
+  left: 1.25rem;
+
+  & span {
+    left: 0;
+  }
+}
+
+.overview-next {
+  right: 1.25rem;
+
+  & span {
+    right: 0;
+  }
+}
+
+.overview-count {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.875rem;
+  pointer-events: none;
+}
