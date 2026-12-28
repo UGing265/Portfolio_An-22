@@ -1,6 +1,6 @@
 # Ghi chú ý tưởng
 
-File này viết cho người đọc, không phải cho máy. Quên mình đã nói gì thì mở ra xem. Cập nhật: 28/12/2026.
+File này viết cho người đọc, không phải cho máy. Quên mình đã nói gì thì mở ra xem. Cập nhật: 29/12/2026.
 
 ## Trang này là gì
 
@@ -31,11 +31,20 @@ Cả trang có 12 bước.
 - **Bước 11, xong:** ảnh hiện khi chia sẻ link, sitemap cho Google, header bảo mật, máy chủ đặt ở Dublin cho gần database (project Supabase đang nằm ở Ireland).
 - **Bước 12, đã lên mạng:** https://me.shiroru.studio, chạy trên Vercel.
 
+## Đợt làm lại giao diện (29/12/2026)
+
+Nằm ở PR #3, nhánh `feat/redesign-blog-projects`. Bạn thử xong rồi tự merge vào `dev`.
+
+- **Menu, xong:** bốn chữ trên đầu trang gom thành một nút icon, bấm vào mở menu kín màn hình.
+- **Dự án, xong:** nền tối, năm dải ảnh đứng như lô hàng. Rê chuột thì dải mở rộng. Dự án chưa có ảnh dùng bìa tự vẽ bằng đường đồng mức.
+- **Blog, xong:** tên mới của "Nhật ký", địa chỉ `/blog`, link `/posts` cũ tự chuyển sang. Nền tối, tìm không dấu, lọc theo chủ đề và loại, bài mới nhất nằm lớn trên cùng.
+- **Quản lý và editor, xong:** làm theo cách của news. Bảng bài có tìm, lọc, sắp xếp. Editor có thẻ, ảnh bìa, loại bài Video, xem trước và đủ nút định dạng. Phần này giữ nền sáng.
+- **Database, đợi bạn:** dán file `20261229020000_covers_tags_video.sql` vào Supabase SQL Editor. Phải chạy trước khi merge, không thì Blog báo "Chưa tải được nội dung".
 ## Để sau
 
 - **Thêm nhiều dự án nữa.** Gợi ý: khoang hàng chỉ giữ các dự án nổi bật, còn lại nằm ở trang Dự án. Như vậy thêm bao nhiêu cũng không làm chuyến bay dài ra.
 - **Học ở đâu, làm ở đâu.** Chưa tính chỗ đặt.
-- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Gợi ý: hai trang "Video" và "Thành tích" nằm cạnh "Nhật ký".
+- **Video và thành tích.** Bạn nghĩ nên tách riêng, giống blog. Gợi ý: hai trang "Video" và "Thành tích" nằm cạnh "Blog". Bài loại Video đã đăng được trong Blog.
 - **Logo.** Chưa ưng mẫu nào, tạm gác.
 
 ## Cần bạn đưa, không gấp
@@ -45,4 +54,3 @@ Cả trang có 12 bước.
 - 3 đến 6 tấm ảnh.
 - Link liên hệ: đã có email ở cuối trang và GitHub ở đoạn kết. Số điện thoại không đưa lên web.
 - Video nào muốn khoe, thành tích nào muốn khoe.
-- Tài khoản Supabase, khi bắt đầu làm nhật ký.
