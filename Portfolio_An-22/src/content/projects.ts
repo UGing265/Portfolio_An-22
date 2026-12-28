@@ -15,6 +15,8 @@ export type Project = {
   github?: string;
   releases?: string;
   role?: string;
+  /** One line, for the landing. */
+  shortRole?: string;
   context: string;
   problems: string[];
   solution: string;
@@ -26,6 +28,7 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: "recipehub",
+    shortRole: "Dự án nhóm 4 người, mình làm fullstack phần lớn.",
     title: "RecipeHub",
     summary: "Giúp chuỗi đồ uống giữ một công thức chuẩn, từ phòng R&D đến quầy pha.",
     stack: ".NET 8 microservices, Next.js",
@@ -118,6 +121,7 @@ export const projects: Project[] = [
   },
   {
     slug: "ma6-debt",
+    shortRole: "Mình tự làm.",
     title: "MA6_Debt",
     summary: "Biết tiền đi đâu, ai còn nợ mình và mình còn nợ ai.",
     stack: "Full stack",
@@ -188,6 +192,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vchibi",
+    shortRole: "Mình tự làm.",
     title: "VChibi",
     summary: "Idol của mình, bản chibi, đi dạo trên màn hình Windows.",
     stack: "C#, WPF",
@@ -216,21 +221,22 @@ export const projects: Project[] = [
       {
         src: "/images/projects/vchibi-app.webp",
         alt: "Cửa sổ thư viện VChibi với danh sách pet, khung xem trước nhân vật và cài đặt kích thước, tốc độ.",
-        width: 1152,
-        height: 731,
+        width: 1128,
+        height: 712,
         caption: "Thư viện pet",
       },
       {
         src: "/images/projects/vchibi-editor.webp",
         alt: "Trình chỉnh sửa pet VChibi với các khung hình Đứng và Đi, thanh FPS và khung xem trước animation.",
-        width: 1150,
-        height: 732,
+        width: 1128,
+        height: 712,
         caption: "Trình chỉnh sửa pet",
       },
     ],
   },
   {
     slug: "queenflight",
+    shortRole: "Mình thiết kế và phát triển.",
     title: "QueenFlight",
     summary: "Mở trình duyệt là thấy máy bay đang ở đâu.",
     stack: "Next.js, .NET 9",
