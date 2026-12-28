@@ -1,0 +1,169 @@
+/* What is inside the open site menu: how it arrives, and what an entry does under the pointer. */
+/* The entries rise out of a mask. Closed, they snap back only once the panel has gone. */
+.menu-entry {
+  clip-path: inset(-0.75rem -2rem);
+}
+
+.menu-link {
+  translate: 0 calc(100% + 1rem);
+  transition: translate 0s var(--close);
+}
+
+.site-menu[open] .menu-link {
+  translate: none;
+  transition:
+    translate 520ms var(--ease-out) calc(180ms + var(--i) * 80ms),
+    opacity var(--time-hover) var(--ease-out),
+    color var(--time-hover) var(--ease-out);
+
+  @starting-style {
+    translate: 0 calc(100% + 1rem);
+  }
+}
+
+/* The thin line draws from the left, then the two small links fade in. */
+.menu-minor {
+  position: relative;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto;
+    height: 1px;
+    background: color-mix(in srgb, var(--color-fuselage) 25%, transparent);
+    transform-origin: left;
+    scale: 0 1;
+    transition: scale 0s var(--close);
+  }
+
+  & li {
+    opacity: 0;
+    transition: opacity 0s var(--close);
+  }
+}
+
+.site-menu[open] .menu-minor {
+  &::before {
+    scale: 1;
+    transition: scale 450ms var(--ease-out) 420ms;
+
+    @starting-style {
+      scale: 0 1;
+    }
+  }
+
+  & li {
+    opacity: 1;
+    transition: opacity var(--time-hover) var(--ease-out) 600ms;
+
+    @starting-style {
+      opacity: 0;
+    }
+  }
+}
+
+/* An entry under the pointer or the focus: the label steps right, the icon draws itself and moves, the rest dim. */
+.menu-label,
+.menu-link svg {
+  transition:
+    translate var(--time-hover) var(--ease-out),
+    rotate var(--time-hover) var(--ease-out);
+}
+
+.menu-label {
+  display: inline-block;
+}
+
+@keyframes menu-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.site-menu .menu-list:has(.menu-link:focus-visible) .menu-link:not(:hover, :focus-visible) {
+  opacity: 0.45;
+}
+
+.menu-link:focus-visible {
+  & .menu-label {
+    translate: 0.5rem 0;
+  }
+
+  & path {
+    stroke-dasharray: 1;
+    animation: menu-draw 700ms var(--ease-in-out);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .site-menu .menu-list:has(.menu-link:hover) .menu-link:not(:hover, :focus-visible) {
+    opacity: 0.45;
+  }
+
+  .menu-link:hover {
+    & .menu-label {
+      translate: 0.5rem 0;
+    }
+
+    & path {
+      stroke-dasharray: 1;
+      animation: menu-draw 700ms var(--ease-in-out);
+    }
+  }
+
+  /* One small move each, in the order of site.nav: the path runs, the crate lifts, the page turns, the frame shifts. */
+  .menu-entry:nth-child(1) .menu-link:hover svg {
+    translate: 0.25rem 0;
+  }
+
+  .menu-entry:nth-child(2) .menu-link:hover svg {
+    translate: 0 -0.25rem;
+  }
+
+  .menu-entry:nth-child(3) .menu-link:hover svg {
+    rotate: 7deg;
+  }
+
+  .menu-entry:nth-child(4) .menu-link:hover svg {
+    translate: 0.2rem 0;
+    rotate: -7deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-label,
+  .menu-link svg,
+  .menu-minor::before {
+    transition: none !important;
+  }
+
+  .menu-link,
+  .site-menu[open] .menu-link {
+    translate: none;
+    transition: opacity 80ms;
+  }
+
+  .menu-label,
+  .menu-link svg {
+    translate: none !important;
+    rotate: none !important;
+  }
+
+  .menu-link path {
+    animation: none !important;
+  }
+
+  .menu-minor::before {
+    scale: 1;
+  }
+
+  .menu-minor li,
+  .site-menu[open] .menu-minor li {
+    opacity: 1;
+    transition: none;
+  }
+}

@@ -33,7 +33,7 @@ export function ListFilters({ params, counts, topics }: Props) {
                 <Link
                   href={listHref({ ...params, state: value === "all" ? undefined : value })}
                   aria-current={current || undefined}
-                  className={`inline-block rounded border px-3 py-1.5 ${current ? "border-night bg-night text-fuselage" : "border-night/25 bg-white hover:border-night"}`}
+                  className={`press inline-block rounded border px-3 py-1.5 ${current ? "border-night bg-night text-fuselage" : "border-night/25 bg-white hover:border-night"}`}
                 >
                   {label} <span className="font-mono text-sm">{counts[value]}</span>
                 </Link>

@@ -28,7 +28,7 @@ export function ProjectDetail({ project, index, next, nextIndex }: ProjectDetail
   const nextName = (
     <>
       <span className="block font-mono text-sm text-sky">Dự án tiếp theo, {lotNumber(nextIndex)}</span>
-      <span className="block pt-[0.12em] text-balance font-display text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.15] underline-offset-8 group-hover:underline">
+      <span className="block pt-[0.12em] text-balance font-display text-[clamp(2.5rem,7vw,5rem)] font-bold leading-[1.15] underline-offset-8 fade-line">
         {next.title}
       </span>
     </>

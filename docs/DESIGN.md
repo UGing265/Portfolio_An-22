@@ -56,7 +56,7 @@ Chữ và máy bay không đè lên nhau. Trên điện thoại: máy bay nằm 
 
 ## Blog và trang đọc
 
-Nền tối cho `/blog`, trang bài, `/gallery` và `/credits`; đăng nhập và quản lý giữ nền sáng. Bài mới nhất to, sau đó bài viết và video có ảnh bìa đi từng đôi, nhật ký là ghi chú chữ. Tìm (không cần dấu) và lọc đều nằm trên địa chỉ.
+Nền tối cho `/blog`, trang bài, `/gallery` và `/credits`; đăng nhập và quản lý giữ nền sáng. Bài mới nhất to, sau đó bài viết và video có ảnh bìa đi từng đôi, nhật ký là ghi chú chữ. Ảnh bìa lấp đầy khung 16:10, ảnh khác tỉ lệ bị cắt mép. Tìm (không cần dấu) và lọc đều nằm trên địa chỉ.
 
 Ảnh bìa tỉ lệ 16:10, nên tải lên cỡ 1600×1000. Ảnh khác tỉ lệ vẫn hiện nguyên, không cắt. Bài không có bìa dùng đường đồng mức.
 
@@ -90,7 +90,10 @@ Mỗi project chiếm gần trọn màn hình, cuộn qua từng cái. Ảnh pro
 ## Chuyển động
 
 - Cuộn điều khiển chuyến bay. Không chiếm quyền cuộn: khách cuộn nhanh, chậm hay ngược đều được.
-- Nút và menu phản hồi trong 150 đến 250ms.
+- Nút phản hồi ngay khi ấn. Cảm giác như máy bay nặng nhưng điều khiển chính xác: nhanh, êm, không nảy, không phát sáng, không lặp.
+- Một bộ thời gian và đường cong chung trong `globals.css`: rê chuột 320ms, nút trở về 480ms sau khi thả, mở menu khoảng 1 giây tính cả các mục, đóng 420ms.
+- Menu là khối nền đêm mở tròn ra từ nút, ba gạch thành dấu X, các mục trồi lên lần lượt. Nút chính được tô màu quét từ trái, ấn thì lún liền, thả ra viền loang rồi mới về chỗ, nên bấm nhanh vẫn thấy.
+- Chỉ chuyển động khi rê bằng chuột; bật giảm chuyển động thì không có gì di chuyển.
 - Bật giảm chuyển động: thay 3D bằng ảnh tĩnh từng cảnh, vẫn đủ nội dung.
 - Không tự phát âm thanh.
 

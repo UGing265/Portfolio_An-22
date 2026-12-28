@@ -8,7 +8,7 @@ export function PostContents({ headings }: { headings: Heading[] }) {
       <ol className="mt-1">
         {headings.map(({ id, text, level }) => (
           <li key={id} className={level === 3 ? "pl-4" : ""}>
-            <a href={`#${id}`} className="block break-words py-1.5 leading-snug underline-offset-4 hover:text-sky hover:underline">
+            <a href={`#${id}`} className="block break-words py-1.5 leading-snug underline-offset-4 fade-line hover:text-sky">
               {text}
             </a>
           </li>

@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* Text beside the aircraft: every landscape screen. Same query as flight/framing.ts. */
 @custom-variant wide (@media (orientation: landscape) and (width >= 35rem));
@@ -12,6 +13,16 @@
   --color-sky: #8fb4d9;
   --color-night: #0b111c;
   --color-steel: #55606e;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+/* One set of times for every motion (motion.css, menu.css). */
+:root {
+  --time-press: 130ms;
+  --time-hover: 320ms;
+  --time-release: 480ms;
+  --time-menu: 620ms;
 }
 
 @theme inline {
@@ -22,22 +33,32 @@
 
 @layer base {
   html {
+    /* On html, not body: the room kept for the scrollbar shows only this one. */
+    background: var(--color-fuselage);
     scroll-padding-top: 4rem; /* the height the wordmark and menu button take */
+  }
+
+  /* On a short dark page nothing light shows under the footer. */
+  html:has(> body > main > .bg-night) {
+    background: var(--color-night);
   }
 
   /* The page stays put behind the open menu (site-menu.tsx keeps the room of its scrollbar). */
   html:has(.site-menu[open]) {
     overflow: hidden;
     background: var(--color-night);
+    /* Only the scrollbar's room shows it, so it waits for the panel to get there. */
+    transition: background-color 0s var(--time-menu);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html:has(.site-menu[open]) {
+      transition: none;
+    }
   }
 
   body {
-    @apply bg-fuselage font-sans text-[17px] leading-[1.7] text-night;
-  }
-
-  /* On a short dark page nothing light shows under the footer. */
-  body:has(> main > .bg-night) {
-    background: var(--color-night);
+    @apply font-sans text-[17px] leading-[1.7] text-night;
   }
 
   :focus-visible {
@@ -158,10 +179,6 @@ main > section {
   .primary-button {
     background-color: var(--button, var(--color-fuselage));
     color: var(--button-text, var(--color-night));
-
-    &:hover {
-      background-color: var(--button-hover, var(--color-sky));
-    }
 
     &:focus-visible {
       outline-color: var(--button, var(--color-fuselage));

@@ -9,7 +9,7 @@ export function PostTags({ tags, className = "" }: { tags: string[] | null; clas
       {tags.map((tag) => (
         <li key={tag}>
           {/* Above the card's stretched title link. */}
-          <Link href={blogHref({ tag })} className="relative z-[1] inline-block py-1 text-sky underline-offset-4 hover:underline">
+          <Link href={blogHref({ tag })} className="relative z-[1] inline-block py-1 draw text-sky [--draw-y:0.25rem]">
             #{tag}
           </Link>
         </li>

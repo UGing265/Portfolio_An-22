@@ -33,7 +33,7 @@ export function ShareButton({ title }: { title: string }) {
   if (!ready) return null;
   return (
     <p className="flex flex-wrap items-center gap-x-4">
-      <button type="button" onClick={share} className="min-h-11 cursor-pointer rounded border border-fuselage/45 px-4 font-semibold hover:border-sky hover:text-sky">
+      <button type="button" onClick={share} className="wipe min-h-11 cursor-pointer rounded border border-fuselage/45 px-4 font-semibold hover:border-sky hover:text-sky">
         Chia sẻ
       </button>
       <span role="status" className="text-sm text-sky">

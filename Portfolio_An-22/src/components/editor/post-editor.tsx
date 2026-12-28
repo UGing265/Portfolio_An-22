@@ -128,7 +128,7 @@ export function PostEditor({ post, topics, previews: initial, usedTags }: Props)
               <legend className="sr-only">Loại bài</legend>
               <div className="flex flex-wrap gap-2">
                 {Object.entries(kindLabel).map(([value, label]) => (
-                  <label key={value} className="cursor-pointer rounded border border-night/25 bg-white px-4 py-2 has-checked:border-night has-checked:bg-night has-checked:text-fuselage has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt">
+                  <label key={value} className="press cursor-pointer rounded border border-night/25 bg-white px-4 py-2 has-checked:border-night has-checked:bg-night has-checked:text-fuselage has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cobalt">
                     <input type="radio" name="kind" value={value} checked={fields.kind === value} onChange={() => change({ kind: value as Fields["kind"] })} className="sr-only" />
                     {value === "video" ? "Video YouTube" : label}
                   </label>

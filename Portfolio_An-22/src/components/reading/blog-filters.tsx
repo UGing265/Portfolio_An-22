@@ -2,7 +2,7 @@ import Link from "next/link";
 import { kindLabel } from "@/lib/post-content";
 import { blogHref, type Filters, type Kind } from "@/lib/post-search";
 
-const chip = "inline-flex min-h-11 items-center rounded border border-fuselage/35 px-3 hover:border-sky hover:text-sky aria-[current]:border-sky aria-[current]:bg-sky aria-[current]:text-night";
+const chip = "press inline-flex min-h-11 items-center rounded border border-fuselage/35 px-3 hover:border-sky hover:text-sky aria-[current]:border-sky aria-[current]:bg-sky aria-[current]:text-night";
 
 type Option = { value?: string; name: string };
 

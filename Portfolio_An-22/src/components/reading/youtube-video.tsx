@@ -22,7 +22,7 @@ export function YoutubeVideo({ youtubeId, caption }: { youtubeId: string; captio
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="flex h-full w-full cursor-pointer flex-col items-center justify-center gap-3 p-4 text-center focus-visible:-outline-offset-4 hover:text-sky"
+          className="flex h-full w-full cursor-pointer transition-colors duration-200 flex-col items-center justify-center gap-3 p-4 text-center focus-visible:-outline-offset-4 hover:text-sky"
         >
           <span aria-hidden="true" className="grid size-14 place-items-center rounded-full border-2 border-current">
             ▶

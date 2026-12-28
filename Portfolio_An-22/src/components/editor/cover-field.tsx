@@ -24,7 +24,7 @@ export function CoverField({ url, alt, disabled, onPick, onRemove, onAlt }: Prop
           <p>Chưa có ảnh bìa</p>
         ) : url ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt={alt || "Ảnh bìa"} className="size-full object-contain" />
+          <img src={url} alt={alt || "Ảnh bìa"} className="size-full object-cover" />
         ) : (
           <p>Không xem trước được ảnh này.</p>
         )}

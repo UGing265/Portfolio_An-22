@@ -12,10 +12,10 @@ export function PreviewDialog({ post, media, close }: { post: ViewPost; media: M
   }, []);
 
   return (
-    <dialog ref={ref} data-preview aria-label="Xem trước bài" onClose={close} className="m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-night text-fuselage">
+    <dialog ref={ref} data-preview aria-label="Xem trước bài" onClose={close} className="pop-dialog m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto bg-night text-fuselage">
       <div className="sticky top-0 z-30 flex items-center justify-between gap-3 bg-white px-4 py-2 text-night">
         <p>Xem trước, chưa lưu gì</p>
-        <button type="button" autoFocus onClick={() => ref.current!.close()} className="min-h-11 cursor-pointer rounded border border-cobalt px-4 text-cobalt">
+        <button type="button" autoFocus onClick={() => ref.current!.close()} className="wipe min-h-11 cursor-pointer rounded border border-cobalt px-4 text-cobalt">
           Đóng xem trước
         </button>
       </div>

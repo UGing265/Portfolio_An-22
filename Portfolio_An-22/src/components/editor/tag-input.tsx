@@ -56,7 +56,7 @@ export function TagInput({ tags, used, change }: Props) {
         {tags.map((tag) => (
           <li key={tag} className="flex max-w-full items-center rounded border border-night/25 bg-white pl-2">
             <span className="break-all">{tag}</span>
-            <button type="button" aria-label={`Bỏ thẻ ${tag}`} onClick={() => change(tags.filter((item) => item !== tag))} className="size-8 shrink-0 cursor-pointer text-steel hover:text-night">
+            <button type="button" aria-label={`Bỏ thẻ ${tag}`} onClick={() => change(tags.filter((item) => item !== tag))} className="press size-8 shrink-0 cursor-pointer text-steel hover:text-night">
               ✕
             </button>
           </li>

@@ -95,12 +95,12 @@ export function HoldOverview({ index, from, onGo, onClose }: HoldOverviewProps) 
             Xem chi tiết
           </Link>
           {project.github && (
-            <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded border border-current px-5 font-semibold hover:underline">
+            <a href={project.github} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded border wipe border-current px-5 font-semibold">
               GitHub
             </a>
           )}
           {project.website && (
-            <a href={project.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded border border-current px-5 font-semibold hover:underline">
+            <a href={project.website} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center rounded border wipe border-current px-5 font-semibold">
               Mở website
             </a>
           )}

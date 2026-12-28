@@ -29,7 +29,7 @@ export function useConfirm() {
       aria-labelledby="confirm-title"
       aria-describedby="confirm-text"
       onClose={() => answer.current?.(ref.current!.returnValue === "yes")}
-      className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-night/20 bg-white p-6 text-night shadow-2xl backdrop:bg-night/60"
+      className="pop-dialog fixed inset-0 m-auto h-fit w-[min(26rem,calc(100vw-2rem))] rounded-lg border border-night/20 bg-white p-6 text-night shadow-2xl backdrop:bg-night/60"
     >
       <h2 id="confirm-title" className="font-display text-3xl font-bold leading-[1.2] break-words">
         {question.title}

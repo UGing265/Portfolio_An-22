@@ -18,7 +18,7 @@ export function PostStage({ slug, cover, video }: { slug: string; cover?: Cover;
           <div className="relative max-w-[max(20rem,calc((100svh-24.5rem)*1.6))] border border-fuselage/40 bg-night">
             {video ?? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={cover!.url} alt={cover!.alt} className="block aspect-[16/10] w-full object-contain" />
+              <img src={cover!.url} alt={cover!.alt} className="block aspect-[16/10] w-full object-cover" />
             )}
           </div>
         </div>

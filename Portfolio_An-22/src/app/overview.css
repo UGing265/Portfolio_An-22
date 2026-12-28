@@ -63,8 +63,16 @@ body:has(.overview[open]) > header {
   border-radius: 50%;
   cursor: pointer;
   transition:
-    background-color 0.2s,
-    color 0.2s;
+    background-color var(--time-hover) var(--ease-out),
+    color var(--time-hover) var(--ease-out),
+    scale var(--time-release) var(--ease-out);
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:active {
+      scale: 0.94;
+      transition-duration: 0s;
+    }
+  }
 
   &:hover {
     background: #fff;

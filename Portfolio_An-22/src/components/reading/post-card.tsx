@@ -41,7 +41,7 @@ export function PostCard({ post, cover, variant, flip, heading: Title = "h2" }: 
       <div className={variant === "wide" ? "md:col-span-5" : ""}>
         <PostMeta kind={kindLabel[post.kind]} topic={post.topic?.name} publishedAt={post.published_at} />
         <Title className={`mt-1 pt-[0.12em] text-balance break-words font-display font-bold leading-[1.2] ${size}`}>
-          <Link href={`/blog/${post.slug}`} className="underline-offset-4 after:absolute after:inset-0 group-hover:text-sky group-hover:underline">
+          <Link href={`/blog/${post.slug}`} className="underline-offset-4 after:absolute after:inset-0 fade-line group-hover:text-sky">
             {post.title}
           </Link>
         </Title>

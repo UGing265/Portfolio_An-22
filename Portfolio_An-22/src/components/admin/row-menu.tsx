@@ -6,7 +6,7 @@ import { useRef, useState } from "react";
 import { deletePost } from "@/app/admin/post-actions";
 import { useConfirm } from "./confirm-dialog";
 
-const item = "block w-full cursor-pointer px-4 py-2 text-left hover:bg-night/10";
+const item = "press block w-full cursor-pointer px-4 py-2 text-left hover:bg-night/10";
 
 /** The three dots of a row: edit, view (a public post only), delete. */
 export function RowMenu({ id, title, slug, open: viewable }: { id: string; title: string; slug: string; open: boolean }) {
@@ -53,7 +53,7 @@ export function RowMenu({ id, title, slug, open: viewable }: { id: string; title
           event.currentTarget.focus();
           setOpen(!open);
         }}
-        className="grid size-10 cursor-pointer place-items-center rounded hover:bg-night/10 disabled:opacity-40"
+        className="press grid size-10 cursor-pointer place-items-center rounded hover:bg-night/10 disabled:opacity-40"
       >
         <svg viewBox="0 0 24 24" aria-hidden className="size-5 fill-current">
           <circle cx="12" cy="5" r="2" />
@@ -62,7 +62,7 @@ export function RowMenu({ id, title, slug, open: viewable }: { id: string; title
         </svg>
       </button>
       {open && (
-        <ul className="absolute right-0 z-20 w-40 rounded border border-night/20 bg-white py-1 shadow-lg">
+        <ul className="pop origin-top-right absolute right-0 z-20 w-40 rounded border border-night/20 bg-white py-1 shadow-lg">
           <li>
             <Link href={`/admin/posts/${id}`} className={item}>
               Sửa

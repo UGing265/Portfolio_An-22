@@ -47,7 +47,7 @@ export function Toolbar({ editor, disabled, ...actions }: { editor: Editor; disa
                 // A mouse click leaves the caret where it is, so typing goes on at once.
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => !off && !disabled && tool.run()}
-                className={`grid size-9 shrink-0 cursor-pointer place-items-center rounded aria-disabled:cursor-default aria-disabled:opacity-35 ${pressed ? "bg-cobalt text-white" : "hover:bg-night/10"}`}
+                className={`press press-fast grid size-9 shrink-0 cursor-pointer place-items-center rounded aria-disabled:cursor-default aria-disabled:opacity-35 ${pressed ? "bg-cobalt text-white" : "hover:bg-night/10"}`}
               >
                 <svg viewBox="0 0 24 24" aria-hidden="true" className="size-5 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]">
                   <path d={ICONS[tool.icon]} />

@@ -56,7 +56,7 @@ export function ToolbarPanel({ kind, editor, addVideo, close }: Props) {
     <div
       role="group"
       aria-label={kind === "link" ? "Liên kết" : "Video YouTube"}
-      className="border-t border-night/15 p-2"
+      className="pop origin-top border-t border-night/15 p-2"
       onKeyDown={(event) => {
         if (event.key !== "Escape") return;
         event.preventDefault();

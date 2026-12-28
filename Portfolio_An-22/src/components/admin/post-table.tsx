@@ -48,14 +48,14 @@ export function PostTable({ rows }: { rows: Row[] }) {
                 <div className="aspect-[16/10] w-20 overflow-hidden rounded border border-night/15 bg-night">
                   {row.cover ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={row.cover} alt="" className="size-full object-contain" />
+                    <img src={row.cover} alt="" className="size-full object-cover" />
                   ) : (
                     <ContourCover seed={row.slug} />
                   )}
                 </div>
               </td>
               <td className="py-3 pr-4 max-md:col-start-2 max-md:py-0 max-md:pr-0">
-                <Link href={`/admin/posts/${row.id}`} className="break-words font-semibold text-cobalt underline-offset-4 hover:underline">
+                <Link href={`/admin/posts/${row.id}`} className="break-words font-semibold text-cobalt underline-offset-4 fade-line">
                   {row.title}
                 </Link>
               </td>

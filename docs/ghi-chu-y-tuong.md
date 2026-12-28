@@ -39,7 +39,8 @@ Nằm ở PR #3, nhánh `feat/redesign-blog-projects`. Bạn thử xong rồi t�
 - **Dự án, xong:** nền tối, năm dải ảnh đứng như lô hàng. Rê chuột thì dải mở rộng. Dự án chưa có ảnh dùng bìa tự vẽ bằng đường đồng mức.
 - **Blog, xong:** tên mới của "Nhật ký", địa chỉ `/blog`, link `/posts` cũ tự chuyển sang. Nền tối, tìm không dấu, lọc theo chủ đề và loại, bài mới nhất nằm lớn trên cùng.
 - **Quản lý và editor, xong:** làm theo cách của news. Bảng bài có tìm, lọc, sắp xếp. Editor có thẻ, ảnh bìa, loại bài Video, xem trước và đủ nút định dạng. Phần này giữ nền sáng.
-- **Database, đợi bạn:** dán file `20261229020000_covers_tags_video.sql` vào Supabase SQL Editor. Phải chạy trước khi merge, không thì Blog báo "Chưa tải được nội dung".
+- **Database, xong:** đã chạy file thêm ảnh bìa, thẻ và loại video trong Supabase.
+- **Chuyển động, xong:** menu mở tròn ra từ nút, các mục trồi lên lần lượt; nút bấm lún xuống rồi loang viền, bấm nhanh vẫn thấy.
 ## Để sau
 
 - **Thêm nhiều dự án nữa.** Gợi ý: khoang hàng chỉ giữ các dự án nổi bật, còn lại nằm ở trang Dự án. Như vậy thêm bao nhiêu cũng không làm chuyến bay dài ra.
