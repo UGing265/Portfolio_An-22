@@ -11,7 +11,7 @@ export const site = {
   credit: {
     intro: "Mô hình máy bay:",
     model: {
-      label: "Antonov AN 22 \"Antei\" của helijah trên Sketchfab",
+      label: "Antonov AN 22 \"Antei\" của helijah trên Sketchfab, đã sơn lại",
       href: "https://sketchfab.com/3d-models/antonov-an-22-antei-291cbafe52314c159d0c80a17aa48eef",
     },
     license: {

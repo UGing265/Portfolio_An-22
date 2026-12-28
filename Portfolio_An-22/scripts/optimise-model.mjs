@@ -8,6 +8,7 @@ import { MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
 import { splitPropellers } from "./split-propellers.mjs";
 import { extendGear } from "./extend-gear.mjs";
+import { repaint } from "./repaint.mjs";
 
 const source = process.argv[2];
 if (!source) throw new Error("Usage: npm run model -- <source.glb>");
@@ -27,6 +28,7 @@ for (const node of root.listNodes()) {
 }
 
 const airframe = root.listNodes().find((node) => node.getName() === "Sketchfab_model");
+await repaint(doc);
 splitPropellers(doc, airframe);
 extendGear(doc, airframe);
 
